@@ -45,12 +45,14 @@
     /* MAIN CONTAINER */
     .container { max-width: 1400px; margin: 0 auto; padding: 24px; flex: 1; width: 100%; }
 
-    /* BANNIÈRE PROFIL VENDEUR */
+    /* BANNIÈRE PROFIL VENDEUR ÉLÉGANTE (PHOTO EN HAUT, NOM EN BAS, BOUTIQUE EN LIGNE) */
     .boutique-header-banner {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 24px;
-      padding: 28px;
+      text-align: center;
+      gap: 10px;
+      padding: 32px 24px;
       background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
       color: #fff;
       border-radius: 16px;
@@ -59,8 +61,8 @@
       box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
     .boutique-avatar-wrapper {
-      width: 90px;
-      height: 90px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       border: 3px solid var(--primary-gold);
       overflow: hidden;
@@ -69,14 +71,52 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
     }
     .boutique-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-    .boutique-avatar-wrapper .avatar-fallback { font-size: 36px; font-weight: 800; color: var(--dark-bg); }
-    .boutique-info { flex: 1; }
-    .boutique-info h1 { font-size: 26px; color: var(--primary-gold); margin-bottom: 6px; font-weight: 800; }
-    .boutique-info p { font-size: 14px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .boutique-contact { font-size: 13px; color: #94a3b8; display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
-    .boutique-contact span { display: inline-flex; align-items: center; gap: 6px; }
+    .boutique-avatar-wrapper .avatar-fallback { font-size: 38px; font-weight: 800; color: var(--dark-bg); }
+    .boutique-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 680px;
+    }
+    .boutique-info h1 {
+      font-size: 26px;
+      color: var(--primary-gold);
+      margin-top: 4px;
+      margin-bottom: 4px;
+      font-weight: 800;
+    }
+    .boutique-online-label {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .boutique-featured-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .boutique-featured-chip {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .action-bar {
       display: flex;
@@ -172,7 +212,22 @@
       font-weight: 800;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    .boutique-prod-variants {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .boutique-variant-tag {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
     }
     .boutique-prod-price {
       font-size: 15px;
@@ -302,20 +357,156 @@
       font-weight: 600;
     }
 
+    /* MODAL SUPPORT RAPIDE */
+    .support-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 10050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .support-modal-overlay.active {
+      display: flex;
+    }
+    .support-modal-card {
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+    .support-modal-header {
+      background: var(--dark-bg);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--primary-gold);
+    }
+    .support-modal-header h3 {
+      color: var(--primary-gold);
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .support-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .support-close-btn:hover {
+      background: #ef4444;
+    }
+    .support-modal-body {
+      padding: 20px;
+    }
+    .support-field {
+      margin-bottom: 14px;
+    }
+    .support-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .support-field input,
+    .support-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #f8fafc;
+      outline: none;
+      font-family: inherit;
+    }
+    .support-field input:focus,
+    .support-field textarea:focus {
+      border-color: var(--primary-gold);
+      background: #ffffff;
+    }
+    .support-field textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+    .support-submit-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+    .support-submit-btn:hover {
+      background: #15803d;
+    }
+
     /* FOOTER */
     footer {
       background: var(--dark-bg);
       color: #94a3b8;
       text-align: center;
-      padding: 20px;
+      padding: 22px 20px;
       font-size: 13px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       margin-top: 40px;
     }
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-support-btn {
+      background: transparent;
+      color: var(--primary-gold);
+      border: 1px solid var(--primary-gold);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .footer-support-btn:hover {
+      background: var(--primary-gold);
+      color: #000000;
+    }
 
     @media (max-width: 600px) {
-      .boutique-header-banner { flex-direction: column; text-align: center; padding: 20px; }
-      .boutique-info p, .boutique-contact { justify-content: center; }
+      .boutique-header-banner { padding: 24px 16px; }
       .container { padding: 14px; }
     }
   </style>
@@ -335,11 +526,8 @@
       </div>
       <div class="boutique-info">
         <h1 id="boutiqueNom">Chargement de la boutique...</h1>
-        <p><i class="fa-solid fa-store"></i> Boutique Officielle Vendeur & Affilié Partner</p>
-        <div class="boutique-contact">
-          <span id="boutiquePhoneDisplay"><i class="fa-solid fa-phone"></i> Contact non disponible</span>
-          <span id="boutiqueEmailDisplay"><i class="fa-solid fa-envelope"></i> Email non disponible</span>
-        </div>
+        <p class="boutique-online-label"><i class="fa-solid fa-store"></i> Boutique en ligne</p>
+        <div class="boutique-featured-items" id="boutiqueFeaturedItems"></div>
       </div>
     </div>
 
@@ -374,8 +562,44 @@
     <div class="zoom-caption" id="zoomCaptionEl"></div>
   </div>
 
+  <!-- MODAL SUPPORT RAPIDE -->
+  <div class="support-modal-overlay" id="supportModal" onclick="window.fermerSupportOverlay(event)">
+    <div class="support-modal-card">
+      <div class="support-modal-header">
+        <h3><i class="fa-solid fa-headset"></i> Support rapide</h3>
+        <button type="button" class="support-close-btn" onclick="window.fermerSupportModal()" title="Fermer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="support-modal-body">
+        <form id="supportRapideForm" onsubmit="window.envoyerSupportRapide(event)">
+          <div class="support-field">
+            <label for="supportNomPrenom">Nom et prénom *</label>
+            <input type="text" id="supportNomPrenom" required placeholder="Ex. : Koffi Mensah">
+          </div>
+          <div class="support-field">
+            <label for="supportEmail">Adresse e-mail *</label>
+            <input type="email" id="supportEmail" required placeholder="exemple@email.com">
+          </div>
+          <div class="support-field">
+            <label for="supportMessage">Votre message *</label>
+            <textarea id="supportMessage" required placeholder="Écrivez votre message ici..."></textarea>
+          </div>
+          <button type="submit" class="support-submit-btn">
+            <i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <p>&copy; 2026 DAKPRO ÉLITE - Tous droits réservés.</p>
+    <div class="footer-inner">
+      <button type="button" class="footer-support-btn" onclick="window.ouvrirSupportModal()">
+        <i class="fa-solid fa-headset"></i> Support rapide
+      </button>
+      <p>&copy; 2026 DAKPRO ÉLITE - Tous droits réservés.</p>
+    </div>
   </footer>
 
   <!-- INTEGRATION FIREBASE LOGIC -->
@@ -398,17 +622,100 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
+    const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
     const urlParams = new URLSearchParams(window.location.search);
-    let targetVendeurUid = urlParams.get('vendeur');
+    let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
+    let targetVendeurNom = "";
+    let currentClientUid = "";
+    let currentClientEmail = "";
+    let currentClientNom = "";
+
     let currentZoomScale = 1;
     let lastRenderedSignature = "";
     let publicationsCache = {};
     let userShopCache = {};
     let vendeurPubsCache = {};
-    let boutiquePublicCache = {};
     let listenersAttachedForUid = null;
 
-    // Contrôles de zoom professionnel
+    function obtenirIdentifiantClientComplet() {
+      if (currentClientUid) {
+        return currentClientUid;
+      }
+      let localClientId = localStorage.getItem("dakpro_client_full_id");
+      if (!localClientId) {
+        const randPart = Math.random().toString(36).substring(2, 10).toUpperCase();
+        localClientId = `CLI-${Date.now()}-${randPart}`;
+        localStorage.setItem("dakpro_client_full_id", localClientId);
+      }
+      return localClientId;
+    }
+
+    function obtenirIdentifiantVendeurComplet() {
+      if (targetVendeurUid) return String(targetVendeurUid);
+      const params = new URLSearchParams(window.location.search);
+      return String(params.get('vendeur') || params.get('aff') || 'NON_SPECIFIE');
+    }
+
+    window.ouvrirSupportModal = function() {
+      const modal = document.getElementById('supportModal');
+      if (!modal) return;
+      const nomInput = document.getElementById('supportNomPrenom');
+      const emailInput = document.getElementById('supportEmail');
+      if (nomInput && !nomInput.value && currentClientNom) {
+        nomInput.value = currentClientNom;
+      }
+      if (emailInput && !emailInput.value && currentClientEmail) {
+        emailInput.value = currentClientEmail;
+      }
+      modal.classList.add('active');
+    };
+
+    window.fermerSupportModal = function() {
+      const modal = document.getElementById('supportModal');
+      if (modal) modal.classList.remove('active');
+    };
+
+    window.fermerSupportOverlay = function(event) {
+      if (event.target && event.target.id === 'supportModal') {
+        window.fermerSupportModal();
+      }
+    };
+
+    window.envoyerSupportRapide = function(event) {
+      event.preventDefault();
+
+      const nomPrenom = (document.getElementById('supportNomPrenom')?.value || '').trim();
+      const email = (document.getElementById('supportEmail')?.value || '').trim();
+      const message = (document.getElementById('supportMessage')?.value || '').trim();
+
+      if (!nomPrenom || !email || !message) {
+        alert("Veuillez remplir tous les champs obligatoires.");
+        return;
+      }
+
+      const clientFullId = obtenirIdentifiantClientComplet();
+      const vendeurFullId = obtenirIdentifiantVendeurComplet();
+      const boutiqueUrl = window.location.href;
+      const nomBoutiqueTxt = targetVendeurNom || document.getElementById('boutiqueNom')?.innerText || "Boutique";
+
+      const texteWhatsApp = [
+        "📩 *SUPPORT RAPIDE - DAKPRO ÉLITE*",
+        "----------------------------------",
+        `👤 *Nom et prénom :* ${nomPrenom}`,
+        `✉️ *Email :* ${email}`,
+        `🆔 *Identifiant complet client :* ${clientFullId}`,
+        `🏪 *Identifiant complet vendeur :* ${vendeurFullId}`,
+        `🛍️ *Boutique :* ${nomBoutiqueTxt}`,
+        `🔗 *Lien :* ${boutiqueUrl}`,
+        "----------------------------------",
+        `💬 *Message :*\n${message}`
+      ].join("\n");
+
+      const whatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(texteWhatsApp)}`;
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      window.fermerSupportModal();
+    };
+
     window.ouvrirZoom = function(imgSrc, titre) {
       const modal = document.getElementById('zoomModal');
       const imgEl = document.getElementById('zoomedImageEl');
@@ -466,105 +773,149 @@
       });
     };
 
-    function extrairePrixEffectif(prod) {
-      if (!prod) return 0;
-      if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
-        return Number(prod.prixPromo);
+    function extraireNombreDepuisChamp(val) {
+      if (val === null || val === undefined || val === '') return 0;
+      if (typeof val === 'object') {
+        const inner = val.prix ?? val.montant ?? val.valeur ?? 0;
+        const n = Number(inner);
+        return Number.isNaN(n) ? 0 : n;
       }
-      if (prod.prix !== undefined && prod.prix !== null && Number(prod.prix) > 0) {
-        return Number(prod.prix);
-      }
-      if (prod.prixNormal !== undefined && prod.prixNormal !== null && Number(prod.prixNormal) > 0) {
-        return Number(prod.prixNormal);
-      }
-      return 0;
+      const num = Number(val);
+      return Number.isNaN(num) ? 0 : num;
     }
 
-    function construireProduitsBoutique(uid) {
+    function extrairePrixGlobal(prod) {
+      if (!prod) return 0;
+
+      let prixBase = 0;
+      if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
+        prixBase = Number(prod.prixPromo);
+      } else if (prod.prix !== undefined && prod.prix !== null && Number(prod.prix) > 0) {
+        prixBase = Number(prod.prix);
+      } else if (prod.prixNormal !== undefined && prod.prixNormal !== null && Number(prod.prixNormal) > 0) {
+        prixBase = Number(prod.prixNormal);
+      }
+
+      const prixAff = extraireNombreDepuisChamp(
+        prod.prixAffilie ?? prod.montantAffilie ?? prod.commissionAffilie ?? prod.gainAffilie ?? prod.affiliation
+      );
+
+      const prixPlateforme = extraireNombreDepuisChamp(
+        prod.prixPlateforme ?? prod.montantPlateforme ?? prod.commissionPlateforme ?? prod.fraisPlateforme ?? prod.plateforme
+      );
+
+      return prixBase + prixAff + prixPlateforme;
+    }
+
+    function extraireVariantes(prod) {
+      if (!prod) return [];
+      const rawVariants = prod.variantes || prod.variants || prod.options || prod.tailles || prod.couleurs || null;
+      if (!rawVariants) return [];
+
+      const labels = [];
+      const collect = (entry) => {
+        if (entry === null || entry === undefined || entry === '') return;
+        if (Array.isArray(entry)) {
+          entry.forEach(collect);
+          return;
+        }
+        if (typeof entry === 'object') {
+          const name = entry.nom || entry.label || entry.titre || entry.taille || entry.couleur || entry.valeur || '';
+          if (name) {
+            labels.push(String(name).trim());
+          } else {
+            Object.values(entry).forEach(collect);
+          }
+          return;
+        }
+        labels.push(String(entry).trim());
+      };
+
+      collect(rawVariants);
+      return Array.from(new Set(labels.filter(Boolean)));
+    }
+
+    function construireProduitsDepuisPublications(uid) {
       const resolvedList = [];
       const seenIds = new Set();
 
-      // 1. Articles ajoutés dans users/{uid}/ma_boutique (références légères résolues depuis publications)
-      Object.entries(userShopCache || {}).forEach(([key, entry]) => {
-        if (!entry) return;
-        const prodId = String(entry.id || key);
-        if (seenIds.has(prodId)) return;
-        seenIds.add(prodId);
+      const ajouterDepuisReference = (prodId, affUid, directProdObj) => {
+        const cleanId = String(prodId || '').trim();
+        if (!cleanId || seenIds.has(cleanId)) return;
 
-        const pubSource = publicationsCache[prodId] || {};
-        const merged = Object.assign({}, pubSource, {
-          id: prodId,
-          aff: entry.aff || uid
-        });
-        resolvedList.push(merged);
-      });
+        const pubSource = publicationsCache[cleanId] || null;
+        const sourceProduit = pubSource || directProdObj || null;
+        if (!sourceProduit || sourceProduit.actif === false) return;
 
-      // 2. Articles ajoutés dans boutiques/{uid}/produits
-      Object.entries(boutiquePublicCache || {}).forEach(([key, entry]) => {
-        if (!entry) return;
-        const prodId = String(entry.id || key);
-        if (seenIds.has(prodId)) return;
-        seenIds.add(prodId);
+        seenIds.add(cleanId);
+        resolvedList.push(Object.assign({}, sourceProduit, {
+          id: cleanId,
+          aff: affUid || uid,
+          source: 'publications'
+        }));
+      };
 
-        const pubSource = publicationsCache[prodId] || {};
-        const merged = Object.assign({}, pubSource, {
-          id: prodId,
-          aff: entry.aff || uid
-        });
-        resolvedList.push(merged);
-      });
+      Object.entries(vendeurPubsCache || {}).forEach(([key, entry]) => {
+        if (!entry || entry.actif === false) return;
 
-      // 3. Pointeurs légers (tag === "aff" && aff === uid) ou publications directes du vendeur dans vendeur_publications
-      Object.entries(vendeurPubsCache || {}).forEach(([key, prod]) => {
-        if (!prod || prod.actif === false) return;
-
-        if (prod.tag === "aff") {
-          if (prod.aff === uid && prod.id) {
-            const prodId = String(prod.id);
-            if (!seenIds.has(prodId)) {
-              seenIds.add(prodId);
-              const pubSource = publicationsCache[prodId] || {};
-              resolvedList.push(Object.assign({}, pubSource, {
-                id: prodId,
-                aff: uid
-              }));
-            }
+        if (entry.tag === "aff") {
+          if (entry.aff === uid && entry.id) {
+            ajouterDepuisReference(entry.id, uid, null);
           }
           return;
         }
 
-        const vendeurProp = prod.vendeurUid || prod.createdBy || prod.userId;
+        const vendeurProp = entry.vendeurUid || entry.createdBy || entry.userId;
         if (vendeurProp === uid) {
-          const prodId = String(prod.id || key);
-          if (!seenIds.has(prodId)) {
-            seenIds.add(prodId);
-            const pubSource = publicationsCache[prodId] || {};
-            resolvedList.push(Object.assign({}, pubSource, prod, {
-              id: prodId,
-              aff: uid
-            }));
-          }
+          const prodId = entry.id || key;
+          ajouterDepuisReference(prodId, uid, entry);
         }
       });
 
+      Object.entries(userShopCache || {}).forEach(([key, entry]) => {
+        if (!entry) return;
+        const prodId = entry.id || key;
+        ajouterDepuisReference(prodId, entry.aff || uid, null);
+      });
+
       return resolvedList;
+    }
+
+    function mettreAJourApercuArticlesProfil(produits) {
+      const featuredEl = document.getElementById('boutiqueFeaturedItems');
+      if (!featuredEl) return;
+
+      const topNames = produits
+        .map((p) => String(p.nom || p.title || '').trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      if (topNames.length === 0) {
+        featuredEl.innerHTML = '';
+        return;
+      }
+
+      featuredEl.innerHTML = topNames
+        .map((name) => `<span class="boutique-featured-chip"><i class="fa-solid fa-tag"></i> ${name}</span>`)
+        .join('');
     }
 
     function rendreGrilleBoutique(uid) {
       const grid = document.getElementById('boutiqueGrid');
       if (!grid) return;
 
-      const produits = construireProduitsBoutique(uid);
+      const produits = construireProduitsDepuisPublications(uid);
+      mettreAJourApercuArticlesProfil(produits);
+
       const signature = JSON.stringify(produits.map((p) => ({
         id: p.id,
         nom: p.nom || p.title || '',
-        prix: extrairePrixEffectif(p),
+        prix: extrairePrixGlobal(p),
         img: p.image || p.imageUrl || p.photo || '',
         cat: p.categorie || p.category || '',
-        actif: p.actif !== false
+        vars: extraireVariantes(p)
       })));
 
-      // Évite de re-rendre ou faire clignoter quand rien n'a changé
       if (signature === lastRenderedSignature && grid.querySelector('.boutique-prod-card')) {
         return;
       }
@@ -587,7 +938,8 @@
         const mType = prod.mediaType || 'image';
         const nomProduit = prod.nom || prod.title || 'Produit';
         const categorieProd = prod.categorie || prod.category || 'PRODUIT';
-        const prixEffectif = extrairePrixEffectif(prod);
+        const prixGlobal = extrairePrixGlobal(prod);
+        const variantesList = extraireVariantes(prod);
 
         let mediaHtml = `<img src="${mediaSrc}" alt="${nomProduit}" loading="eager" onerror="this.src='477912.png'">`;
         if (mType === 'video') {
@@ -595,6 +947,10 @@
         } else if (mType === 'document') {
           mediaHtml = `<div class="doc-icon-box"><i class="fa-solid fa-file-pdf"></i></div>`;
         }
+
+        const variantsHtml = variantesList.length > 0
+          ? `<div class="boutique-prod-variants">${variantesList.map((v) => `<span class="boutique-variant-tag">${v}</span>`).join("")}</div>`
+          : '';
 
         const pageProduitUrl = `produit.html?id=${encodeURIComponent(prodKey)}&src=publications&aff=${encodeURIComponent(uid)}`;
         const encodedImg = encodeURIComponent(mediaSrc);
@@ -609,7 +965,8 @@
               <div>
                 <div class="boutique-prod-category">${categorieProd}</div>
                 <div class="boutique-prod-title" title="${nomProduit}">${nomProduit}</div>
-                <div class="boutique-prod-price">${Number(prixEffectif).toLocaleString('fr-FR')} FCFA</div>
+                ${variantsHtml}
+                <div class="boutique-prod-price">${Number(prixGlobal).toLocaleString('fr-FR')} FCFA</div>
               </div>
               <div class="boutique-prod-actions">
                 <button type="button" class="btn-zoom-prod" onclick="window.ouvrirZoom(decodeURIComponent('${encodedImg}'), decodeURIComponent('${encodedTitle}'))" title="Zoomer sur l'image">
@@ -633,25 +990,17 @@
         if (snapshot.exists()) {
           const data = snapshot.val();
           const nomBoutique = data.nomComplet || data.nomBoutique || "Boutique Vendeur";
-          const phone = data.telephone || data.whatsapp || "";
-          const email = data.email || "";
+          targetVendeurNom = nomBoutique;
           const avatar = data.imageUrl || data.photoURL || "";
 
           document.getElementById('pageTitle').innerText = `${nomBoutique} - DAKPRO ÉLITE`;
-          document.getElementById('ogTitle').setAttribute('content', `Boutique officielle de ${nomBoutique} - DAKPRO ÉLITE`);
+          document.getElementById('ogTitle').setAttribute('content', `Boutique en ligne de ${nomBoutique} - DAKPRO ÉLITE`);
           document.getElementById('ogDesc').setAttribute('content', `Découvrez tous les produits de ${nomBoutique} sur DAKPRO ÉLITE.`);
           if (avatar) {
             document.getElementById('ogImage').setAttribute('content', avatar);
           }
 
           document.getElementById('boutiqueNom').innerText = nomBoutique;
-
-          if (phone) {
-            document.getElementById('boutiquePhoneDisplay').innerHTML = `<i class="fa-solid fa-phone"></i> ${phone}`;
-          }
-          if (email) {
-            document.getElementById('boutiqueEmailDisplay').innerHTML = `<i class="fa-solid fa-envelope"></i> ${email}`;
-          }
 
           const avatarContainer = document.getElementById('boutiqueAvatar');
           if (avatar) {
@@ -672,6 +1021,11 @@
       if (listenersAttachedForUid === uid) return;
       listenersAttachedForUid = uid;
 
+      onValue(ref(database, 'vendeur_publications'), (snap) => {
+        vendeurPubsCache = snap.exists() ? snap.val() : {};
+        rendreGrilleBoutique(uid);
+      });
+
       onValue(ref(database, 'publications'), (snap) => {
         publicationsCache = snap.exists() ? snap.val() : {};
         rendreGrilleBoutique(uid);
@@ -679,16 +1033,6 @@
 
       onValue(ref(database, `users/${uid}/ma_boutique`), (snap) => {
         userShopCache = snap.exists() ? snap.val() : {};
-        rendreGrilleBoutique(uid);
-      });
-
-      onValue(ref(database, `boutiques/${uid}/produits`), (snap) => {
-        boutiquePublicCache = snap.exists() ? snap.val() : {};
-        rendreGrilleBoutique(uid);
-      });
-
-      onValue(ref(database, 'vendeur_publications'), (snap) => {
-        vendeurPubsCache = snap.exists() ? snap.val() : {};
         rendreGrilleBoutique(uid);
       });
     }
@@ -709,19 +1053,26 @@
       attacherEcouteTempsReelBoutique(vendeurUid);
     }
 
-    if (targetVendeurUid) {
-      initialiserBoutique(targetVendeurUid);
-    } else {
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentClientUid = user.uid;
+        currentClientEmail = user.email || "";
+        currentClientNom = user.displayName || "";
+        localStorage.setItem("dakpro_client_full_id", user.uid);
+
+        if (!targetVendeurUid) {
           targetVendeurUid = user.uid;
           const newUrl = `${window.location.pathname}?vendeur=${user.uid}`;
           window.history.replaceState({}, '', newUrl);
           initialiserBoutique(targetVendeurUid);
-        } else {
-          initialiserBoutique(null);
         }
-      });
+      } else if (!targetVendeurUid) {
+        initialiserBoutique(null);
+      }
+    });
+
+    if (targetVendeurUid) {
+      initialiserBoutique(targetVendeurUid);
     }
   </script>
 </body>

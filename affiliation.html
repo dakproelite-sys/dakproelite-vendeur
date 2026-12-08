@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAKPRO ÉLITE - PROGRAMME D'AFFILIATION</title>
+  <title>DAKPRO ÉLITE - CATALOGUE BOUTIQUE</title>
   
   <!-- FontAwesome & Style Base -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -84,8 +84,8 @@
 
     /* MAIN CONTENT AREA */
     .container {
-      max-width: 1100px;
-      margin: 30px auto;
+      max-width: 1140px;
+      margin: 28px auto;
       padding: 0 20px;
       width: 100%;
       flex: 1;
@@ -93,28 +93,51 @@
 
     .content-card {
       background: var(--card-bg);
-      padding: 28px;
+      padding: 26px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
       box-shadow: 0 4px 12px rgba(0,0,0,0.03);
     }
 
-    .quota-badge {
+    .top-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quota-badge, .total-badge {
       background: #f1f5f9;
-      color: var(--text-main);
-      padding: 6px 12px;
+      color: var(--dark-bg);
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
       border: 1px solid var(--border-color);
     }
 
-    /* BARRE DE RECHERCHE & FILTRE CATÉGORIES */
+    .total-badge {
+      background: var(--dark-bg);
+      color: var(--primary-gold);
+      border-color: var(--primary-gold);
+    }
+
+    /* BARRE DE RECHERCHE & ENVOI GROUPÉ GLOBAL */
     .filter-toolbar {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 16px;
       background: #f8fafc;
       padding: 14px;
@@ -163,11 +186,50 @@
       font-size: 13px;
     }
 
+    .btn-send-batch {
+      background: var(--success-color);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-send-batch:hover {
+      background: #059669;
+    }
+
+    .btn-send-cat {
+      background: var(--dark-bg);
+      color: var(--primary-gold);
+      border: 1px solid var(--primary-gold);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-send-cat:hover {
+      background: var(--primary-gold);
+      color: #000;
+    }
+
     .category-pills {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
 
     .cat-pill {
@@ -192,45 +254,70 @@
       border-color: var(--dark-bg);
     }
 
+    /* SÉPARATION MARQUÉE PAR CATÉGORIE */
     .category-block {
-      margin-bottom: 28px;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
+      margin-bottom: 36px;
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
       overflow: hidden;
       background: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
     }
 
     .category-block-header {
-      background: #f1f5f9;
-      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border-color);
-      gap: 10px;
+      border-bottom: 3px solid var(--primary-gold);
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .category-block-title {
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 800;
-      color: var(--dark-bg);
+      letter-spacing: 0.5px;
+      color: var(--primary-gold);
+      text-transform: uppercase;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .category-block-title i {
-      color: var(--secondary-gold);
+    .category-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .category-count-tag {
-      background: var(--dark-bg);
-      color: var(--primary-gold);
-      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
+    }
+
+    .variants-box {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .variant-chip {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .action-group {
@@ -244,8 +331,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background: #f8fafc;
@@ -254,8 +341,8 @@
     }
 
     .boutique-check-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--success-color);
       cursor: pointer;
     }
@@ -290,7 +377,7 @@
       background: var(--primary-gold);
       color: #000;
       border: none;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 6px;
       font-weight: 700;
       cursor: pointer;
@@ -304,16 +391,17 @@
     .btn-copy:hover { background: var(--secondary-gold); color: #fff; }
 
     .table-container { overflow-x: auto; margin-top: 0; }
-    .data-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    .data-table { width: 100%; border-collapse: collapse; min-width: 660px; }
     .data-table th, .data-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
     .data-table th { background: #f8fafc; color: var(--text-muted); font-weight: 700; }
     .data-table tr:last-child td { border-bottom: none; }
 
-    .prod-thumb { width: 55px; height: 55px; border-radius: 8px; object-fit: cover; background: #e2e8f0; border: 1px solid var(--border-color); }
+    .prod-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #e2e8f0; border: 1px solid var(--border-color); }
 
     @media (max-width: 600px) {
       .header-bar { flex-direction: column; gap: 12px; text-align: center; }
       .container { padding: 15px; margin: 10px auto; }
+      .category-block-title { font-size: 17px; }
     }
   </style>
 </head>
@@ -332,22 +420,19 @@
     </div>
   </header>
 
-  <!-- CONTENU PRINCIPAL DE L'AFFILIATION -->
+  <!-- CONTENU PRINCIPAL -->
   <main class="container">
     <section class="content-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <h3>Catalogue d'Affiliation & Commissions</h3>
+      <div class="top-summary-row">
+        <div class="summary-badges">
+          <h3>Catalogue par Catégorie</h3>
           <span class="quota-badge" id="boutiqueQuotaBadge">Boutique : 0 / 20 articles</span>
+          <span class="total-badge" id="catalogueTotalBadge">Total : 0 FCFA</span>
         </div>
         <small style="color: var(--text-muted);" id="currentDate"></small>
       </div>
-      
-      <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 18px;">
-        Les articles, images et prix proviennent de <strong>publications</strong>. Sélectionnez un produit ci-dessous et copiez votre lien d'affiliation unique (commission 10%). Paliers boutique : 1–20 gratuit · 21–40 : 2 000 FCFA/mois (offre 1 000 FCFA) · 41–100 : 5 000 FCFA · 101–300 : 10 000 FCFA · 301+ illimité : 20 000 FCFA (redirection vers abonnement.html).
-      </p>
 
-      <!-- BARRE DE RECHERCHE CATÉGORIE & PRODUIT -->
+      <!-- BARRE DE RECHERCHE & ENVOI GROUPÉ -->
       <div class="filter-toolbar">
         <div class="search-box-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -355,13 +440,16 @@
             type="text"
             id="categorySearchInput"
             class="search-input"
-            placeholder="Rechercher une catégorie, un produit ou un créateur..."
+            placeholder="Rechercher une catégorie, un produit ou une variante..."
             oninput="window.filtrerCatalogue()"
           >
           <button type="button" class="clear-search-btn" onclick="window.reinitialiserFiltres()" title="Effacer la recherche">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
+        <button type="button" class="btn-send-batch" onclick="window.envoyerSelectionBoutique('ALL')">
+          <i class="fa-solid fa-paper-plane"></i> Envoyer la sélection
+        </button>
       </div>
 
       <!-- BOUTONS RAPIDES PAR CATÉGORIE -->
@@ -369,7 +457,7 @@
 
       <!-- CONTENEUR CLASSÉ CATÉGORIE PAR CATÉGORIE -->
       <div id="affiliationProductsList">
-        <div style="text-align:center; padding: 24px;">Chargement des opportunités d'affiliation par catégorie...</div>
+        <div style="text-align:center; padding: 24px;">Chargement des produits par catégorie...</div>
       </div>
     </section>
   </main>
@@ -394,18 +482,21 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
-    // Paliers d'abonnement boutique
     const TIERS = [
-      { id: 'free_20', min: 1, max: 20, price: 0, discountPrice: 0, label: 'Gratuit (1-20)' },
-      { id: 'tier_40', min: 21, max: 40, price: 2000, discountPrice: 1000, label: '21-40 : 2 000 FCFA/mois (1 000 FCFA)' },
-      { id: 'tier_100', min: 41, max: 100, price: 5000, discountPrice: 5000, label: '41-100 : 5 000 FCFA' },
-      { id: 'tier_300', min: 101, max: 300, price: 10000, discountPrice: 10000, label: '101-300 : 10 000 FCFA' },
-      { id: 'tier_unlimited', min: 301, max: 999999, price: 20000, discountPrice: 20000, label: '301+ Illimité : 20 000 FCFA' }
+      { id: 'free_20', min: 1, max: 20, price: 0, discountPrice: 0 },
+      { id: 'tier_40', min: 21, max: 40, price: 2000, discountPrice: 1000 },
+      { id: 'tier_100', min: 41, max: 100, price: 5000, discountPrice: 5000 },
+      { id: 'tier_300', min: 101, max: 300, price: 10000, discountPrice: 10000 },
+      { id: 'tier_unlimited', min: 301, max: 999999, price: 20000, discountPrice: 20000 }
     ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlAffUid = (urlParams.get('aff') || '').trim();
 
     let currentVendeurUid = null;
     let currentVendeurNom = "";
     let userBoutiqueItems = {};
+    let selectedBatchKeys = new Set();
     let catalogProductsMap = {};
     let allCatalogList = [];
     let selectedCategoryFilter = "ALL";
@@ -443,13 +534,85 @@
       return 20;
     }
 
+    function extraireNombreDepuisChamp(val) {
+      if (val === null || val === undefined || val === '') return 0;
+      if (typeof val === 'object') {
+        const inner = val.prix ?? val.montant ?? val.valeur ?? 0;
+        const n = Number(inner);
+        return Number.isNaN(n) ? 0 : n;
+      }
+      const num = Number(val);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    // Regroupe en un seul prix global le prix du produit, le prix/part affilié et le prix/part plateforme présents dans `publications`
+    function extrairePrixGlobalProduit(prod) {
+      if (!prod) return 0;
+
+      let prixBase = 0;
+      if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
+        prixBase = Number(prod.prixPromo);
+      } else if (prod.prix !== undefined && prod.prix !== null && Number(prod.prix) > 0) {
+        prixBase = Number(prod.prix);
+      } else if (prod.prixNormal !== undefined && prod.prixNormal !== null && Number(prod.prixNormal) > 0) {
+        prixBase = Number(prod.prixNormal);
+      }
+
+      const prixAff = extraireNombreDepuisChamp(
+        prod.prixAffilie ?? prod.montantAffilie ?? prod.commissionAffilie ?? prod.gainAffilie ?? prod.affiliation
+      );
+
+      const prixPlateforme = extraireNombreDepuisChamp(
+        prod.prixPlateforme ?? prod.montantPlateforme ?? prod.commissionPlateforme ?? prod.fraisPlateforme ?? prod.plateforme
+      );
+
+      return prixBase + prixAff + prixPlateforme;
+    }
+
+    function extraireVariantesProduit(prod) {
+      if (!prod) return [];
+      const rawVariants = prod.variantes || prod.variants || prod.options || prod.tailles || prod.couleurs || null;
+      if (!rawVariants) return [];
+
+      const labels = [];
+      const collect = (entry) => {
+        if (entry === null || entry === undefined || entry === '') return;
+        if (Array.isArray(entry)) {
+          entry.forEach(collect);
+          return;
+        }
+        if (typeof entry === 'object') {
+          const name = entry.nom || entry.label || entry.titre || entry.taille || entry.couleur || entry.valeur || '';
+          if (name) {
+            labels.push(String(name).trim());
+          } else {
+            Object.values(entry).forEach(collect);
+          }
+          return;
+        }
+        labels.push(String(entry).trim());
+      };
+
+      collect(rawVariants);
+      return Array.from(new Set(labels.filter(Boolean)));
+    }
+
+    function resoudreAttributairePublication(prod) {
+      const attUid =
+        urlAffUid ||
+        (prod && (prod.aff || prod.affilieUid || prod.vendeurUid || prod.auteurUid || prod.createdBy || prod.userId)) ||
+        currentVendeurUid ||
+        '';
+      return String(attUid || '');
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentVendeurUid = user.uid;
         document.getElementById('headerEmail').innerText = user.email;
         await chargerProfilVendeur(user.uid);
         await chargerBoutiqueUtilisateur(user.uid);
-        chargerAffiliationGlobal();
+        chargerCatalogueGlobal();
       } else {
         window.location.href = "index.html";
       }
@@ -483,45 +646,76 @@
     async function chargerBoutiqueUtilisateur(uid) {
       try {
         userBoutiqueItems = {};
+        selectedBatchKeys.clear();
+
         const snapUserShop = await get(ref(database, `users/${uid}/ma_boutique`));
         if (snapUserShop.exists()) {
           snapUserShop.forEach((child) => {
             userBoutiqueItems[child.key] = child.val();
+            selectedBatchKeys.add(child.key);
           });
-        } else {
-          const snapPublicShop = await get(ref(database, `boutiques/${uid}/produits`));
-          if (snapPublicShop.exists()) {
-            snapPublicShop.forEach((child) => {
-              userBoutiqueItems[child.key] = child.val();
-            });
-          }
         }
-        mettreAJourCompteurBoutique();
+
+        const snapVp = await get(ref(database, 'vendeur_publications'));
+        if (snapVp.exists()) {
+          snapVp.forEach((child) => {
+            const val = child.val();
+            if (val && val.tag === "aff" && val.aff === uid && val.id) {
+              const prodKey = String(val.id);
+              if (!userBoutiqueItems[prodKey]) {
+                userBoutiqueItems[prodKey] = {
+                  id: prodKey,
+                  src: val.src || "pub",
+                  aff: uid,
+                  tag: "aff",
+                  vpKey: child.key
+                };
+                selectedBatchKeys.add(prodKey);
+              } else if (!userBoutiqueItems[prodKey].vpKey) {
+                userBoutiqueItems[prodKey].vpKey = child.key;
+              }
+            }
+          });
+        }
+
+        mettreAJourCompteurs();
       } catch (e) {
         console.error("Erreur chargement boutique utilisateur :", e);
       }
     }
 
-    function mettreAJourCompteurBoutique() {
+    function mettreAJourCompteurs() {
       const totalItems = Object.keys(userBoutiqueItems).length;
       const badge = document.getElementById('boutiqueQuotaBadge');
-      if (!badge) return;
+      if (badge) {
+        const currentTier = getTierForArticlePosition(Math.max(1, totalItems));
+        const maxDisplay = totalItems > 300 ? 'Illimité' : currentTier.max;
+        badge.innerText = `Boutique : ${totalItems} / ${maxDisplay} articles`;
+      }
 
-      const currentTier = getTierForArticlePosition(Math.max(1, totalItems));
-      const maxDisplay = totalItems > 300 ? 'Illimité' : currentTier.max;
-      badge.innerText = `Boutique : ${totalItems} / ${maxDisplay} articles`;
+      let sommePrix = 0;
+      allCatalogList.forEach((item) => {
+        if (userBoutiqueItems[item.prodKey] || selectedBatchKeys.has(item.prodKey)) {
+          sommePrix += Number(item.prixGlobal) || 0;
+        }
+      });
+
+      const totalBadge = document.getElementById('catalogueTotalBadge');
+      if (totalBadge) {
+        totalBadge.innerText = `Total : ${sommePrix.toLocaleString('fr-FR')} FCFA`;
+      }
     }
 
-    function synchroniserUIProduit(prodKey, isAdded) {
+    function synchroniserUIProduit(prodKey, isInShop) {
       const checkbox = document.getElementById(`check-boutique-${prodKey}`);
       const btn = document.getElementById(`btn-boutique-${prodKey}`);
 
       if (checkbox) {
-        checkbox.checked = isAdded;
+        checkbox.checked = isInShop || selectedBatchKeys.has(prodKey);
       }
 
       if (btn) {
-        if (isAdded) {
+        if (isInShop) {
           btn.classList.add('in-shop');
           btn.innerHTML = `<i class="fa-solid fa-store"></i> Dans ma boutique`;
         } else {
@@ -530,7 +724,7 @@
         }
       }
 
-      mettreAJourCompteurBoutique();
+      mettreAJourCompteurs();
     }
 
     function redirigerVersAbonnement(currentCount) {
@@ -555,45 +749,46 @@
       window.location.href = `abonnement.html?${params.toString()}`;
     }
 
-    function construireLienProduitComplet(prodKey, gains) {
-      const affUrl = new URL(`${window.location.origin}/produit.html`);
-      affUrl.searchParams.set('id', prodKey);
-      affUrl.searchParams.set('src', 'publications');
-      affUrl.searchParams.set('aff', currentVendeurUid || '');
-      affUrl.searchParams.set('aff_uid', currentVendeurUid || '');
-      affUrl.searchParams.set('aff_nom', currentVendeurNom || 'Affilié');
-      affUrl.searchParams.set('comm_rate', '0.10');
-      affUrl.searchParams.set('comm_amount', String(gains || 0));
-      affUrl.searchParams.set('ref_src', 'affiliation');
-      return affUrl.toString();
+    function construireLienProduit(itemObj) {
+      const url = new URL(`${window.location.origin}/produit.html`);
+      url.searchParams.set('id', itemObj.prodKey);
+      url.searchParams.set('src', 'publications');
+      if (itemObj.attUid || currentVendeurUid) {
+        url.searchParams.set('aff', itemObj.attUid || currentVendeurUid);
+      }
+      return url.toString();
     }
 
-    // Résout les données complètes (variantes, catégories, médias, prix) depuis `publications`
-    window.resoudreProduitBoutique = async function(entry) {
-      const prodKey = String(entry.id || '');
-      let sourceData = null;
+    async function enregistrerPointeurLegers(prodKey) {
+      if (!currentVendeurUid) return;
+      const prodData = catalogProductsMap[prodKey];
+      if (!prodData) return;
 
-      try {
-        const snapPub = await get(ref(database, `publications/${prodKey}`));
-        if (snapPub.exists()) {
-          sourceData = snapPub.val();
-        }
-      } catch (e) {
-        console.error("Erreur résolution produit depuis publications :", e);
-      }
-
-      const prixVal = Number((sourceData && (sourceData.prixPromo || sourceData.prix || sourceData.prixNormal)) || 0);
-      const merged = Object.assign({}, sourceData || {}, {
+      const vpKey = `aff_${currentVendeurUid}_${prodKey}`;
+      // Écriture légère dans vendeur_publications pointant vers publications
+      const lightPointer = {
+        aff: currentVendeurUid,
         id: prodKey,
-        src: 'publications',
-        aff: entry.aff || currentVendeurUid || '',
-        aff_uid: entry.aff || currentVendeurUid || '',
-        aff_nom: currentVendeurNom || 'Affilié',
-        urlProduit: construireLienProduitComplet(prodKey, Math.round(prixVal * 0.10))
-      });
+        src: "pub",
+        tag: "aff"
+      };
 
-      return merged;
-    };
+      const userEntry = {
+        id: prodKey,
+        src: "pub",
+        aff: currentVendeurUid,
+        tag: "aff",
+        vpKey,
+        prix: prodData.prixGlobal
+      };
+
+      await set(ref(database, `vendeur_publications/${vpKey}`), lightPointer);
+      await set(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`), userEntry);
+
+      userBoutiqueItems[prodKey] = userEntry;
+      selectedBatchKeys.add(prodKey);
+      synchroniserUIProduit(prodKey, true);
+    }
 
     async function ajouterProduitBoutique(prodKey) {
       if (!currentVendeurUid) return;
@@ -603,7 +798,6 @@
 
       if (!alreadyInShop) {
         const nextPosition = currentCount + 1;
-        // Dès le 21e article (21-40, 41-100, 101-300, 301+ illimité), vérifier si l'abonnement couvre ce palier
         if (nextPosition > 20 && nextPosition > userMaxAllowedArticles) {
           synchroniserUIProduit(prodKey, false);
           redirigerVersAbonnement(currentCount);
@@ -611,58 +805,20 @@
         }
       }
 
-      const prodData = catalogProductsMap[prodKey];
-      if (!prodData) return;
-
-      const pointerKey = `aff_${currentVendeurUid}_${prodKey}`;
-
-      // Écriture légère (mots courts <= 3 caractères) dans vendeur_publications pour ne pas saturer RTDB
-      const lightVendeurPubRef = {
-        id: prodKey,
-        src: "pub",
-        aff: currentVendeurUid,
-        tag: "aff"
-      };
-
-      // Référence indexée dans la boutique utilisateur pointant vers `publications` (avec variantes & catégories intactes)
-      const shopIndexRef = {
-        id: prodKey,
-        src: "pub",
-        source: "publications",
-        vpKey: pointerKey,
-        aff: currentVendeurUid,
-        aff_nom: currentVendeurNom,
-        taux: 0.10,
-        gain: prodData.gains,
-        cat: prodData.categorie || "",
-        hasVar: Boolean(prodData.variantes && (Array.isArray(prodData.variantes) ? prodData.variantes.length > 0 : Object.keys(prodData.variantes).length > 0)),
-        ts: Date.now()
-      };
-
-      await set(ref(database, `vendeur_publications/${pointerKey}`), lightVendeurPubRef);
-      await set(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`), shopIndexRef);
-      await set(ref(database, `boutiques/${currentVendeurUid}/produits/${prodKey}`), shopIndexRef);
-
-      userBoutiqueItems[prodKey] = shopIndexRef;
-      synchroniserUIProduit(prodKey, true);
+      await enregistrerPointeurLegers(prodKey);
     }
 
     async function retirerProduitBoutique(prodKey) {
       if (!currentVendeurUid) return;
 
       const existing = userBoutiqueItems[prodKey] || {};
-      const pointerKey = existing.vpKey || `aff_${currentVendeurUid}_${prodKey}`;
+      const vpKey = existing.vpKey || `aff_${currentVendeurUid}_${prodKey}`;
 
-      // Supprime uniquement de la boutique de l'utilisateur et son pointeur léger sans effacer dans `publications`
       await remove(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`));
-      await remove(ref(database, `boutiques/${currentVendeurUid}/produits/${prodKey}`));
-
-      const vpSnap = await get(ref(database, `vendeur_publications/${pointerKey}`));
-      if (vpSnap.exists() && vpSnap.val() && vpSnap.val().tag === "aff") {
-        await remove(ref(database, `vendeur_publications/${pointerKey}`));
-      }
+      await remove(ref(database, `vendeur_publications/${vpKey}`));
 
       delete userBoutiqueItems[prodKey];
+      selectedBatchKeys.delete(prodKey);
       synchroniserUIProduit(prodKey, false);
     }
 
@@ -675,20 +831,48 @@
         }
       } catch (err) {
         console.error("Erreur mise à jour boutique :", err);
-        alert("Erreur lors de la mise à jour de votre boutique : " + err.message);
+        alert("Erreur lors de la mise à jour : " + err.message);
       }
     };
 
-    window.toggleSelectionBoutique = async function(prodKey, isChecked) {
+    window.toggleSelectionBoutique = function(prodKey, isChecked) {
+      if (isChecked) {
+        selectedBatchKeys.add(prodKey);
+      } else {
+        selectedBatchKeys.delete(prodKey);
+      }
+      mettreAJourCompteurs();
+    };
+
+    window.envoyerSelectionBoutique = async function(targetCategory = "ALL") {
+      if (!currentVendeurUid) return;
+
+      const keysToSend = Array.from(selectedBatchKeys).filter((prodKey) => {
+        if (userBoutiqueItems[prodKey]) return false;
+        if (!targetCategory || targetCategory === "ALL") return true;
+        const item = catalogProductsMap[prodKey];
+        return item && item.categorieProd === targetCategory;
+      });
+
+      if (keysToSend.length === 0) {
+        alert("Aucun nouveau produit sélectionné à envoyer.");
+        return;
+      }
+
       try {
-        if (isChecked) {
-          await ajouterProduitBoutique(prodKey);
-        } else {
-          await retirerProduitBoutique(prodKey);
+        for (const prodKey of keysToSend) {
+          const currentCount = Object.keys(userBoutiqueItems).length;
+          const nextPosition = currentCount + 1;
+          if (nextPosition > 20 && nextPosition > userMaxAllowedArticles) {
+            redirigerVersAbonnement(currentCount);
+            return;
+          }
+          await enregistrerPointeurLegers(prodKey);
         }
+        alert("Produits envoyés vers votre boutique.");
       } catch (err) {
-        console.error("Erreur case à cocher boutique :", err);
-        synchroniserUIProduit(prodKey, !isChecked);
+        console.error("Erreur envoi groupé :", err);
+        alert("Erreur lors de l'envoi : " + err.message);
       }
     };
 
@@ -702,36 +886,42 @@
       const {
         prodKey,
         nomProduit,
-        prixEffectif,
-        gains,
+        prixGlobal,
+        variantesList,
         mediaHtml,
-        createurNom,
         categorieProd,
-        affLink
+        prodLink
       } = prodData;
 
       const isInBoutique = Boolean(userBoutiqueItems[prodKey]);
-      const checkedAttr = isInBoutique ? 'checked' : '';
+      const isChecked = isInBoutique || selectedBatchKeys.has(prodKey);
+      const checkedAttr = isChecked ? 'checked' : '';
       const btnClass = isInBoutique ? 'btn-add-shop in-shop' : 'btn-add-shop';
       const btnText = isInBoutique
         ? `<i class="fa-solid fa-store"></i> Dans ma boutique`
         : `<i class="fa-solid fa-plus"></i> Ajouter à ma boutique`;
 
       const encodedKey = encodeURIComponent(prodKey);
-      const encodedLink = encodeURIComponent(affLink);
+      const encodedLink = encodeURIComponent(prodLink);
+
+      const variantsHtml = variantesList && variantesList.length > 0
+        ? `<div class="variants-box">${variantesList.map((v) => `<span class="variant-chip">${v}</span>`).join("")}</div>`
+        : '';
 
       return `
         <tr>
           <td>${mediaHtml}</td>
           <td>
-            <a href="${affLink}" style="color:inherit;text-decoration:none;"><strong>${nomProduit}</strong></a><br>
-            <small style="color:var(--text-muted);">Catégorie : ${categorieProd} · Créateur: ${createurNom}</small>
+            <a href="${prodLink}" style="color:inherit;text-decoration:none;"><strong>${nomProduit}</strong></a><br>
+            <small style="color:var(--text-muted);">${categorieProd}</small>
+            ${variantsHtml}
           </td>
-          <td><strong>${prixEffectif.toLocaleString('fr-FR')} FCFA</strong></td>
-          <td><strong style="color:var(--success-color);">+${gains.toLocaleString('fr-FR')} FCFA</strong></td>
+          <td>
+            <strong>${prixGlobal.toLocaleString('fr-FR')} FCFA</strong>
+          </td>
           <td>
             <div class="action-group">
-              <label class="boutique-check-label" title="Cocher pour garder dans ma boutique / Décocher pour retirer de ma boutique">
+              <label class="boutique-check-label" title="Sélectionner le produit">
                 <input type="checkbox" id="check-boutique-${prodKey}" ${checkedAttr} onchange="window.toggleSelectionBoutique(decodeURIComponent('${encodedKey}'), this.checked)">
               </label>
               <button type="button" class="${btnClass}" id="btn-boutique-${prodKey}" onclick="window.ajouterMaBoutique(decodeURIComponent('${encodedKey}'))">
@@ -780,12 +970,13 @@
         if (!matchCatPill) return false;
 
         if (!query) return true;
-        const haystack = `${item.categorieProd} ${item.nomProduit} ${item.createurNom}`.toLowerCase();
+        const variantsText = (item.variantesList || []).join(" ");
+        const haystack = `${item.categorieProd} ${item.nomProduit} ${variantsText}`.toLowerCase();
         return haystack.includes(query);
       });
 
       if (filteredItems.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit ou catégorie trouvé pour votre recherche.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit ou catégorie trouvé.</div>`;
         return;
       }
 
@@ -802,6 +993,7 @@
 
       activeGroupKeys.forEach((catName) => {
         const rows = groupedByCategory[catName].map(construireLigneProduit).join("");
+        const encodedCat = encodeURIComponent(catName);
         finalHtml += `
           <div class="category-block">
             <div class="category-block-header">
@@ -809,17 +1001,21 @@
                 <i class="fa-solid fa-layer-group"></i>
                 <span>${catName}</span>
               </div>
-              <span class="category-count-tag">${groupedByCategory[catName].length} article(s)</span>
+              <div class="category-header-right">
+                <span class="category-count-tag">${groupedByCategory[catName].length} article(s)</span>
+                <button type="button" class="btn-send-cat" onclick="window.envoyerSelectionBoutique(decodeURIComponent('${encodedCat}'))">
+                  <i class="fa-solid fa-paper-plane"></i> Envoyer la sélection
+                </button>
+              </div>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>Aperçu</th>
-                    <th>Nom du Produit / Cours</th>
-                    <th>Prix Vente</th>
-                    <th>Gain Affilié (10%)</th>
-                    <th>Action</th>
+                    <th>Produit & Variantes</th>
+                    <th>Prix</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -832,7 +1028,7 @@
       });
 
       container.innerHTML = finalHtml;
-      mettreAJourCompteurBoutique();
+      mettreAJourCompteurs();
     }
 
     window.selectionnerCategorie = function(catName) {
@@ -851,17 +1047,16 @@
       rendreCatalogueParCategorie();
     };
 
-    async function chargerAffiliationGlobal() {
+    async function chargerCatalogueGlobal() {
       const container = document.getElementById('affiliationProductsList');
       if (!container) return;
       
-      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement des offres d\'affiliation depuis publications...</div>';
+      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement des produits depuis publications...</div>';
       
       const seenIds = new Set();
       catalogProductsMap = {};
       allCatalogList = [];
 
-      // Lecture directe depuis `publications` (articles, images, prix, catégories et variantes)
       try {
         const snapshot = await get(ref(database, 'publications'));
         if (snapshot.exists()) {
@@ -875,17 +1070,9 @@
               seenIds.add(prodKey);
 
               const nomProduit = prod.nom || prod.title || 'Produit sans titre';
-
-              let prixEffectif = 0;
-              if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
-                prixEffectif = Number(prod.prixPromo);
-              } else if (prod.prix !== undefined && prod.prix !== null && Number(prod.prix) > 0) {
-                prixEffectif = Number(prod.prix);
-              } else if (prod.prixNormal !== undefined && prod.prixNormal !== null && Number(prod.prixNormal) > 0) {
-                prixEffectif = Number(prod.prixNormal);
-              }
-
-              const gains = Math.round(prixEffectif * 0.10);
+              const prixGlobal = extrairePrixGlobalProduit(prod);
+              const variantesList = extraireVariantesProduit(prod);
+              const attUid = resoudreAttributairePublication(prod);
 
               const mediaSrc = prod.image || prod.imageUrl || '477912.png';
               let mediaHtml = `<img src="${mediaSrc}" class="prod-thumb" onerror="this.src='477912.png'">`;
@@ -896,28 +1083,24 @@
                 mediaHtml = `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;background:#0f172a;color:#d4af37;"><i class="fa-solid fa-file-pdf"></i></div>`;
               }
 
-              const createurNom = prod.vendeurNom || prod.auteur || 'DAKPRO ÉLITE';
               const categorieProd = extraireCategorie(prod);
-              const variantesProd = prod.variantes || prod.variants || null;
-              const affLink = construireLienProduitComplet(prodKey, gains);
 
               const itemObj = {
                 prodKey,
                 nomProduit,
-                prixEffectif,
-                gains,
+                prixGlobal,
+                variantesList,
+                attUid,
                 mediaSrc,
                 mediaHtml,
                 mediaType: prod.mediaType || 'image',
                 video: prod.video || '',
-                createur: createurNom,
-                createurNom,
                 categorie: categorieProd,
                 categorieProd,
-                variantes: variantesProd,
-                affLink,
+                variantes: prod.variantes || prod.variants || null,
                 source: 'publications'
               };
+              itemObj.prodLink = construireLienProduit(itemObj);
 
               catalogProductsMap[prodKey] = itemObj;
               allCatalogList.push(itemObj);
@@ -937,7 +1120,7 @@
 
     window.copierLien = function(lien) {
       navigator.clipboard.writeText(lien).then(() => {
-        alert("Lien d'affiliation copié !\n\nPartagez ce lien. Lorsqu'un client achetera le produit via votre lien, l'identifiant (" + currentVendeurNom + ") sera automatiquement reconnu par le système et votre commission d'affiliation (10%) sera calculée.");
+        alert("Lien copié avec succès !");
       }).catch(err => {
         alert("Erreur lors de la copie du lien : " + err);
       });
