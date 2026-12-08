@@ -45,14 +45,12 @@
     /* MAIN CONTAINER */
     .container { max-width: 1400px; margin: 0 auto; padding: 24px; flex: 1; width: 100%; }
 
-    /* BANNIÈRE PROFIL VENDEUR ÉLÉGANTE (PHOTO EN HAUT, NOM EN BAS, BOUTIQUE EN LIGNE) */
+    /* BANNIÈRE PROFIL VENDEUR */
     .boutique-header-banner {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
-      gap: 10px;
-      padding: 32px 24px;
+      gap: 24px;
+      padding: 28px;
       background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
       color: #fff;
       border-radius: 16px;
@@ -61,8 +59,8 @@
       box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
     .boutique-avatar-wrapper {
-      width: 96px;
-      height: 96px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       border: 3px solid var(--primary-gold);
       overflow: hidden;
@@ -71,52 +69,12 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
     }
     .boutique-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-    .boutique-avatar-wrapper .avatar-fallback { font-size: 38px; font-weight: 800; color: var(--dark-bg); }
-    .boutique-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 680px;
-    }
-    .boutique-info h1 {
-      font-size: 26px;
-      color: var(--primary-gold);
-      margin-top: 4px;
-      margin-bottom: 4px;
-      font-weight: 800;
-    }
-    .boutique-online-label {
-      font-size: 13.5px;
-      color: #e2e8f0;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-    .boutique-featured-items {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-      margin-top: 2px;
-    }
-    .boutique-featured-chip {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: #f8fafc;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      max-width: 220px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .boutique-avatar-wrapper .avatar-fallback { font-size: 36px; font-weight: 800; color: var(--dark-bg); }
+    .boutique-info { flex: 1; }
+    .boutique-info h1 { font-size: 26px; color: var(--primary-gold); margin-bottom: 6px; font-weight: 800; }
+    .boutique-info p { font-size: 14px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 600; }
 
     .action-bar {
       display: flex;
@@ -196,6 +154,13 @@
       flex: 1;
       justify-content: space-between;
     }
+    .boutique-prod-category {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
     .boutique-prod-title {
       font-size: 14px;
       font-weight: 700;
@@ -207,27 +172,15 @@
       margin-bottom: 6px;
       line-height: 1.3;
     }
-    .boutique-prod-category {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
+    .boutique-prod-desc {
+      font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .boutique-prod-variants {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
       margin-bottom: 10px;
-    }
-    .boutique-variant-tag {
-      background: #f1f5f9;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 5px;
+      line-height: 1.35;
     }
     .boutique-prod-price {
       font-size: 15px;
@@ -506,7 +459,8 @@
     }
 
     @media (max-width: 600px) {
-      .boutique-header-banner { padding: 24px 16px; }
+      .boutique-header-banner { flex-direction: column; text-align: center; padding: 20px; }
+      .boutique-info p { justify-content: center; }
       .container { padding: 14px; }
     }
   </style>
@@ -526,8 +480,7 @@
       </div>
       <div class="boutique-info">
         <h1 id="boutiqueNom">Chargement de la boutique...</h1>
-        <p class="boutique-online-label"><i class="fa-solid fa-store"></i> Boutique en ligne</p>
-        <div class="boutique-featured-items" id="boutiqueFeaturedItems"></div>
+        <p><i class="fa-solid fa-store"></i> Boutique en ligne</p>
       </div>
     </div>
 
@@ -633,14 +586,11 @@
     let currentZoomScale = 1;
     let lastRenderedSignature = "";
     let publicationsCache = {};
-    let userShopCache = {};
     let vendeurPubsCache = {};
     let listenersAttachedForUid = null;
 
     function obtenirIdentifiantClientComplet() {
-      if (currentClientUid) {
-        return currentClientUid;
-      }
+      if (currentClientUid) return currentClientUid;
       let localClientId = localStorage.getItem("dakpro_client_full_id");
       if (!localClientId) {
         const randPart = Math.random().toString(36).substring(2, 10).toUpperCase();
@@ -661,12 +611,8 @@
       if (!modal) return;
       const nomInput = document.getElementById('supportNomPrenom');
       const emailInput = document.getElementById('supportEmail');
-      if (nomInput && !nomInput.value && currentClientNom) {
-        nomInput.value = currentClientNom;
-      }
-      if (emailInput && !emailInput.value && currentClientEmail) {
-        emailInput.value = currentClientEmail;
-      }
+      if (nomInput && !nomInput.value && currentClientNom) nomInput.value = currentClientNom;
+      if (emailInput && !emailInput.value && currentClientEmail) emailInput.value = currentClientEmail;
       modal.classList.add('active');
     };
 
@@ -683,7 +629,6 @@
 
     window.envoyerSupportRapide = function(event) {
       event.preventDefault();
-
       const nomPrenom = (document.getElementById('supportNomPrenom')?.value || '').trim();
       const email = (document.getElementById('supportEmail')?.value || '').trim();
       const message = (document.getElementById('supportMessage')?.value || '').trim();
@@ -765,7 +710,6 @@
     window.copierLienBoutique = function() {
       let baseHref = window.location.href.split('?')[0];
       let finalLink = targetVendeurUid ? `${baseHref}?vendeur=${targetVendeurUid}` : window.location.href;
-      
       navigator.clipboard.writeText(finalLink).then(() => {
         alert("Lien de la boutique copié avec succès ! Vous pouvez le coller sur votre statut WhatsApp.");
       }).catch(err => {
@@ -773,7 +717,7 @@
       });
     };
 
-    function extraireNombreDepuisChamp(val) {
+    function extraireNombre(val) {
       if (val === null || val === undefined || val === '') return 0;
       if (typeof val === 'object') {
         const inner = val.prix ?? val.montant ?? val.valeur ?? 0;
@@ -784,7 +728,8 @@
       return Number.isNaN(num) ? 0 : num;
     }
 
-    function extrairePrixGlobal(prod) {
+    // Calcule le prix réel depuis la source dans `publications`
+    function calculerPrixReelDepuisPublication(prod) {
       if (!prod) return 0;
 
       let prixBase = 0;
@@ -796,23 +741,22 @@
         prixBase = Number(prod.prixNormal);
       }
 
-      const prixAff = extraireNombreDepuisChamp(
+      const partAff = extraireNombre(
         prod.prixAffilie ?? prod.montantAffilie ?? prod.commissionAffilie ?? prod.gainAffilie ?? prod.affiliation
       );
-
-      const prixPlateforme = extraireNombreDepuisChamp(
+      const partPlateforme = extraireNombre(
         prod.prixPlateforme ?? prod.montantPlateforme ?? prod.commissionPlateforme ?? prod.fraisPlateforme ?? prod.plateforme
       );
 
-      return prixBase + prixAff + prixPlateforme;
+      return prixBase + partAff + partPlateforme;
     }
 
     function extraireVariantes(prod) {
       if (!prod) return [];
-      const rawVariants = prod.variantes || prod.variants || prod.options || prod.tailles || prod.couleurs || null;
-      if (!rawVariants) return [];
+      const raw = prod.variantes || prod.variants || prod.options || prod.tailles || prod.couleurs || null;
+      if (!raw) return [];
 
-      const labels = [];
+      const values = [];
       const collect = (entry) => {
         if (entry === null || entry === undefined || entry === '') return;
         if (Array.isArray(entry)) {
@@ -820,100 +764,100 @@
           return;
         }
         if (typeof entry === 'object') {
-          const name = entry.nom || entry.label || entry.titre || entry.taille || entry.couleur || entry.valeur || '';
-          if (name) {
-            labels.push(String(name).trim());
+          const label = entry.nom || entry.label || entry.titre || entry.taille || entry.couleur || entry.valeur || '';
+          if (label) {
+            values.push(String(label).trim());
           } else {
             Object.values(entry).forEach(collect);
           }
           return;
         }
-        labels.push(String(entry).trim());
+        values.push(String(entry).trim());
       };
 
-      collect(rawVariants);
-      return Array.from(new Set(labels.filter(Boolean)));
+      collect(raw);
+      return Array.from(new Set(values.filter(Boolean)));
     }
 
-    function construireProduitsDepuisPublications(uid) {
+    // Trace chaque entrée de `vendeur_publications` jusqu'à sa source dans `publications`
+    function tracerProduitsDepuisVendeurPublications(uid) {
       const resolvedList = [];
       const seenIds = new Set();
-
-      const ajouterDepuisReference = (prodId, affUid, directProdObj) => {
-        const cleanId = String(prodId || '').trim();
-        if (!cleanId || seenIds.has(cleanId)) return;
-
-        const pubSource = publicationsCache[cleanId] || null;
-        const sourceProduit = pubSource || directProdObj || null;
-        if (!sourceProduit || sourceProduit.actif === false) return;
-
-        seenIds.add(cleanId);
-        resolvedList.push(Object.assign({}, sourceProduit, {
-          id: cleanId,
-          aff: affUid || uid,
-          source: 'publications'
-        }));
-      };
 
       Object.entries(vendeurPubsCache || {}).forEach(([key, entry]) => {
         if (!entry || entry.actif === false) return;
 
+        let belongsToSeller = false;
         if (entry.tag === "aff") {
-          if (entry.aff === uid && entry.id) {
-            ajouterDepuisReference(entry.id, uid, null);
-          }
-          return;
+          belongsToSeller = String(entry.aff || '') === String(uid);
+        } else {
+          const ownerId = entry.vendeurUid || entry.aff || entry.createdBy || entry.userId || '';
+          belongsToSeller = String(ownerId) === String(uid);
         }
 
-        const vendeurProp = entry.vendeurUid || entry.createdBy || entry.userId;
-        if (vendeurProp === uid) {
-          const prodId = entry.id || key;
-          ajouterDepuisReference(prodId, uid, entry);
-        }
-      });
+        if (!belongsToSeller) return;
 
-      Object.entries(userShopCache || {}).forEach(([key, entry]) => {
-        if (!entry) return;
-        const prodId = entry.id || key;
-        ajouterDepuisReference(prodId, entry.aff || uid, null);
+        const targetProdId = String(entry.id || entry.pubId || entry.produitId || key).trim();
+        if (!targetProdId || seenIds.has(targetProdId)) return;
+
+        const pubSource = publicationsCache[targetProdId] || null;
+        if (!pubSource || pubSource.actif === false) return;
+
+        seenIds.add(targetProdId);
+
+        const nomProduit = pubSource.nom || pubSource.title || entry.nom || 'Produit';
+        const descriptionProduit = pubSource.description || pubSource.desc || pubSource.details || '';
+        const categorieProduit = pubSource.categorie || pubSource.category || 'PRODUIT';
+        const prixReel = calculerPrixReelDepuisPublication(pubSource);
+        const prixNormal = Number(pubSource.prixNormal || pubSource.prix || prixReel || 0);
+        const variantes = extraireVariantes(pubSource);
+        const mediaSrc = pubSource.image || pubSource.imageUrl || pubSource.photo || '477912.png';
+
+        resolvedList.push({
+          id: targetProdId,
+          nom: nomProduit,
+          description: descriptionProduit,
+          categorie: categorieProduit,
+          prixReel,
+          prixNormal,
+          variantes,
+          image: mediaSrc,
+          mediaType: pubSource.mediaType || 'image',
+          video: pubSource.video || '',
+          aff: entry.aff || uid
+        });
       });
 
       return resolvedList;
     }
 
-    function mettreAJourApercuArticlesProfil(produits) {
-      const featuredEl = document.getElementById('boutiqueFeaturedItems');
-      if (!featuredEl) return;
-
-      const topNames = produits
-        .map((p) => String(p.nom || p.title || '').trim())
-        .filter(Boolean)
-        .slice(0, 4);
-
-      if (topNames.length === 0) {
-        featuredEl.innerHTML = '';
-        return;
+    function construireUrlProduitAvecVariantes(prod, uid) {
+      const url = new URL('produit.html', window.location.origin);
+      url.searchParams.set('id', String(prod.id));
+      url.searchParams.set('src', 'publications');
+      url.searchParams.set('aff', String(prod.aff || uid));
+      url.searchParams.set('prix', String(prod.prixReel));
+      url.searchParams.set('prixNormal', String(prod.prixNormal));
+      if (prod.variantes && prod.variantes.length > 0) {
+        url.searchParams.set('variantes', prod.variantes.join('|'));
       }
-
-      featuredEl.innerHTML = topNames
-        .map((name) => `<span class="boutique-featured-chip"><i class="fa-solid fa-tag"></i> ${name}</span>`)
-        .join('');
+      return `${url.pathname}${url.search}`;
     }
 
     function rendreGrilleBoutique(uid) {
       const grid = document.getElementById('boutiqueGrid');
       if (!grid) return;
 
-      const produits = construireProduitsDepuisPublications(uid);
-      mettreAJourApercuArticlesProfil(produits);
-
+      const produits = tracerProduitsDepuisVendeurPublications(uid);
       const signature = JSON.stringify(produits.map((p) => ({
         id: p.id,
-        nom: p.nom || p.title || '',
-        prix: extrairePrixGlobal(p),
-        img: p.image || p.imageUrl || p.photo || '',
-        cat: p.categorie || p.category || '',
-        vars: extraireVariantes(p)
+        nom: p.nom,
+        description: p.description,
+        categorie: p.categorie,
+        prixReel: p.prixReel,
+        prixNormal: p.prixNormal,
+        image: p.image,
+        variantes: p.variantes
       })));
 
       if (signature === lastRenderedSignature && grid.querySelector('.boutique-prod-card')) {
@@ -933,28 +877,23 @@
 
       let htmlCards = "";
       produits.forEach((prod) => {
-        const prodKey = String(prod.id);
-        const mediaSrc = prod.image || prod.imageUrl || prod.photo || '477912.png';
+        const mediaSrc = prod.image || '477912.png';
         const mType = prod.mediaType || 'image';
-        const nomProduit = prod.nom || prod.title || 'Produit';
-        const categorieProd = prod.categorie || prod.category || 'PRODUIT';
-        const prixGlobal = extrairePrixGlobal(prod);
-        const variantesList = extraireVariantes(prod);
 
-        let mediaHtml = `<img src="${mediaSrc}" alt="${nomProduit}" loading="eager" onerror="this.src='477912.png'">`;
+        let mediaHtml = `<img src="${mediaSrc}" alt="${prod.nom}" loading="eager" onerror="this.src='477912.png'">`;
         if (mType === 'video') {
           mediaHtml = `<video src="${prod.video || mediaSrc}" controls></video>`;
         } else if (mType === 'document') {
           mediaHtml = `<div class="doc-icon-box"><i class="fa-solid fa-file-pdf"></i></div>`;
         }
 
-        const variantsHtml = variantesList.length > 0
-          ? `<div class="boutique-prod-variants">${variantesList.map((v) => `<span class="boutique-variant-tag">${v}</span>`).join("")}</div>`
-          : '';
-
-        const pageProduitUrl = `produit.html?id=${encodeURIComponent(prodKey)}&src=publications&aff=${encodeURIComponent(uid)}`;
+        const pageProduitUrl = construireUrlProduitAvecVariantes(prod, uid);
         const encodedImg = encodeURIComponent(mediaSrc);
-        const encodedTitle = encodeURIComponent(nomProduit);
+        const encodedTitle = encodeURIComponent(prod.nom);
+
+        const descHtml = prod.description
+          ? `<div class="boutique-prod-desc">${prod.description}</div>`
+          : '';
 
         htmlCards += `
           <div class="boutique-prod-card">
@@ -963,10 +902,10 @@
             </div>
             <div class="boutique-prod-body">
               <div>
-                <div class="boutique-prod-category">${categorieProd}</div>
-                <div class="boutique-prod-title" title="${nomProduit}">${nomProduit}</div>
-                ${variantsHtml}
-                <div class="boutique-prod-price">${Number(prixGlobal).toLocaleString('fr-FR')} FCFA</div>
+                <div class="boutique-prod-category">${prod.categorie}</div>
+                <div class="boutique-prod-title" title="${prod.nom}">${prod.nom}</div>
+                ${descHtml}
+                <div class="boutique-prod-price">${Number(prod.prixReel).toLocaleString('fr-FR')} FCFA</div>
               </div>
               <div class="boutique-prod-actions">
                 <button type="button" class="btn-zoom-prod" onclick="window.ouvrirZoom(decodeURIComponent('${encodedImg}'), decodeURIComponent('${encodedTitle}'))" title="Zoomer sur l'image">
@@ -993,9 +932,9 @@
           targetVendeurNom = nomBoutique;
           const avatar = data.imageUrl || data.photoURL || "";
 
-          document.getElementById('pageTitle').innerText = `${nomBoutique} - DAKPRO ÉLITE`;
-          document.getElementById('ogTitle').setAttribute('content', `Boutique en ligne de ${nomBoutique} - DAKPRO ÉLITE`);
-          document.getElementById('ogDesc').setAttribute('content', `Découvrez tous les produits de ${nomBoutique} sur DAKPRO ÉLITE.`);
+          document.getElementById('pageTitle').innerText = `${nomBoutique} - Boutique en ligne`;
+          document.getElementById('ogTitle').setAttribute('content', `${nomBoutique} - Boutique en ligne`);
+          document.getElementById('ogDesc').setAttribute('content', `Découvrez tous les produits de ${nomBoutique} dans sa boutique en ligne.`);
           if (avatar) {
             document.getElementById('ogImage').setAttribute('content', avatar);
           }
@@ -1021,18 +960,13 @@
       if (listenersAttachedForUid === uid) return;
       listenersAttachedForUid = uid;
 
-      onValue(ref(database, 'vendeur_publications'), (snap) => {
-        vendeurPubsCache = snap.exists() ? snap.val() : {};
-        rendreGrilleBoutique(uid);
-      });
-
       onValue(ref(database, 'publications'), (snap) => {
         publicationsCache = snap.exists() ? snap.val() : {};
         rendreGrilleBoutique(uid);
       });
 
-      onValue(ref(database, `users/${uid}/ma_boutique`), (snap) => {
-        userShopCache = snap.exists() ? snap.val() : {};
+      onValue(ref(database, 'vendeur_publications'), (snap) => {
+        vendeurPubsCache = snap.exists() ? snap.val() : {};
         rendreGrilleBoutique(uid);
       });
     }

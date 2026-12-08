@@ -482,6 +482,8 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
+    const FREE_ARTICLES_LIMIT = 20;
+
     const TIERS = [
       { id: 'free_20', min: 1, max: 20, price: 0, discountPrice: 0 },
       { id: 'tier_40', min: 21, max: 40, price: 2000, discountPrice: 1000 },
@@ -500,7 +502,7 @@
     let catalogProductsMap = {};
     let allCatalogList = [];
     let selectedCategoryFilter = "ALL";
-    let userMaxAllowedArticles = 20;
+    let userMaxAllowedArticles = FREE_ARTICLES_LIMIT;
 
     document.getElementById('currentDate').innerText = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -514,9 +516,9 @@
     }
 
     function computeAllowedLimitFromSubscription(abo) {
-      if (!abo) return 20;
+      if (!abo) return FREE_ARTICLES_LIMIT;
       const isActive = abo.actif === true || abo.status === 'active' || abo.statut === 'actif';
-      if (!isActive) return 20;
+      if (!isActive) return FREE_ARTICLES_LIMIT;
 
       const palier = String(abo.palier || abo.tier || abo.plan || '').toLowerCase();
       if (palier.includes('illimite') || palier.includes('unlimited') || palier.includes('301') || Number(abo.maxArticles) >= 301) {
@@ -531,7 +533,7 @@
       if (palier.includes('40') || Number(abo.maxArticles) === 40) {
         return 40;
       }
-      return 20;
+      return FREE_ARTICLES_LIMIT;
     }
 
     function extraireNombreDepuisChamp(val) {
@@ -545,7 +547,6 @@
       return Number.isNaN(num) ? 0 : num;
     }
 
-    // Regroupe en un seul prix global le prix du produit, le prix/part affilié et le prix/part plateforme présents dans `publications`
     function extrairePrixGlobalProduit(prod) {
       if (!prod) return 0;
 
@@ -727,12 +728,13 @@
       mettreAJourCompteurs();
     }
 
+    // Redirection vers abonnement.html à partir de 20 articles choisis lorsqu'on tente d'ajouter/envoyer le 21e
     function redirigerVersAbonnement(currentCount) {
       const targetArticle = currentCount + 1;
       const requiredTier = getTierForArticlePosition(targetArticle);
 
       const params = new URLSearchParams({
-        raison: `palier_${requiredTier.id}`,
+        raison: 'limite_20_articles',
         articles_actuels: String(currentCount),
         article_cible: String(targetArticle),
         palier: requiredTier.id,
@@ -749,6 +751,10 @@
       window.location.href = `abonnement.html?${params.toString()}`;
     }
 
+    function aAtteintLimite20(currentCount) {
+      return currentCount >= FREE_ARTICLES_LIMIT && userMaxAllowedArticles <= FREE_ARTICLES_LIMIT;
+    }
+
     function construireLienProduit(itemObj) {
       const url = new URL(`${window.location.origin}/produit.html`);
       url.searchParams.set('id', itemObj.prodKey);
@@ -759,18 +765,19 @@
       return url.toString();
     }
 
+    // Écriture d'un code court et léger dans `vendeur_publications` pointant vers `publications`
     async function enregistrerPointeurLegers(prodKey) {
       if (!currentVendeurUid) return;
       const prodData = catalogProductsMap[prodKey];
       if (!prodData) return;
 
       const vpKey = `aff_${currentVendeurUid}_${prodKey}`;
-      // Écriture légère dans vendeur_publications pointant vers publications
-      const lightPointer = {
-        aff: currentVendeurUid,
+      const lightCode = {
         id: prodKey,
         src: "pub",
-        tag: "aff"
+        aff: currentVendeurUid,
+        tag: "aff",
+        pub: "1"
       };
 
       const userEntry = {
@@ -778,11 +785,12 @@
         src: "pub",
         aff: currentVendeurUid,
         tag: "aff",
+        pub: "1",
         vpKey,
         prix: prodData.prixGlobal
       };
 
-      await set(ref(database, `vendeur_publications/${vpKey}`), lightPointer);
+      await set(ref(database, `vendeur_publications/${vpKey}`), lightCode);
       await set(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`), userEntry);
 
       userBoutiqueItems[prodKey] = userEntry;
@@ -796,13 +804,10 @@
       const currentCount = Object.keys(userBoutiqueItems).length;
       const alreadyInShop = Boolean(userBoutiqueItems[prodKey]);
 
-      if (!alreadyInShop) {
-        const nextPosition = currentCount + 1;
-        if (nextPosition > 20 && nextPosition > userMaxAllowedArticles) {
-          synchroniserUIProduit(prodKey, false);
-          redirigerVersAbonnement(currentCount);
-          return;
-        }
+      if (!alreadyInShop && aAtteintLimite20(currentCount)) {
+        synchroniserUIProduit(prodKey, false);
+        redirigerVersAbonnement(currentCount);
+        return;
       }
 
       await enregistrerPointeurLegers(prodKey);
@@ -862,8 +867,7 @@
       try {
         for (const prodKey of keysToSend) {
           const currentCount = Object.keys(userBoutiqueItems).length;
-          const nextPosition = currentCount + 1;
-          if (nextPosition > 20 && nextPosition > userMaxAllowedArticles) {
+          if (aAtteintLimite20(currentCount)) {
             redirigerVersAbonnement(currentCount);
             return;
           }
