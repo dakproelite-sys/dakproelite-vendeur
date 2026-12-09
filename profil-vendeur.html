@@ -71,6 +71,7 @@
       width: 55px; height: 55px; background: var(--dark-bg); color: var(--primary-gold);
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
       font-weight: 700; font-size: 18px; border: 2px solid var(--primary-gold); overflow: hidden;
+      flex-shrink: 0;
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -185,8 +186,8 @@
             <div class="form-group" style="grid-column: 1 / -1;">
               <label>Fichier Média (Image, Vidéo ou Document vers Cloudflare R2) OU URL / Clé R2</label>
               <input type="file" id="pInputMedia" accept="image/*,video/*,.pdf,.doc,.docx" onchange="window.handleMediaUpload(event)">
-              <small style="color: var(--text-muted); margin-top: 4px;">Ou coller l'URL publique / clé R2 d'un média déjà hébergé :</small>
-              <input type="text" id="pUrlMediaDirect" placeholder="https://pub-....r2.dev/publications/fichier.mp4 ou publications/fichier.mp4" onchange="window.handleDirectUrlInput(this.value)">
+              <small style="color: var(--text-muted); margin-top: 4px;">Ou coller l'URL ou clé R2 d'un média déjà hébergé :</small>
+              <input type="text" id="pUrlMediaDirect" placeholder="https://dakpro-upload-signer.dakproelite-f21.workers.dev/?key=publications/... ou publications/fichier.webp" onchange="window.handleDirectUrlInput(this.value)">
               
               <input type="hidden" id="mediaUrlPublish">
               <input type="hidden" id="r2KeyPublish">
@@ -290,7 +291,7 @@
     </section>
   </main>
 
-  <!-- LOGIQUE CLOUDFLARE R2 + FIREBASE LÉGER + QUOTA 10 / PALIERS ABONNEMENT -->
+  <!-- LOGIQUE CLOUDFLARE R2 / WORKER + FIREBASE LÉGER + QUOTA 10 / PALIERS ABONNEMENT -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -306,10 +307,11 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
-    // Configuration Cloudflare R2 (bucket : dakproelite-stockage)
+    // Configuration Cloudflare R2 & Worker DAKPRO ÉLITE
     const R2_BUCKET_NAME = "dakproelite-stockage";
-    const R2_PUBLIC_BASE_URL = "https://pub-your-r2-bucket.r2.dev";
-    const R2_UPLOAD_ENDPOINT = "";
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const R2_PUBLIC_BASE_URL = "";
+    const R2_UPLOAD_ENDPOINT = R2_WORKER_BASE_URL;
 
     const FREE_PUBLICATION_LIMIT = 10;
     const SUBSCRIPTION_TIERS = [
@@ -341,14 +343,33 @@
       return String(url || "").replace(/\/+$/, "");
     }
 
-    function resolveR2MediaUrl(rawMedia) {
+    function buildWorkerKeyUrl(r2Key) {
+      const cleanKey = String(r2Key || "").replace(/^\/+/, "");
+      if (!cleanKey) return "";
+      return `${cleanBaseUrl(R2_WORKER_BASE_URL)}/?key=${encodeURIComponent(cleanKey)}`;
+    }
+
+    function resolveMediaUrl(rawMedia, r2KeyFallback = "", allowDataUrl = false) {
+      const explicitKey = String(r2KeyFallback || "").trim();
+      if (explicitKey && !rawMedia) {
+        return buildWorkerKeyUrl(explicitKey);
+      }
+
       if (!rawMedia) return "";
       const val = String(rawMedia).trim();
-      if (!val) return "";
-      if (val.startsWith("data:") || val.startsWith("blob:") || val.startsWith("http://") || val.startsWith("https://")) {
+      if (!val || val.startsWith("data:image/svg+xml")) return "";
+      if (val.startsWith("data:") || val.startsWith("blob:")) {
+        return allowDataUrl ? val : "";
+      }
+      if (val.startsWith("http://") || val.startsWith("https://")) {
         return val;
       }
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${val.replace(/^\/+/, "")}`;
+
+      const cleanKey = val.replace(/^\/+/, "");
+      if (R2_PUBLIC_BASE_URL) {
+        return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanKey}`;
+      }
+      return buildWorkerKeyUrl(cleanKey);
     }
 
     function getTierForArticleNumber(articleNum) {
@@ -445,7 +466,7 @@
       if (!urlOrKey) return;
       pendingUploadFile = null;
       const trimmed = String(urlOrKey).trim();
-      const resolved = resolveR2MediaUrl(trimmed);
+      const resolved = resolveMediaUrl(trimmed, "", true);
       document.getElementById('mediaUrlPublish').value = resolved;
       document.getElementById('r2KeyPublish').value = trimmed.startsWith("http") ? "" : trimmed.replace(/^\/+/, "");
 
@@ -504,11 +525,11 @@
 
     async function envoyerFichierVersR2(file, folderPrefix, docId) {
       if (!R2_UPLOAD_ENDPOINT) {
-        throw new Error("R2_UPLOAD_ENDPOINT n'est pas encore configuré pour envoyer les fichiers vers Cloudflare R2.");
+        throw new Error("R2_UPLOAD_ENDPOINT n'est pas configuré.");
       }
 
       const safeName = String(file.name || "fichier").replace(/[^a-zA-Z0-9._-]/g, "_");
-      const r2Key = `${folderPrefix}/${currentVendeurUid || "vendeur"}/${docId}_${safeName}`;
+      const r2Key = `${folderPrefix}/${docId}/${safeName}`;
 
       const formData = new FormData();
       formData.append("file", file);
@@ -527,7 +548,7 @@
 
       const result = await resp.json().catch(() => ({}));
       const finalKey = result.key || result.r2Key || r2Key;
-      const finalUrl = result.url || result.publicUrl || `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${String(finalKey).replace(/^\/+/, "")}`;
+      const finalUrl = result.url || result.publicUrl || buildWorkerKeyUrl(finalKey);
 
       return { r2Key: finalKey, url: finalUrl };
     }
@@ -547,20 +568,30 @@
 
     async function chargerProfilVendeur(uid) {
       const snapshot = await get(ref(database, 'users/' + uid));
+      const avatarContainer = document.getElementById('vendeurAvatar');
+
       if (snapshot.exists()) {
         const data = snapshot.val();
         currentVendeurNom = data.nomComplet || data.nomBoutique || "Vendeur";
         currentVendeurPhone = data.telephone || "";
-        currentVendeurAvatar = resolveR2MediaUrl(data.imageUrl || data.photoURL || data.avatar || "");
+        const rawAvatar = data.imageUrl || data.photoURL || data.photo60 || data.avatar || "";
+        const avatarKey = data.r2Key || "";
+        currentVendeurAvatar = resolveMediaUrl(rawAvatar, avatarKey, true);
         maxAllowedPublications = computeAllowedPublicationsFromSub(data.abonnementPublications || data.abonnement || null);
 
         document.getElementById('headerBoutiqueName').innerText = currentVendeurNom;
-        const avatarContainer = document.getElementById('vendeurAvatar');
+        const initial = currentVendeurNom[0] ? currentVendeurNom[0].toUpperCase() : 'V';
 
         if (currentVendeurAvatar) {
-          avatarContainer.innerHTML = `<img src="${currentVendeurAvatar}" alt="Avatar" onerror="this.remove()">`;
+          avatarContainer.innerHTML = "";
+          const img = document.createElement("img");
+          img.alt = "Avatar";
+          img.src = currentVendeurAvatar;
+          img.onerror = function() {
+            avatarContainer.innerText = initial;
+          };
+          avatarContainer.appendChild(img);
         } else {
-          const initial = currentVendeurNom[0] ? currentVendeurNom[0].toUpperCase() : 'V';
           avatarContainer.innerText = initial;
         }
       }

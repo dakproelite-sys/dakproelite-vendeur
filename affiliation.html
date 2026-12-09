@@ -61,6 +61,7 @@
       font-size: 16px;
       border: 2px solid var(--primary-gold);
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
@@ -489,15 +490,15 @@
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h3>Catalogue d'Affiliation</h3>
           <span class="quota-badge" id="boutiqueQuotaBadge">Publiés : 0 / 20 articles</span>
-          <button type="button" class="btn-sync-r2" onclick="window.forcerActualisationR2()" title="Actualiser le catalogue depuis Cloudflare R2">
-            <i class="fa-solid fa-rotate"></i> Sync R2
+          <button type="button" class="btn-sync-r2" onclick="window.forcerActualisationR2()" title="Actualiser le catalogue">
+            <i class="fa-solid fa-rotate"></i> Actualiser
           </button>
         </div>
         <small style="color: var(--text-muted);" id="currentDate"></small>
       </div>
       
       <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 18px;">
-        Catalogue chargé via <strong>cache local + Cloudflare R2</strong> sans consommer la base à l'affichage, et publication légère vers <strong>Cloudflare R2</strong> (<code>dakproelite-stockage</code>) / <code>vendeur_publications</code>.
+        Médias liés à <strong>Cloudflare R2</strong> (<code>dakproelite-stockage</code>) via <code>dakpro-upload-signer.dakproelite-f21.workers.dev</code> et publication légère vers <code>vendeur_publications</code>.
       </p>
 
       <!-- BARRE DE RECHERCHE & ACTIONS GLOBALES -->
@@ -539,7 +540,6 @@
     </section>
   </main>
 
-  <!-- CLOUDFLARE R2 PRIORITAIRE + REPLI FIREBASE MINIMAL -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -556,17 +556,16 @@
     };
 
     // =========================================================================
-    // CONFIGURATION CLOUDFLARE R2 (À copier à l'identique sur vos pages produits)
-    // Remplacez R2_PUBLIC_BASE_URL par l'URL publique de "dakproelite-stockage"
+    // CONFIGURATION CLOUDFLARE R2 & WORKER DAKPRO ÉLITE
     // =========================================================================
     const R2_BUCKET_NAME = "dakproelite-stockage";
-    const R2_PUBLIC_BASE_URL = "https://pub-your-r2-bucket.r2.dev";
-    const R2_CATALOG_JSON_PATH = "catalogue/publications.json";
-    const R2_WRITE_ENDPOINT = ""; // Optionnel : URL de votre Cloudflare Worker d'écriture R2
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const R2_PUBLIC_BASE_URL = ""; // Renseigner ici uniquement si vous avez un domaine public .r2.dev dédié
+    const R2_CATALOG_JSON_PATH = ""; // Renseigner ex: "catalogue/publications.json" si hébergé publiquement
+    const R2_WRITE_ENDPOINT = R2_WORKER_BASE_URL;
 
-    const FALLBACK_MEDIA_URL = `${R2_PUBLIC_BASE_URL.replace(/\/+$/, "")}/477912.png`;
-    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_r2_v1";
-    const CATALOG_CACHE_TTL_MS = 30 * 60 * 1000;
+    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_r2_v2";
+    const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -605,21 +604,55 @@
       return String(url || "").replace(/\/+$/, "");
     }
 
-    function getBoutiqueR2Key(uid) {
-      return `boutiques/${encodeURIComponent(uid)}.json`;
+    function buildWorkerKeyUrl(r2Key) {
+      const cleanKey = String(r2Key || "").replace(/^\/+/, "");
+      if (!cleanKey) return "";
+      return `${cleanBaseUrl(R2_WORKER_BASE_URL)}/?key=${encodeURIComponent(cleanKey)}`;
     }
 
-    function getBoutiqueR2Url(uid) {
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${getBoutiqueR2Key(uid)}`;
-    }
+    function resolveMediaUrl(rawMedia, r2KeyFallback = "", allowDataUrl = false) {
+      const explicitKey = String(r2KeyFallback || "").trim();
+      if (explicitKey && !rawMedia) {
+        return buildWorkerKeyUrl(explicitKey);
+      }
 
-    function resolveR2MediaUrl(rawMedia) {
-      if (!rawMedia) return FALLBACK_MEDIA_URL;
+      if (!rawMedia) return "";
       const val = String(rawMedia).trim();
-      if (!val) return FALLBACK_MEDIA_URL;
-      if (val.startsWith("data:")) return FALLBACK_MEDIA_URL;
-      if (val.startsWith("http://") || val.startsWith("https://")) return val;
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${val.replace(/^\/+/, "")}`;
+      if (!val || val.startsWith("data:image/svg+xml")) return "";
+      if (val.startsWith("data:")) {
+        return allowDataUrl ? val : "";
+      }
+      if (val.startsWith("http://") || val.startsWith("https://")) {
+        return val;
+      }
+
+      const cleanKey = val.replace(/^\/+/, "");
+      if (R2_PUBLIC_BASE_URL) {
+        return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanKey}`;
+      }
+      return buildWorkerKeyUrl(cleanKey);
+    }
+
+    function rendreAvatarUtilisateur(nom, rawAvatar, r2Key = "") {
+      const avatarContainer = document.getElementById('vendeurAvatar');
+      if (!avatarContainer) return;
+
+      const initial = (nom && String(nom).trim()[0]) ? String(nom).trim()[0].toUpperCase() : 'V';
+      const resolvedUrl = resolveMediaUrl(rawAvatar, r2Key, true);
+
+      if (!resolvedUrl) {
+        avatarContainer.innerText = initial;
+        return;
+      }
+
+      avatarContainer.innerHTML = "";
+      const img = document.createElement("img");
+      img.alt = "Avatar";
+      img.src = resolvedUrl;
+      img.onerror = function() {
+        avatarContainer.innerText = initial;
+      };
+      avatarContainer.appendChild(img);
     }
 
     function checkIsUnlimitedEmail(email) {
@@ -642,7 +675,7 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.items)) return null;
-        if (!parsed.force && parsed.timestamp && (Date.now() - parsed.timestamp) > CATALOG_CACHE_TTL_MS) {
+        if (parsed.timestamp && (Date.now() - parsed.timestamp) > CATALOG_CACHE_TTL_MS) {
           return null;
         }
         return parsed.items;
@@ -729,10 +762,10 @@
           publishedAffItems = localPubs;
           mettreAJourCompteurBoutique();
         }
-        await chargerCatalogueDepuisR2(false);
 
         await chargerProfilVendeur(user.uid);
         await chargerPublicationsVendeur(user.uid);
+        await chargerCatalogue(false);
         mettreAJourCompteurBoutique();
         rendreCatalogueParCategorie();
       } else {
@@ -748,57 +781,30 @@
           const data = snapshot.val();
           currentVendeurNom = data.nomComplet || data.nomBoutique || "Vendeur";
           profileEmail = data.email || currentVendeurEmail;
-          currentVendeurAvatar = resolveR2MediaUrl(data.imageUrl || data.photoURL || "");
+          const rawAvatar = data.imageUrl || data.photo60 || data.photoURL || data.avatar || "";
+          const r2Key = data.r2Key || "";
+          currentVendeurAvatar = resolveMediaUrl(rawAvatar, r2Key, true);
 
           isUnlimitedUser = checkIsUnlimitedEmail(currentVendeurEmail) || checkIsUnlimitedEmail(profileEmail);
           const abo = data.abonnementBoutique || data.abonnement || null;
           userMaxAllowedArticles = computeAllowedLimitFromSubscription(abo, isUnlimitedUser ? "ongdjob2023@gmail.com" : profileEmail);
 
           document.getElementById('headerBoutiqueName').innerText = currentVendeurNom;
-          const avatarContainer = document.getElementById('vendeurAvatar');
-
-          if (data.imageUrl || data.photoURL) {
-            avatarContainer.innerHTML = `<img src="${currentVendeurAvatar}" alt="Avatar">`;
-          } else {
-            avatarContainer.innerText = currentVendeurNom[0] ? currentVendeurNom[0].toUpperCase() : 'V';
-          }
+          rendreAvatarUtilisateur(currentVendeurNom, rawAvatar, r2Key);
         } else {
+          currentVendeurNom = "Vendeur";
           isUnlimitedUser = checkIsUnlimitedEmail(currentVendeurEmail);
           userMaxAllowedArticles = isUnlimitedUser ? Infinity : 20;
+          document.getElementById('headerBoutiqueName').innerText = currentVendeurNom;
+          rendreAvatarUtilisateur(currentVendeurNom, "", "");
         }
       } catch (e) {
         console.error("Erreur chargement profil :", e);
+        rendreAvatarUtilisateur(currentVendeurNom || "V", "", "");
       }
     }
 
     async function chargerPublicationsVendeur(uid) {
-      try {
-        const resp = await fetch(getBoutiqueR2Url(uid), { cache: "no-store" });
-        if (resp.ok) {
-          const r2Boutique = await resp.json();
-          const list = Array.isArray(r2Boutique?.produits) ? r2Boutique.produits : [];
-          const mapped = {};
-          list.forEach((p) => {
-            const prodKey = String(p.id || p.i || "");
-            if (!prodKey) return;
-            mapped[prodKey] = {
-              _vpKey: getVpKey(uid, prodKey),
-              i: prodKey,
-              t: "af",
-              aff: uid,
-              vendeurUid: uid,
-              r2Bucket: R2_BUCKET_NAME,
-              r2Key: getBoutiqueR2Key(uid),
-              r2Url: getBoutiqueR2Url(uid),
-              stockage: "r2"
-            };
-          });
-          publishedAffItems = mapped;
-          ecrirePublicationsLocales(uid, publishedAffItems);
-          return;
-        }
-      } catch (e) {}
-
       try {
         const snapVp = await get(ref(database, `vendeur_publications`));
         if (snapVp.exists()) {
@@ -812,7 +818,7 @@
               val.aff === uid ||
               val.vendeurUid === uid;
 
-            if (isOwner && (val.t === "af" || val.tag === "aff" || val.i || val.id)) {
+            if (isOwner && (val.t === "af" || val.tag === "aff")) {
               const prodKey = String(val.i || val.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
               if (prodKey) {
                 mapped[prodKey] = Object.assign({ _vpKey: key }, val);
@@ -823,69 +829,8 @@
           ecrirePublicationsLocales(uid, publishedAffItems);
         }
       } catch (e) {
-        console.error("Erreur repli vendeur_publications :", e);
+        console.error("Erreur chargement vendeur_publications :", e);
       }
-    }
-
-    async function synchroniserVendeurPublicationsVersR2() {
-      if (!currentVendeurUid) return true;
-      ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
-
-      if (!R2_WRITE_ENDPOINT) return true;
-
-      const produitsR2 = Object.keys(publishedAffItems).map((prodKey) => {
-        const item = catalogProductsMap[prodKey] || {};
-        return {
-          id: prodKey,
-          nom: item.nomProduit || "Produit",
-          description: item.descriptionProd || "",
-          categorie: item.categorieProd || "PRODUIT",
-          prix: item.prixGlobal || 0,
-          prixReel: item.prixGlobal || 0,
-          prixNormal: item.prixGlobal || 0,
-          image: item.mediaSrc || FALLBACK_MEDIA_URL,
-          mediaType: item.mediaType || "image",
-          video: item.videoSrc || "",
-          variantes: item.variantes || [],
-          aff: currentVendeurUid,
-          isAff: true,
-          actif: true
-        };
-      });
-
-      const payloadR2 = {
-        vendeurUid: currentVendeurUid,
-        nomBoutique: currentVendeurNom || "Boutique Partenaire",
-        avatar: currentVendeurAvatar || "",
-        updatedAt: Date.now(),
-        produits: produitsR2
-      };
-
-      const resp = await fetch(R2_WRITE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          bucket: R2_BUCKET_NAME,
-          key: getBoutiqueR2Key(currentVendeurUid),
-          vendeurUid: currentVendeurUid,
-          data: payloadR2
-        })
-      });
-
-      if (!resp.ok) {
-        throw new Error(`Échec écriture R2 (${resp.status})`);
-      }
-
-      try {
-        localStorage.setItem(`dakpro_boutique_r2_${currentVendeurUid}`, JSON.stringify({
-          timestamp: Date.now(),
-          nomBoutique: payloadR2.nomBoutique,
-          avatar: payloadR2.avatar,
-          produits: payloadR2.produits
-        }));
-      } catch (e) {}
-
-      return true;
     }
 
     function mettreAJourCompteurBoutique() {
@@ -950,12 +895,11 @@
       window.location.href = `abonnement.html?${params.toString()}`;
     }
 
-    function construireLienProduitComplet(prodKey, prixGlobal) {
+    function construireLienProduitComplet(prodKey, prixGlobal, r2Key = "") {
       const affUrl = new URL(`${window.location.origin}/produit.html`);
       affUrl.searchParams.set('id', prodKey);
-      affUrl.searchParams.set('src', 'r2');
       affUrl.searchParams.set('r2Bucket', R2_BUCKET_NAME);
-      affUrl.searchParams.set('r2Boutique', encodeURIComponent(getBoutiqueR2Url(currentVendeurUid || '')));
+      if (r2Key) affUrl.searchParams.set('r2Key', r2Key);
       affUrl.searchParams.set('aff', currentVendeurUid || '');
       affUrl.searchParams.set('aff_uid', currentVendeurUid || '');
       affUrl.searchParams.set('aff_nom', currentVendeurNom || 'Affilié');
@@ -993,20 +937,15 @@
         aff: currentVendeurUid,
         vendeurUid: currentVendeurUid,
         r2Bucket: R2_BUCKET_NAME,
-        r2Key: getBoutiqueR2Key(currentVendeurUid),
-        r2Url: getBoutiqueR2Url(currentVendeurUid),
+        r2Key: prodData.r2Key || "",
         stockage: "r2"
       };
 
       publishedAffItems[prodKey] = Object.assign({ _vpKey: vpKey }, compactAffEntry);
 
       try {
-        if (R2_WRITE_ENDPOINT) {
-          await synchroniserVendeurPublicationsVersR2();
-        } else {
-          await set(ref(database, `vendeur_publications/${vpKey}`), compactAffEntry);
-          ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
-        }
+        await set(ref(database, `vendeur_publications/${vpKey}`), compactAffEntry);
+        ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
       } catch (err) {
         delete publishedAffItems[prodKey];
         console.error("Erreur publication :", err);
@@ -1029,12 +968,8 @@
       selectedForPublishSet.delete(prodKey);
 
       try {
-        if (R2_WRITE_ENDPOINT) {
-          await synchroniserVendeurPublicationsVersR2();
-        } else {
-          await remove(ref(database, `vendeur_publications/${vpKey}`));
-          ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
-        }
+        await remove(ref(database, `vendeur_publications/${vpKey}`));
+        ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
       } catch (err) {
         if (backup) publishedAffItems[prodKey] = backup;
         console.error("Erreur retrait publication :", err);
@@ -1131,7 +1066,7 @@
     }
 
     function extraireCategorie(prod) {
-      const rawCat = prod.categorie || prod.category || prod.cat || "Autres catégories";
+      const rawCat = prod.categorie || prod.sousCategorie || prod.category || prod.cat || "Autres catégories";
       const cleaned = String(rawCat).trim();
       return cleaned.length > 0 ? cleaned : "Autres catégories";
     }
@@ -1141,22 +1076,26 @@
       const prodKey = String(prod.id || rawKey || "");
       if (!prodKey) return null;
 
-      const nomProduit = prod.nom || prod.title || 'Produit sans titre';
+      const nomProduit = prod.nom || prod.titre || prod.title || 'Produit sans titre';
       const descriptionProd = String(prod.description || prod.desc || prod.details || '').trim();
       const prixGlobal = calculerPrixGlobal(prod);
-      const mediaSrc = resolveR2MediaUrl(prod.image || prod.imageUrl || prod.photo || prod.r2Key || FALLBACK_MEDIA_URL);
-      const videoSrc = prod.video ? resolveR2MediaUrl(prod.video) : "";
+      const r2Key = String(prod.r2Key || "").trim();
+      const mediaSrc = resolveMediaUrl(prod.image || prod.imageUrl || prod.photo || "", r2Key, true);
+      const videoSrc = prod.video ? resolveMediaUrl(prod.video, "", false) : "";
       const mediaType = prod.mediaType || (videoSrc ? 'video' : 'image');
 
-      let mediaHtml = `<img src="${mediaSrc}" class="prod-thumb" loading="lazy" onerror="this.src='${FALLBACK_MEDIA_URL}'">`;
+      let mediaHtml = mediaSrc
+        ? `<img src="${mediaSrc}" class="prod-thumb" loading="lazy" onerror="this.outerHTML='<div class=\\'prod-thumb\\' style=\\'display:flex;align-items:center;justify-content:center;color:#64748b;\\'><i class=\\'fa-solid fa-image\\'></i></div>'">`
+        : `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b;"><i class="fa-solid fa-box"></i></div>`;
+
       if (mediaType === 'video' || videoSrc) {
-        mediaHtml = `<video src="${videoSrc || mediaSrc}" class="prod-thumb" preload="none"></video>`;
+        mediaHtml = `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;background:#0f172a;color:#d4af37;"><i class="fa-solid fa-video"></i></div>`;
       } else if (mediaType === 'document') {
         mediaHtml = `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;background:#0f172a;color:#d4af37;"><i class="fa-solid fa-file-pdf"></i></div>`;
       }
 
       const categorieProd = extraireCategorie(prod);
-      const affLink = construireLienProduitComplet(prodKey, prixGlobal);
+      const affLink = construireLienProduitComplet(prodKey, prixGlobal, r2Key);
 
       return {
         prodKey,
@@ -1169,6 +1108,7 @@
         mediaHtml,
         categorieProd,
         affLink,
+        r2Key,
         variantes: Array.isArray(prod.variantes) ? prod.variantes : []
       };
     }
@@ -1353,11 +1293,28 @@
       rendreCatalogueParCategorie();
     };
 
-    async function chargerCatalogueDepuisR2(forceR2 = false) {
+    async function chargerPublicationsDepuisFirebase() {
+      try {
+        const snap = await get(ref(database, 'vendeur_publications'));
+        if (!snap.exists()) return [];
+        const list = [];
+        snap.forEach((child) => {
+          const val = child.val() || {};
+          if (val.t !== "af" && val.tag !== "aff" && (val.nom || val.titre || val.title || val.prix || val.prixNormal || val.prixPromo)) {
+            list.push(Object.assign({ id: val.id || child.key }, val));
+          }
+        });
+        return list;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function chargerCatalogue(forceRefresh = false) {
       const container = document.getElementById('affiliationProductsList');
       if (!container) return;
 
-      if (!forceR2) {
+      if (!forceRefresh) {
         const cached = lireCacheCatalogue();
         if (cached && cached.length > 0) {
           appliquerListeCatalogue(cached);
@@ -1366,39 +1323,49 @@
         }
       }
 
-      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue depuis Cloudflare R2...</div>';
+      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue...</div>';
 
-      try {
-        const cleanPath = String(R2_CATALOG_JSON_PATH || "").replace(/^\/+/, "");
-        const r2CatalogUrl = `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
-        const resp = await fetch(r2CatalogUrl, { cache: "no-store" });
-        if (!resp.ok) {
-          throw new Error(`Catalogue R2 indisponible (${resp.status})`);
+      if (R2_PUBLIC_BASE_URL && R2_CATALOG_JSON_PATH) {
+        try {
+          const cleanPath = String(R2_CATALOG_JSON_PATH).replace(/^\/+/, "");
+          const r2CatalogUrl = `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
+          const resp = await fetch(r2CatalogUrl, { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            const rawList = Array.isArray(data)
+              ? data
+              : Array.isArray(data?.produits)
+                ? data.produits
+                : Object.entries(data || {}).map(([k, v]) => Object.assign({ id: k }, v));
+
+            if (rawList.length > 0) {
+              appliquerListeCatalogue(rawList);
+              ecrireCacheCatalogue(rawList);
+              rendreCatalogueParCategorie();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("Catalogue R2 JSON non chargé :", err.message || err);
         }
-
-        const data = await resp.json();
-        const rawList = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.produits)
-            ? data.produits
-            : Object.entries(data || {}).map(([k, v]) => Object.assign({ id: k }, v));
-
-        appliquerListeCatalogue(rawList);
-        ecrireCacheCatalogue(rawList);
-
-        if (allCatalogList.length === 0) {
-          container.innerHTML = `<div style="text-align:center; padding: 24px;">Aucun produit trouvé dans le catalogue R2.</div>`;
-        } else {
-          rendreCatalogueParCategorie();
-        }
-      } catch (err) {
-        console.warn("Catalogue R2 non chargé :", err.message || err);
-        container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Catalogue R2 non trouvé (<code>${R2_CATALOG_JSON_PATH}</code>). Vérifiez <code>R2_PUBLIC_BASE_URL</code>.</div>`;
       }
+
+      const pubs = await chargerPublicationsDepuisFirebase();
+      if (pubs.length > 0) {
+        appliquerListeCatalogue(pubs);
+        ecrireCacheCatalogue(pubs);
+        rendreCatalogueParCategorie();
+        return;
+      }
+
+      allCatalogList = [];
+      catalogProductsMap = {};
+      afficherPillsCategories([]);
+      container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit trouvé dans <code>vendeur_publications</code>.</div>`;
     }
 
     window.forcerActualisationR2 = async function() {
-      await chargerCatalogueDepuisR2(true);
+      await chargerCatalogue(true);
     };
 
     window.copierLien = function(lien) {

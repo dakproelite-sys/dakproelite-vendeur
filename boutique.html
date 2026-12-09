@@ -555,7 +555,7 @@
     </div>
   </footer>
 
-  <!-- CLOUDFLARE R2 PRIORITAIRE + REPLI FIREBASE MINIMAL -->
+  <!-- CLOUDFLARE R2 / WORKER + REPLI FIREBASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -571,11 +571,12 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
-    // Configuration Cloudflare R2 (bucket : dakproelite-stockage)
+    // Configuration Cloudflare R2 & Worker DAKPRO ÉLITE
     const R2_BUCKET_NAME = "dakproelite-stockage";
-    const R2_PUBLIC_BASE_URL = "https://pub-your-r2-bucket.r2.dev";
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const R2_PUBLIC_BASE_URL = "";
     const R2_BOUTIQUES_FOLDER = "boutiques";
-    const FALLBACK_MEDIA_URL = `${R2_PUBLIC_BASE_URL.replace(/\/+$/, "")}/477912.png`;
+    const FALLBACK_MEDIA_URL = "https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -584,7 +585,7 @@
     const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
     const AFFILIATION_RATE = 0.10;
     const PLATFORM_COMMISSION_RATE = 0.05;
-    const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes de cache local
+    const CACHE_TTL_MS = 10 * 60 * 1000;
 
     const urlParams = new URLSearchParams(window.location.search);
     let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
@@ -601,25 +602,43 @@
       return String(url || "").replace(/\/+$/, "");
     }
 
+    function buildWorkerKeyUrl(r2Key) {
+      const cleanKey = String(r2Key || "").replace(/^\/+/, "");
+      if (!cleanKey) return "";
+      return `${cleanBaseUrl(R2_WORKER_BASE_URL)}/?key=${encodeURIComponent(cleanKey)}`;
+    }
+
     function getBoutiqueR2Url(uid) {
       if (paramR2Boutique && (paramR2Boutique.startsWith("http://") || paramR2Boutique.startsWith("https://"))) {
         return paramR2Boutique;
       }
+      if (!R2_PUBLIC_BASE_URL) return "";
       const folder = String(R2_BOUTIQUES_FOLDER || "").replace(/^\/+|\/+$/g, "");
       const prefix = folder ? `${folder}/` : "";
       return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodeURIComponent(uid)}.json`;
     }
 
-    // Résout n'importe quel chemin ou clé média vers l'URL publique Cloudflare R2
-    function resolveR2MediaUrl(rawMedia) {
+    function resolveMediaUrl(rawMedia, r2KeyFallback = "", allowDataUrl = false) {
+      const explicitKey = String(r2KeyFallback || "").trim();
+      if (explicitKey && !rawMedia) {
+        return buildWorkerKeyUrl(explicitKey);
+      }
+
       if (!rawMedia) return FALLBACK_MEDIA_URL;
       const val = String(rawMedia).trim();
-      if (!val) return FALLBACK_MEDIA_URL;
-      if (val.startsWith("data:")) return FALLBACK_MEDIA_URL;
-      if (val.startsWith("http://") || val.startsWith("https://")) return val;
+      if (!val || val.startsWith("data:image/svg+xml")) return FALLBACK_MEDIA_URL;
+      if (val.startsWith("data:")) {
+        return allowDataUrl ? val : FALLBACK_MEDIA_URL;
+      }
+      if (val.startsWith("http://") || val.startsWith("https://")) {
+        return val;
+      }
 
       const cleanPath = val.replace(/^\/+/, "");
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
+      if (R2_PUBLIC_BASE_URL) {
+        return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
+      }
+      return buildWorkerKeyUrl(cleanPath) || FALLBACK_MEDIA_URL;
     }
 
     function lireCacheBoutique(uid) {
@@ -725,7 +744,7 @@
       const capEl = document.getElementById('zoomCaptionEl');
       if (!modal || !imgEl) return;
       currentZoomScale = 1;
-      imgEl.src = resolveR2MediaUrl(imgSrc);
+      imgEl.src = resolveMediaUrl(imgSrc, "", true);
       imgEl.style.transform = `scale(${currentZoomScale})`;
       if (capEl) capEl.innerText = titre || '';
       modal.classList.add('active');
@@ -862,6 +881,7 @@
       url.searchParams.set('id', String(prod.id));
       url.searchParams.set('src', 'r2');
       url.searchParams.set('r2Bucket', R2_BUCKET_NAME);
+      if (prod.r2Key) url.searchParams.set('r2Key', prod.r2Key);
       url.searchParams.set('aff', String(prod.aff || uid));
       url.searchParams.set('prix', String(prod.prixReel));
       url.searchParams.set('prixNormal', String(prod.prixNormal));
@@ -871,7 +891,7 @@
       return `${url.pathname}${url.search}`;
     }
 
-    function appliquerEnTeteBoutique(nomBoutique, avatarUrl) {
+    function appliquerEnTeteBoutique(nomBoutique, avatarUrl, avatarR2Key = "") {
       const safeName = nomBoutique || "Boutique Vendeur";
       targetVendeurNom = safeName;
 
@@ -881,12 +901,21 @@
       document.getElementById('boutiqueNom').innerText = safeName;
 
       const avatarContainer = document.getElementById('boutiqueAvatar');
-      if (avatarUrl) {
-        const resolvedAvatar = resolveR2MediaUrl(avatarUrl);
+      const initial = safeName[0] ? safeName[0].toUpperCase() : 'V';
+      const resolvedAvatar = resolveMediaUrl(avatarUrl, avatarR2Key, true);
+      const hasValidAvatar = Boolean(resolvedAvatar) && resolvedAvatar !== FALLBACK_MEDIA_URL;
+
+      if (hasValidAvatar) {
         document.getElementById('ogImage').setAttribute('content', resolvedAvatar);
-        avatarContainer.innerHTML = `<img src="${resolvedAvatar}" alt="${safeName}" onerror="this.style.display='none'">`;
+        avatarContainer.innerHTML = "";
+        const img = document.createElement("img");
+        img.alt = safeName;
+        img.src = resolvedAvatar;
+        img.onerror = function() {
+          avatarContainer.innerHTML = `<span class="avatar-fallback">${initial}</span>`;
+        };
+        avatarContainer.appendChild(img);
       } else {
-        const initial = safeName[0] ? safeName[0].toUpperCase() : 'V';
         avatarContainer.innerHTML = `<span class="avatar-fallback">${initial}</span>`;
       }
     }
@@ -907,8 +936,8 @@
 
       let htmlCards = "";
       produits.forEach((prod) => {
-        const mediaSrc = resolveR2MediaUrl(prod.image);
-        const videoSrc = prod.video ? resolveR2MediaUrl(prod.video) : mediaSrc;
+        const mediaSrc = resolveMediaUrl(prod.image, prod.r2Key || "", true);
+        const videoSrc = prod.video ? resolveMediaUrl(prod.video, "", false) : mediaSrc;
         const mType = prod.mediaType || 'image';
 
         let mediaHtml = `<img src="${mediaSrc}" alt="${prod.nom}" loading="lazy" onerror="this.src='${FALLBACK_MEDIA_URL}'">`;
@@ -954,9 +983,29 @@
       grid.innerHTML = htmlCards;
     }
 
-    // 1. Chargement direct depuis Cloudflare R2 -> 0 lecture Firebase Realtime Database
+    async function chargerProfilVendeurDepuisUsers(uid) {
+      try {
+        const snapUser = await get(ref(database, `users/${uid}`));
+        if (snapUser.exists()) {
+          const u = snapUser.val() || {};
+          return {
+            nomBoutique: u.nomComplet || u.nomBoutique || u.nom || "",
+            avatar: u.imageUrl || u.photoURL || u.photo60 || u.avatar || "",
+            avatarR2Key: u.r2Key || ""
+          };
+        }
+      } catch (e) {
+        console.warn("Lecture profil users impossible :", e.message || e);
+      }
+      return { nomBoutique: "", avatar: "", avatarR2Key: "" };
+    }
+
     async function chargerBoutiqueDepuisR2(uid) {
       const r2JsonUrl = getBoutiqueR2Url(uid);
+      if (!r2JsonUrl) {
+        throw new Error("URL JSON boutique R2 non configurée");
+      }
+
       const resp = await fetch(r2JsonUrl, { cache: "no-store" });
       if (!resp.ok) {
         throw new Error(`R2 non disponible (${resp.status})`);
@@ -975,20 +1024,22 @@
         .filter((p) => p && p.actif !== false)
         .map((p) => {
           const id = String(p.id || p.i || "");
+          const r2Key = String(p.r2Key || "").trim();
           const isAff = p.isAff === true || p.t === "af" || p.tag === "aff";
           const prixReel = Number(p.prixReel ?? p.prix ?? calculerPrixReelDepuisPublication(p, isAff)) || 0;
           const prixNormal = Number(p.prixNormal ?? prixReel) || 0;
           return {
             id,
-            nom: p.nom || p.title || "Produit",
+            nom: p.nom || p.titre || p.title || "Produit",
             description: p.description || p.desc || "",
-            categorie: p.categorie || p.category || "PRODUIT",
+            categorie: p.categorie || p.sousCategorie || p.category || "PRODUIT",
             prixReel,
             prixNormal,
+            r2Key,
             variantes: Array.isArray(p.variantes) ? p.variantes : extraireVariantes(p),
-            image: resolveR2MediaUrl(p.image || p.imageUrl || p.photo || p.r2Key || FALLBACK_MEDIA_URL),
+            image: resolveMediaUrl(p.image || p.imageUrl || p.photo || "", r2Key, true),
             mediaType: p.mediaType || "image",
-            video: p.video ? resolveR2MediaUrl(p.video) : "",
+            video: p.video ? resolveMediaUrl(p.video, "", false) : "",
             aff: p.aff || uid,
             isAff
           };
@@ -996,27 +1047,17 @@
         .filter((p) => Boolean(p.id));
 
       return {
-        nomBoutique: data.nomBoutique || data.nomComplet || data.nom || "Boutique Vendeur",
+        nomBoutique: data.nomBoutique || data.nomComplet || data.nom || "",
         avatar: data.avatar || data.imageUrl || data.photoURL || "",
+        avatarR2Key: data.avatarR2Key || "",
         produits
       };
     }
 
-    // 2. Repli Firebase minimal uniquement si le JSON R2 n'existe pas encore pour ce vendeur
-    async function chargerBoutiqueDepuisFirebaseSecours(uid) {
-      let nomBoutique = "Boutique Partenaire";
-      let avatar = "";
-
-      try {
-        const snapUser = await get(ref(database, `users/${uid}`));
-        if (snapUser.exists()) {
-          const u = snapUser.val() || {};
-          nomBoutique = u.nomComplet || u.nomBoutique || nomBoutique;
-          avatar = u.imageUrl || u.photoURL || "";
-        }
-      } catch (e) {
-        console.warn("Repli profil impossible :", e.message || e);
-      }
+    async function chargerBoutiqueDepuisFirebaseSecours(uid, profilUsers) {
+      let nomBoutique = (profilUsers && profilUsers.nomBoutique) || "Boutique Partenaire";
+      let avatar = (profilUsers && profilUsers.avatar) || "";
+      let avatarR2Key = (profilUsers && profilUsers.avatarR2Key) || "";
 
       const entriesMap = {};
       try {
@@ -1041,7 +1082,8 @@
         metaByProdId[targetProdId] = {
           isAff: entry.t === "af" || entry.tag === "aff",
           aff: entry.aff || uid,
-          entryNom: entry.nom || ""
+          entryNom: entry.nom || "",
+          entryR2Key: entry.r2Key || ""
         };
         idsToFetch.push(targetProdId);
       });
@@ -1055,18 +1097,20 @@
           if (!pubSource || pubSource.actif === false) return;
 
           const meta = metaByProdId[prodId] || {};
+          const r2Key = String(pubSource.r2Key || meta.entryR2Key || "").trim();
           const prixReel = calculerPrixReelDepuisPublication(pubSource, meta.isAff);
           produits.push({
             id: prodId,
-            nom: pubSource.nom || pubSource.title || meta.entryNom || "Produit",
+            nom: pubSource.nom || pubSource.titre || pubSource.title || meta.entryNom || "Produit",
             description: pubSource.description || pubSource.desc || pubSource.details || "",
-            categorie: pubSource.categorie || pubSource.category || "PRODUIT",
+            categorie: pubSource.categorie || pubSource.sousCategorie || pubSource.category || "PRODUIT",
             prixReel,
             prixNormal: Number(pubSource.prixNormal || pubSource.prix || prixReel || 0),
+            r2Key,
             variantes: extraireVariantes(pubSource),
-            image: resolveR2MediaUrl(pubSource.image || pubSource.imageUrl || pubSource.photo || pubSource.r2Key || FALLBACK_MEDIA_URL),
+            image: resolveMediaUrl(pubSource.image || pubSource.imageUrl || pubSource.photo || "", r2Key, true),
             mediaType: pubSource.mediaType || "image",
-            video: pubSource.video ? resolveR2MediaUrl(pubSource.video) : "",
+            video: pubSource.video ? resolveMediaUrl(pubSource.video, "", false) : "",
             aff: meta.aff || uid,
             isAff: meta.isAff
           });
@@ -1075,7 +1119,7 @@
         }
       }));
 
-      return { nomBoutique, avatar, produits };
+      return { nomBoutique, avatar, avatarR2Key, produits };
     }
 
     async function initialiserBoutique(vendeurUid) {
@@ -1097,25 +1141,44 @@
       const cached = lireCacheBoutique(vendeurUid);
       if (cached) {
         if (cached.nomBoutique) {
-          appliquerEnTeteBoutique(cached.nomBoutique, cached.avatar || "");
+          appliquerEnTeteBoutique(cached.nomBoutique, cached.avatar || "", cached.avatarR2Key || "");
         }
         rendreGrilleBoutique(vendeurUid, cached.produits || []);
       }
 
-      // 2. Lecture prioritaire depuis Cloudflare R2 (zéro lecture Realtime Database si présent sur R2)
+      // 2. Récupération du profil dans users/{uid} pour afficher nom + avatar à jour
+      const profilUsers = await chargerProfilVendeurDepuisUsers(vendeurUid);
+      if (profilUsers.nomBoutique || profilUsers.avatar || profilUsers.avatarR2Key) {
+        appliquerEnTeteBoutique(
+          profilUsers.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur",
+          profilUsers.avatar || (cached && cached.avatar) || "",
+          profilUsers.avatarR2Key || ""
+        );
+      }
+
+      // 3. Chargement R2 si configuré
       try {
         const r2Data = await chargerBoutiqueDepuisR2(vendeurUid);
-        appliquerEnTeteBoutique(r2Data.nomBoutique, r2Data.avatar);
+        const finalNom = profilUsers.nomBoutique || r2Data.nomBoutique || "Boutique Vendeur";
+        const finalAvatar = profilUsers.avatar || r2Data.avatar || "";
+        const finalAvatarKey = profilUsers.avatarR2Key || r2Data.avatarR2Key || "";
+
+        appliquerEnTeteBoutique(finalNom, finalAvatar, finalAvatarKey);
         rendreGrilleBoutique(vendeurUid, r2Data.produits);
-        ecrireCacheBoutique(vendeurUid, r2Data);
+        ecrireCacheBoutique(vendeurUid, {
+          nomBoutique: finalNom,
+          avatar: finalAvatar,
+          avatarR2Key: finalAvatarKey,
+          produits: r2Data.produits
+        });
         return;
       } catch (r2Err) {
         console.warn("Lecture R2 non trouvée ou indisponible, repli Firebase :", r2Err.message || r2Err);
       }
 
-      // 3. Repli Firebase uniquement en secours
-      const fbData = await chargerBoutiqueDepuisFirebaseSecours(vendeurUid);
-      appliquerEnTeteBoutique(fbData.nomBoutique, fbData.avatar);
+      // 4. Repli Firebase
+      const fbData = await chargerBoutiqueDepuisFirebaseSecours(vendeurUid, profilUsers);
+      appliquerEnTeteBoutique(fbData.nomBoutique, fbData.avatar, fbData.avatarR2Key);
       rendreGrilleBoutique(vendeurUid, fbData.produits);
       ecrireCacheBoutique(vendeurUid, fbData);
     }
