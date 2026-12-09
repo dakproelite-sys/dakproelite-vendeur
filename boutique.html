@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="pageTitle">Boutique Officielle - DAKPRO ÉLITE</title>
-  
-  <!-- Balises Open Graph dynamiques pour un affichage propre sur WhatsApp et les réseaux sociaux -->
+
+  <!-- Balises Open Graph dynamiques -->
   <meta property="og:title" content="Boutique Officielle - DAKPRO ÉLITE" id="ogTitle">
   <meta property="og:description" content="Découvrez les produits exclusifs disponibles dans cette boutique officielle." id="ogDesc">
   <meta property="og:image" content="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png" id="ogImage">
@@ -26,8 +26,20 @@
       --bg-light: #f8fafc;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg-light); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
     /* HEADER BOUTIQUE */
     .header-nav {
@@ -38,12 +50,23 @@
       align-items: center;
       border-bottom: 2px solid var(--primary-gold);
     }
-    .brand-logo { color: var(--primary-gold); font-size: 20px; font-weight: 800; text-decoration: none; letter-spacing: 1px; }
-    .btn-home { color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .btn-home:hover { color: var(--primary-gold); }
+
+    .brand-logo {
+      color: var(--primary-gold);
+      font-size: 20px;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
 
     /* MAIN CONTAINER */
-    .container { max-width: 1400px; margin: 0 auto; padding: 24px; flex: 1; width: 100%; }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+      width: 100%;
+    }
 
     /* BANNIÈRE PROFIL VENDEUR */
     .boutique-header-banner {
@@ -58,6 +81,7 @@
       border-bottom: 4px solid var(--primary-gold);
       box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
+
     .boutique-avatar-wrapper {
       width: 90px;
       height: 90px;
@@ -70,11 +94,39 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .boutique-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-    .boutique-avatar-wrapper .avatar-fallback { font-size: 36px; font-weight: 800; color: var(--dark-bg); }
-    .boutique-info { flex: 1; }
-    .boutique-info h1 { font-size: 26px; color: var(--primary-gold); margin-bottom: 6px; font-weight: 800; }
-    .boutique-info p { font-size: 14px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 600; }
+
+    .boutique-avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .boutique-avatar-wrapper .avatar-fallback {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--dark-bg);
+    }
+
+    .boutique-info {
+      flex: 1;
+    }
+
+    .boutique-info h1 {
+      font-size: 26px;
+      color: var(--primary-gold);
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+
+    .boutique-info p {
+      font-size: 14px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
 
     .action-bar {
       display: flex;
@@ -88,9 +140,19 @@
       border-radius: 12px;
       border: 1px solid var(--border-color);
     }
-    .action-bar h2 { font-size: 18px; color: var(--text-main); font-weight: 700; }
-    
-    .btn-actions-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .action-bar h2 {
+      font-size: 18px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .btn-actions-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .btn-share {
       background: var(--primary-gold);
       color: #000;
@@ -106,7 +168,11 @@
       text-decoration: none;
       transition: all 0.2s ease;
     }
-    .btn-share:hover { background: var(--secondary-gold); color: #fff; }
+
+    .btn-share:hover {
+      background: var(--secondary-gold);
+      color: #fff;
+    }
 
     /* GRILLE PRODUITS MULTI-COLONNES RESPONSIVE */
     .boutique-products-grid {
@@ -114,6 +180,7 @@
       gap: 20px;
       grid-template-columns: repeat(2, 1fr);
     }
+
     @media (min-width: 640px) { .boutique-products-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 768px) { .boutique-products-grid { grid-template-columns: repeat(4, 1fr); } }
     @media (min-width: 1200px) { .boutique-products-grid { grid-template-columns: repeat(5, 1fr); } }
@@ -128,10 +195,12 @@
       flex-direction: column;
       transition: transform 0.2s, box-shadow 0.2s;
     }
+
     .boutique-prod-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 10px 20px rgba(0,0,0,0.08);
     }
+
     .boutique-prod-media {
       width: 100%;
       height: 190px;
@@ -140,13 +209,25 @@
       overflow: hidden;
       cursor: zoom-in;
     }
-    .boutique-prod-media img, .boutique-prod-media video {
-      width: 100%; height: 100%; object-fit: cover; display: block;
+
+    .boutique-prod-media img,
+    .boutique-prod-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
+
     .boutique-prod-media .doc-icon-box {
-      display: flex; align-items: center; justify-content: center; height: 100%;
-      font-size: 48px; color: var(--primary-gold); background: var(--dark-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: 48px;
+      color: var(--primary-gold);
+      background: var(--dark-bg);
     }
+
     .boutique-prod-body {
       padding: 14px;
       display: flex;
@@ -154,6 +235,7 @@
       flex: 1;
       justify-content: space-between;
     }
+
     .boutique-prod-category {
       font-size: 10px;
       font-weight: 800;
@@ -161,6 +243,7 @@
       color: var(--text-muted);
       margin-bottom: 6px;
     }
+
     .boutique-prod-title {
       font-size: 14px;
       font-weight: 700;
@@ -172,6 +255,7 @@
       margin-bottom: 6px;
       line-height: 1.3;
     }
+
     .boutique-prod-desc {
       font-size: 12px;
       color: var(--text-muted);
@@ -182,17 +266,20 @@
       margin-bottom: 10px;
       line-height: 1.35;
     }
+
     .boutique-prod-price {
       font-size: 15px;
       font-weight: 800;
       color: var(--secondary-gold);
       margin-bottom: 12px;
     }
+
     .boutique-prod-actions {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
+
     .btn-zoom-prod {
       flex: 0 0 auto;
       background: #f1f5f9;
@@ -209,11 +296,13 @@
       gap: 5px;
       transition: all 0.2s;
     }
+
     .btn-zoom-prod:hover {
       background: var(--primary-gold);
       color: #000;
       border-color: var(--primary-gold);
     }
+
     .btn-buy-prod {
       flex: 1;
       display: inline-flex;
@@ -231,7 +320,11 @@
       transition: background 0.2s;
       white-space: nowrap;
     }
-    .btn-buy-prod:hover { background: #000; color: var(--primary-gold); }
+
+    .btn-buy-prod:hover {
+      background: #000;
+      color: var(--primary-gold);
+    }
 
     .empty-state {
       grid-column: 1 / -1;
@@ -242,7 +335,12 @@
       border: 1px solid var(--border-color);
       color: var(--text-muted);
     }
-    .empty-state i { font-size: 42px; margin-bottom: 12px; color: var(--primary-gold); }
+
+    .empty-state i {
+      font-size: 42px;
+      margin-bottom: 12px;
+      color: var(--primary-gold);
+    }
 
     /* MODAL ZOOM PROFESSIONNEL */
     .zoom-modal-overlay {
@@ -256,9 +354,11 @@
       justify-content: center;
       padding: 20px;
     }
+
     .zoom-modal-overlay.active {
       display: flex;
     }
+
     .zoom-modal-toolbar {
       position: fixed;
       top: 18px;
@@ -267,6 +367,7 @@
       gap: 10px;
       z-index: 10001;
     }
+
     .zoom-tool-btn {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
@@ -280,10 +381,12 @@
       align-items: center;
       gap: 6px;
     }
+
     .zoom-tool-btn:hover {
       background: var(--primary-gold);
       color: #000;
     }
+
     .zoom-stage {
       max-width: 90vw;
       max-height: 78vh;
@@ -293,6 +396,7 @@
       justify-content: center;
       border-radius: 12px;
     }
+
     .zoom-stage img {
       max-width: 85vw;
       max-height: 75vh;
@@ -302,6 +406,7 @@
       cursor: zoom-in;
       user-select: none;
     }
+
     .zoom-caption {
       margin-top: 14px;
       color: #ffffff;
@@ -321,9 +426,11 @@
       justify-content: center;
       padding: 18px;
     }
+
     .support-modal-overlay.active {
       display: flex;
     }
+
     .support-modal-card {
       background: #ffffff;
       color: var(--text-main);
@@ -334,6 +441,7 @@
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
       overflow: hidden;
     }
+
     .support-modal-header {
       background: var(--dark-bg);
       color: #ffffff;
@@ -343,6 +451,7 @@
       align-items: center;
       border-bottom: 3px solid var(--primary-gold);
     }
+
     .support-modal-header h3 {
       color: var(--primary-gold);
       font-size: 17px;
@@ -351,6 +460,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .support-close-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
@@ -364,15 +474,19 @@
       align-items: center;
       justify-content: center;
     }
+
     .support-close-btn:hover {
       background: #ef4444;
     }
+
     .support-modal-body {
       padding: 20px;
     }
+
     .support-field {
       margin-bottom: 14px;
     }
+
     .support-field label {
       display: block;
       font-size: 12.5px;
@@ -380,6 +494,7 @@
       color: var(--text-main);
       margin-bottom: 6px;
     }
+
     .support-field input,
     .support-field textarea {
       width: 100%;
@@ -392,15 +507,18 @@
       outline: none;
       font-family: inherit;
     }
+
     .support-field input:focus,
     .support-field textarea:focus {
       border-color: var(--primary-gold);
       background: #ffffff;
     }
+
     .support-field textarea {
       min-height: 105px;
       resize: vertical;
     }
+
     .support-submit-btn {
       width: 100%;
       background: #16a34a;
@@ -417,6 +535,7 @@
       gap: 8px;
       transition: background 0.2s ease;
     }
+
     .support-submit-btn:hover {
       background: #15803d;
     }
@@ -431,6 +550,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       margin-top: 40px;
     }
+
     .footer-inner {
       max-width: 1400px;
       margin: 0 auto;
@@ -439,6 +559,7 @@
       align-items: center;
       gap: 12px;
     }
+
     .footer-support-btn {
       background: transparent;
       color: var(--primary-gold);
@@ -453,6 +574,7 @@
       gap: 8px;
       transition: all 0.2s ease;
     }
+
     .footer-support-btn:hover {
       background: var(--primary-gold);
       color: #000000;
@@ -468,8 +590,7 @@
 <body>
 
   <header class="header-nav">
-    <a href="index.html" class="brand-logo">DAKPRO ÉLITE</a>
-    <a href="index.html" class="btn-home"><i class="fa-solid fa-house"></i> Accueil</a>
+    <span class="brand-logo">DAKPRO ÉLITE</span>
   </header>
 
   <main class="container">
@@ -488,7 +609,9 @@
     <div class="action-bar">
       <h2>Catalogue des Produits En Ligne</h2>
       <div class="btn-actions-group">
-        <button class="btn-share" onclick="window.copierLienBoutique()"><i class="fa-solid fa-share-nodes"></i> Partager cette Boutique</button>
+        <button type="button" class="btn-share" onclick="window.copierLienBoutique()">
+          <i class="fa-solid fa-share-nodes"></i> Partager cette Boutique
+        </button>
       </div>
     </div>
 
@@ -555,7 +678,7 @@
     </div>
   </footer>
 
-  <!-- CLOUDFLARE R2 / WORKER + REPLI FIREBASE -->
+  <!-- CHARGEMENT DIRECT CLOUDFLARE R2 + REPLI FIREBASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -571,57 +694,73 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
-    // Configuration Cloudflare R2 & Worker DAKPRO ÉLITE
     const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
     const R2_PUBLIC_BASE_URL = "";
     const R2_BOUTIQUES_FOLDER = "boutiques";
     const FALLBACK_MEDIA_URL = "https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png";
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const database = getDatabase(app);
-
     const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
     const AFFILIATION_RATE = 0.10;
     const PLATFORM_COMMISSION_RATE = 0.05;
     const CACHE_TTL_MS = 10 * 60 * 1000;
 
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
     const urlParams = new URLSearchParams(window.location.search);
     let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
     const paramR2Boutique = urlParams.get('r2Boutique') ? decodeURIComponent(urlParams.get('r2Boutique')) : "";
+
     let targetVendeurNom = "";
     let currentClientUid = "";
     let currentClientEmail = "";
     let currentClientNom = "";
-
     let currentZoomScale = 1;
     let initializedUid = null;
 
+    /* -----------------------------------------------------------------------
+       UTILITAIRES URL & MÉDIAS CLOUDFLARE R2
+    ----------------------------------------------------------------------- */
     function cleanBaseUrl(url) {
       return String(url || "").replace(/\/+$/, "");
     }
 
-    function buildWorkerKeyUrl(r2Key) {
+    function buildWorkerKeyUrl(r2Key, bucketName = R2_BUCKET_NAME) {
       const cleanKey = String(r2Key || "").replace(/^\/+/, "");
       if (!cleanKey) return "";
-      return `${cleanBaseUrl(R2_WORKER_BASE_URL)}/?key=${encodeURIComponent(cleanKey)}`;
+      const base = cleanBaseUrl(R2_WORKER_BASE_URL);
+      return `${base}/?bucket=${encodeURIComponent(bucketName)}&key=${encodeURIComponent(cleanKey)}`;
     }
 
-    function getBoutiqueR2Url(uid) {
+    function getBoutiqueR2Urls(uid) {
+      const urls = [];
       if (paramR2Boutique && (paramR2Boutique.startsWith("http://") || paramR2Boutique.startsWith("https://"))) {
-        return paramR2Boutique;
+        urls.push(paramR2Boutique);
       }
-      if (!R2_PUBLIC_BASE_URL) return "";
+
       const folder = String(R2_BOUTIQUES_FOLDER || "").replace(/^\/+|\/+$/g, "");
       const prefix = folder ? `${folder}/` : "";
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodeURIComponent(uid)}.json`;
+      const encodedUid = encodeURIComponent(uid);
+
+      if (R2_PUBLIC_BASE_URL) {
+        urls.push(`${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodedUid}.json`);
+      }
+
+      // Accès direct via le Worker Cloudflare R2 (bucket : dakproelite-stockage)
+      if (R2_WORKER_BASE_URL) {
+        urls.push(buildWorkerKeyUrl(`${prefix}${encodedUid}.json`, R2_BUCKET_NAME));
+        urls.push(buildWorkerKeyUrl(`${encodedUid}.json`, R2_BUCKET_NAME));
+      }
+
+      return Array.from(new Set(urls.filter(Boolean)));
     }
 
     function resolveMediaUrl(rawMedia, r2KeyFallback = "", allowDataUrl = false) {
       const explicitKey = String(r2KeyFallback || "").trim();
       if (explicitKey && !rawMedia) {
-        return buildWorkerKeyUrl(explicitKey);
+        return buildWorkerKeyUrl(explicitKey, R2_BUCKET_NAME);
       }
 
       if (!rawMedia) return FALLBACK_MEDIA_URL;
@@ -638,9 +777,12 @@
       if (R2_PUBLIC_BASE_URL) {
         return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
       }
-      return buildWorkerKeyUrl(cleanPath) || FALLBACK_MEDIA_URL;
+      return buildWorkerKeyUrl(cleanPath, R2_BUCKET_NAME) || FALLBACK_MEDIA_URL;
     }
 
+    /* -----------------------------------------------------------------------
+       CACHE LOCAL
+    ----------------------------------------------------------------------- */
     function lireCacheBoutique(uid) {
       try {
         const raw = localStorage.getItem(`dakpro_boutique_r2_${uid}`);
@@ -683,6 +825,9 @@
       return String(params.get('vendeur') || params.get('aff') || 'NON_SPECIFIE');
     }
 
+    /* -----------------------------------------------------------------------
+       ACTIONS INTERFACE (SUPPORT, ZOOM, PARTAGE)
+    ----------------------------------------------------------------------- */
     window.ouvrirSupportModal = function() {
       const modal = document.getElementById('supportModal');
       if (!modal) return;
@@ -785,8 +930,8 @@
     };
 
     window.copierLienBoutique = function() {
-      let baseHref = window.location.href.split('?')[0];
-      let finalLink = targetVendeurUid ? `${baseHref}?vendeur=${targetVendeurUid}` : window.location.href;
+      const baseHref = window.location.href.split('?')[0];
+      const finalLink = targetVendeurUid ? `${baseHref}?vendeur=${targetVendeurUid}` : window.location.href;
       navigator.clipboard.writeText(finalLink).then(() => {
         alert("Lien de la boutique copié avec succès ! Vous pouvez le coller sur votre statut WhatsApp.");
       }).catch(err => {
@@ -794,6 +939,9 @@
       });
     };
 
+    /* -----------------------------------------------------------------------
+       NORMALISATION & RENDU
+    ----------------------------------------------------------------------- */
     function extraireNombre(val) {
       if (val === null || val === undefined || val === '') return 0;
       if (typeof val === 'object') {
@@ -950,7 +1098,6 @@
         const pageProduitUrl = construireUrlProduitAvecVariantes(prod, uid);
         const encodedImg = encodeURIComponent(mediaSrc);
         const encodedTitle = encodeURIComponent(prod.nom);
-
         const descHtml = prod.description
           ? `<div class="boutique-prod-desc">${prod.description}</div>`
           : '';
@@ -983,6 +1130,83 @@
       grid.innerHTML = htmlCards;
     }
 
+    /* -----------------------------------------------------------------------
+       CHARGEMENT DIRECT DEPUIS CLOUDFLARE R2 + REPLI FIREBASE
+    ----------------------------------------------------------------------- */
+    function formaterProduitsR2(rawList, uid) {
+      return rawList
+        .filter((p) => p && p.actif !== false)
+        .map((p) => {
+          const id = String(p.id || p.i || p.prodKey || "");
+          const r2Key = String(p.r2Key || p.key || "").trim();
+          const isAff = p.isAff === true || p.t === "af" || p.tag === "aff";
+          const prixReel = Number(p.prixReel ?? p.prix ?? p.p ?? calculerPrixReelDepuisPublication(p, isAff)) || 0;
+          const prixNormal = Number(p.prixNormal ?? prixReel) || 0;
+          return {
+            id,
+            nom: p.nom || p.titre || p.title || "Produit",
+            description: p.description || p.desc || "",
+            categorie: p.categorie || p.sousCategorie || p.category || "PRODUIT",
+            prixReel,
+            prixNormal,
+            r2Key,
+            variantes: Array.isArray(p.variantes) ? p.variantes : extraireVariantes(p),
+            image: resolveMediaUrl(p.image || p.imageUrl || p.photo || p.u || "", r2Key, true),
+            mediaType: p.mediaType || "image",
+            video: p.video ? resolveMediaUrl(p.video, "", false) : "",
+            aff: p.aff || uid,
+            isAff
+          };
+        })
+        .filter((p) => Boolean(p.id));
+    }
+
+    async function chargerBoutiqueDepuisR2(uid) {
+      const candidateUrls = getBoutiqueR2Urls(uid);
+      if (candidateUrls.length === 0) {
+        throw new Error("Aucune URL Cloudflare R2 configurée");
+      }
+
+      let lastError = null;
+      for (const url of candidateUrls) {
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) {
+            lastError = new Error(`R2 statut ${resp.status}`);
+            continue;
+          }
+
+          const data = await resp.json();
+          if (!data || typeof data !== "object") {
+            lastError = new Error("JSON R2 vide");
+            continue;
+          }
+
+          const rawProducts = Array.isArray(data.produits)
+            ? data.produits
+            : Array.isArray(data.items)
+              ? data.items
+              : data.produits && typeof data.produits === "object"
+                ? Object.entries(data.produits).map(([k, v]) => Object.assign({ id: k }, v))
+                : Array.isArray(data)
+                  ? data
+                  : [];
+
+          const produits = formaterProduitsR2(rawProducts, uid);
+          return {
+            nomBoutique: data.nomBoutique || data.nomComplet || data.nom || "",
+            avatar: data.avatar || data.imageUrl || data.photoURL || "",
+            avatarR2Key: data.avatarR2Key || data.r2Key || "",
+            produits
+          };
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error("R2 indisponible");
+    }
+
     async function chargerProfilVendeurDepuisUsers(uid) {
       try {
         const snapUser = await get(ref(database, `users/${uid}`));
@@ -998,60 +1222,6 @@
         console.warn("Lecture profil users impossible :", e.message || e);
       }
       return { nomBoutique: "", avatar: "", avatarR2Key: "" };
-    }
-
-    async function chargerBoutiqueDepuisR2(uid) {
-      const r2JsonUrl = getBoutiqueR2Url(uid);
-      if (!r2JsonUrl) {
-        throw new Error("URL JSON boutique R2 non configurée");
-      }
-
-      const resp = await fetch(r2JsonUrl, { cache: "no-store" });
-      if (!resp.ok) {
-        throw new Error(`R2 non disponible (${resp.status})`);
-      }
-
-      const data = await resp.json();
-      if (!data || typeof data !== "object") {
-        throw new Error("JSON R2 invalide");
-      }
-
-      const rawProducts = Array.isArray(data.produits)
-        ? data.produits
-        : Object.values(data.produits || data.items || {});
-
-      const produits = rawProducts
-        .filter((p) => p && p.actif !== false)
-        .map((p) => {
-          const id = String(p.id || p.i || "");
-          const r2Key = String(p.r2Key || "").trim();
-          const isAff = p.isAff === true || p.t === "af" || p.tag === "aff";
-          const prixReel = Number(p.prixReel ?? p.prix ?? calculerPrixReelDepuisPublication(p, isAff)) || 0;
-          const prixNormal = Number(p.prixNormal ?? prixReel) || 0;
-          return {
-            id,
-            nom: p.nom || p.titre || p.title || "Produit",
-            description: p.description || p.desc || "",
-            categorie: p.categorie || p.sousCategorie || p.category || "PRODUIT",
-            prixReel,
-            prixNormal,
-            r2Key,
-            variantes: Array.isArray(p.variantes) ? p.variantes : extraireVariantes(p),
-            image: resolveMediaUrl(p.image || p.imageUrl || p.photo || "", r2Key, true),
-            mediaType: p.mediaType || "image",
-            video: p.video ? resolveMediaUrl(p.video, "", false) : "",
-            aff: p.aff || uid,
-            isAff
-          };
-        })
-        .filter((p) => Boolean(p.id));
-
-      return {
-        nomBoutique: data.nomBoutique || data.nomComplet || data.nom || "",
-        avatar: data.avatar || data.imageUrl || data.photoURL || "",
-        avatarR2Key: data.avatarR2Key || "",
-        produits
-      };
     }
 
     async function chargerBoutiqueDepuisFirebaseSecours(uid, profilUsers) {
@@ -1137,7 +1307,7 @@
       if (initializedUid === vendeurUid) return;
       initializedUid = vendeurUid;
 
-      // 1. Affichage instantané depuis le cache local
+      // 1. Affichage instantané depuis le cache local si présent
       const cached = lireCacheBoutique(vendeurUid);
       if (cached) {
         if (cached.nomBoutique) {
@@ -1146,22 +1316,12 @@
         rendreGrilleBoutique(vendeurUid, cached.produits || []);
       }
 
-      // 2. Récupération du profil dans users/{uid} pour afficher nom + avatar à jour
-      const profilUsers = await chargerProfilVendeurDepuisUsers(vendeurUid);
-      if (profilUsers.nomBoutique || profilUsers.avatar || profilUsers.avatarR2Key) {
-        appliquerEnTeteBoutique(
-          profilUsers.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur",
-          profilUsers.avatar || (cached && cached.avatar) || "",
-          profilUsers.avatarR2Key || ""
-        );
-      }
-
-      // 3. Chargement R2 si configuré
+      // 2. Chargement direct depuis Cloudflare R2 en priorité
       try {
         const r2Data = await chargerBoutiqueDepuisR2(vendeurUid);
-        const finalNom = profilUsers.nomBoutique || r2Data.nomBoutique || "Boutique Vendeur";
-        const finalAvatar = profilUsers.avatar || r2Data.avatar || "";
-        const finalAvatarKey = profilUsers.avatarR2Key || r2Data.avatarR2Key || "";
+        const finalNom = r2Data.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur";
+        const finalAvatar = r2Data.avatar || (cached && cached.avatar) || "";
+        const finalAvatarKey = r2Data.avatarR2Key || "";
 
         appliquerEnTeteBoutique(finalNom, finalAvatar, finalAvatarKey);
         rendreGrilleBoutique(vendeurUid, r2Data.produits);
@@ -1173,10 +1333,19 @@
         });
         return;
       } catch (r2Err) {
-        console.warn("Lecture R2 non trouvée ou indisponible, repli Firebase :", r2Err.message || r2Err);
+        console.warn("Chargement direct R2 indisponible, repli Firebase :", r2Err.message || r2Err);
       }
 
-      // 4. Repli Firebase
+      // 3. Repli profil + Firebase si R2 non trouvé
+      const profilUsers = await chargerProfilVendeurDepuisUsers(vendeurUid);
+      if (profilUsers.nomBoutique || profilUsers.avatar || profilUsers.avatarR2Key) {
+        appliquerEnTeteBoutique(
+          profilUsers.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur",
+          profilUsers.avatar || (cached && cached.avatar) || "",
+          profilUsers.avatarR2Key || ""
+        );
+      }
+
       const fbData = await chargerBoutiqueDepuisFirebaseSecours(vendeurUid, profilUsers);
       appliquerEnTeteBoutique(fbData.nomBoutique, fbData.avatar, fbData.avatarR2Key);
       rendreGrilleBoutique(vendeurUid, fbData.produits);
