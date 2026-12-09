@@ -18,6 +18,7 @@
       --text-muted: #64748b;
       --border-color: #e2e8f0;
       --success-color: #10b981;
+      --danger-color: #ef4444;
       --bg-light: #f8fafc;
     }
 
@@ -81,7 +82,7 @@
       transition: all 0.2s ease;
     }
 
-    .logout-btn:hover { background: #ef4444; color: #ffffff; }
+    .logout-btn:hover { background: var(--danger-color); color: #ffffff; }
 
     /* MAIN CONTENT AREA */
     .container {
@@ -127,6 +128,34 @@
     .btn-sync-r2:hover {
       background: var(--primary-gold);
       color: #000000;
+    }
+
+    /* BANDEAU RÉCAPITULATIF / TOTAL AVANT PUBLICATION */
+    .selection-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--primary-gold);
+    }
+
+    .summary-metrics {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13.5px;
+    }
+
+    .summary-metrics strong {
+      color: var(--primary-gold);
+      font-size: 15px;
     }
 
     /* BARRE DE RECHERCHE & ACTIONS GLOBALES */
@@ -403,6 +432,27 @@
       border-color: var(--success-color);
     }
 
+    .btn-remove-pub {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .btn-remove-pub:hover {
+      background: var(--danger-color);
+      color: #ffffff;
+      border-color: var(--danger-color);
+    }
+
     .btn-copy {
       background: var(--primary-gold);
       color: #000;
@@ -420,25 +470,36 @@
 
     .btn-copy:hover { background: var(--secondary-gold); color: #fff; }
 
-    .price-global-badge {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--dark-bg);
+    .price-box {
       background: #f8fafc;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 10px 14px;
-      display: inline-block;
-      white-space: nowrap;
+      padding: 8px 12px;
+      min-width: 155px;
+    }
+
+    .price-global-badge {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--dark-bg);
+      display: block;
+    }
+
+    .price-detail-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
     }
 
     .prod-desc-text {
       font-size: 12.5px;
       color: #475569;
-      margin-top: 4px;
-      max-width: 340px;
+      margin-top: 5px;
+      max-width: 390px;
+      line-height: 1.4;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -451,11 +512,11 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .table-container { overflow-x: auto; margin-top: 0; }
-    .data-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    .data-table { width: 100%; border-collapse: collapse; min-width: 820px; }
     .data-table th, .data-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
     .data-table th { background: #f8fafc; color: var(--text-muted); font-weight: 700; }
     .data-table tr:last-child td { border-bottom: none; }
@@ -497,9 +558,22 @@
         <small style="color: var(--text-muted);" id="currentDate"></small>
       </div>
       
-      <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 18px;">
-        Médias liés à <strong>Cloudflare R2</strong> (<code>dakproelite-stockage</code>) via <code>dakpro-upload-signer.dakproelite-f21.workers.dev</code> et publication légère vers <code>vendeur_publications</code>.
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 16px;">
+        Produits chargés depuis <code>publications</code> avec calcul automatique des conditions (base + 10% affiliation + 5% plateforme + frais éventuels) et affichage du total avant publication.
       </p>
+
+      <!-- BANDEAU TOTAL AVANT PUBLICATION -->
+      <div class="selection-summary-bar">
+        <div class="summary-metrics">
+          <span><i class="fa-solid fa-cart-shopping" style="color: var(--primary-gold);"></i> Articles sélectionnés : <strong id="summarySelectedCount">0</strong></span>
+          <span>Base : <strong id="summaryBaseTotal">0 FCFA</strong></span>
+          <span>Conditions (15% + frais) : <strong id="summaryConditionsTotal">0 FCFA</strong></span>
+          <span>Total général à publier : <strong id="summaryGrandTotal">0 FCFA</strong></span>
+        </div>
+        <button type="button" class="btn-publish-bulk" onclick="window.publierSelectionGlobale()">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Publier la sélection (<span id="selectedCountBadge">0</span>)
+        </button>
+      </div>
 
       <!-- BARRE DE RECHERCHE & ACTIONS GLOBALES -->
       <div class="filter-toolbar">
@@ -523,9 +597,6 @@
           </button>
           <button type="button" class="btn-select-all" onclick="window.toutSelectionnerCatalogue(false)">
             <i class="fa-regular fa-square"></i> Tout désélectionner
-          </button>
-          <button type="button" class="btn-publish-bulk" id="btnPublishGlobalSelected" onclick="window.publierSelectionGlobale()">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Publier la sélection (<span id="selectedCountBadge">0</span>)
           </button>
         </div>
       </div>
@@ -560,12 +631,11 @@
     // =========================================================================
     const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
-    const R2_PUBLIC_BASE_URL = ""; // Renseigner ici uniquement si vous avez un domaine public .r2.dev dédié
-    const R2_CATALOG_JSON_PATH = ""; // Renseigner ex: "catalogue/publications.json" si hébergé publiquement
-    const R2_WRITE_ENDPOINT = R2_WORKER_BASE_URL;
+    const R2_PUBLIC_BASE_URL = "";
+    const R2_CATALOG_JSON_PATH = "";
 
-    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_r2_v2";
-    const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
+    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_pubs_v3";
+    const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -710,19 +780,79 @@
       } catch (e) {}
     }
 
-    function calculerPrixGlobal(prod) {
+    function extraireMontant(val) {
+      if (val === null || val === undefined || val === '') return 0;
+      if (typeof val === 'object') {
+        const inner = val.prix ?? val.montant ?? val.frais ?? val.valeur ?? 0;
+        const n = Number(inner);
+        return Number.isNaN(n) ? 0 : n;
+      }
+      const n = Number(val);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    // Calcul complet avec conditions (10% affiliation + 5% plateforme + frais additionnels éventuels)
+    function calculerConditionsPrix(prod) {
       let prixBase = 0;
       if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
         prixBase = Number(prod.prixPromo);
+      } else if (prod.prixBase !== undefined && prod.prixBase !== null && Number(prod.prixBase) > 0) {
+        prixBase = Number(prod.prixBase);
       } else if (prod.prix !== undefined && prod.prix !== null && Number(prod.prix) > 0) {
         prixBase = Number(prod.prix);
       } else if (prod.prixNormal !== undefined && prod.prixNormal !== null && Number(prod.prixNormal) > 0) {
         prixBase = Number(prod.prixNormal);
       }
 
-      const partAffiliation = Math.round(prixBase * AFFILIATION_RATE);
-      const partPlateforme = Math.round(prixBase * PLATFORM_COMMISSION_RATE);
-      return prixBase + partAffiliation + partPlateforme;
+      const partAffiliation = extraireMontant(
+        prod.prixAffilie ?? prod.montantAffilie ?? prod.commissionAffilie ?? prod.gainAffilie
+      ) || Math.round(prixBase * AFFILIATION_RATE);
+
+      const partPlateforme = extraireMontant(
+        prod.prixPlateforme ?? prod.montantPlateforme ?? prod.commissionPlateforme ?? prod.fraisPlateforme
+      ) || Math.round(prixBase * PLATFORM_COMMISSION_RATE);
+
+      const fraisAdditionnels = extraireMontant(
+        prod.frais ?? prod.fraisLivraison ?? prod.fraisCondition ?? prod.conditionsFrais
+      );
+
+      const totalConditions = partAffiliation + partPlateforme + fraisAdditionnels;
+      const prixGlobal = prixBase + totalConditions;
+
+      return {
+        prixBase,
+        partAffiliation,
+        partPlateforme,
+        fraisAdditionnels,
+        totalConditions,
+        prixGlobal
+      };
+    }
+
+    function mettreAJourResumeSelection() {
+      const countEl = document.getElementById('summarySelectedCount');
+      const baseEl = document.getElementById('summaryBaseTotal');
+      const condEl = document.getElementById('summaryConditionsTotal');
+      const grandEl = document.getElementById('summaryGrandTotal');
+
+      let baseSum = 0;
+      let condSum = 0;
+      let grandSum = 0;
+      let count = 0;
+
+      selectedForPublishSet.forEach((key) => {
+        const item = catalogProductsMap[key];
+        if (!item) return;
+        count++;
+        baseSum += item.prixBase || 0;
+        condSum += item.totalConditions || 0;
+        grandSum += item.prixGlobal || 0;
+      });
+
+      if (countEl) countEl.innerText = String(count);
+      if (baseEl) baseEl.innerText = `${baseSum.toLocaleString('fr-FR')} FCFA`;
+      if (condEl) condEl.innerText = `${condSum.toLocaleString('fr-FR')} FCFA`;
+      if (grandEl) grandEl.innerText = `${grandSum.toLocaleString('fr-FR')} FCFA`;
     }
 
     function getTierForArticlePosition(position) {
@@ -767,6 +897,7 @@
         await chargerPublicationsVendeur(user.uid);
         await chargerCatalogue(false);
         mettreAJourCompteurBoutique();
+        mettreAJourResumeSelection();
         rendreCatalogueParCategorie();
       } else {
         window.location.href = "index.html";
@@ -850,6 +981,7 @@
       if (selBadge) {
         selBadge.innerText = String(selectedForPublishSet.size);
       }
+      mettreAJourResumeSelection();
     }
 
     function synchroniserUIProduit(prodKey) {
@@ -936,6 +1068,9 @@
         t: "af",
         aff: currentVendeurUid,
         vendeurUid: currentVendeurUid,
+        prixCalcule: prodData.prixGlobal,
+        prixBase: prodData.prixBase,
+        conditionsTotal: prodData.totalConditions,
         r2Bucket: R2_BUCKET_NAME,
         r2Key: prodData.r2Key || "",
         stockage: "r2"
@@ -979,6 +1114,36 @@
 
       synchroniserUIProduit(prodKey);
     }
+
+    // Retrait direct depuis publications (si créateur) et/ou depuis vendeur_publications
+    window.retirerDepuisPublication = async function(prodKey) {
+      if (!currentVendeurUid) return;
+      const item = catalogProductsMap[prodKey];
+      const isCreator = item && item.createdBy && item.createdBy === currentVendeurUid;
+
+      const msg = isCreator
+        ? "Supprimer définitivement ce produit de 'publications' et de votre affiliation ?"
+        : "Retirer ce produit de votre liste d'affiliation publiée ?";
+
+      if (!confirm(msg)) return;
+
+      try {
+        if (publishedAffItems[prodKey]) {
+          await retirerProduitBoutique(prodKey);
+        }
+        if (isCreator) {
+          await remove(ref(database, `publications/${prodKey}`));
+        }
+        delete catalogProductsMap[prodKey];
+        allCatalogList = allCatalogList.filter((p) => p.prodKey !== prodKey);
+        selectedForPublishSet.delete(prodKey);
+        ecrireCacheCatalogue(allCatalogList);
+        rendreCatalogueParCategorie();
+        alert("Produit retiré avec succès.");
+      } catch (err) {
+        alert("Erreur lors du retrait : " + err.message);
+      }
+    };
 
     window.ajouterMaBoutique = async function(prodKey) {
       try {
@@ -1073,12 +1238,12 @@
 
     function normaliserProduitCatalogue(rawKey, prod) {
       if (!prod || prod.tag === "aff" || prod.t === "af") return null;
-      const prodKey = String(prod.id || rawKey || "");
+      const prodKey = String(prod.id || prod.pubId || rawKey || "");
       if (!prodKey) return null;
 
       const nomProduit = prod.nom || prod.titre || prod.title || 'Produit sans titre';
-      const descriptionProd = String(prod.description || prod.desc || prod.details || '').trim();
-      const prixGlobal = calculerPrixGlobal(prod);
+      const descriptionProd = String(prod.description || prod.desc || prod.details || prod.apercuTexte || '').trim();
+      const prixCalc = calculerConditionsPrix(prod);
       const r2Key = String(prod.r2Key || "").trim();
       const mediaSrc = resolveMediaUrl(prod.image || prod.imageUrl || prod.photo || "", r2Key, true);
       const videoSrc = prod.video ? resolveMediaUrl(prod.video, "", false) : "";
@@ -1095,13 +1260,18 @@
       }
 
       const categorieProd = extraireCategorie(prod);
-      const affLink = construireLienProduitComplet(prodKey, prixGlobal, r2Key);
+      const affLink = construireLienProduitComplet(prodKey, prixCalc.prixGlobal, r2Key);
 
       return {
         prodKey,
         nomProduit,
         descriptionProd,
-        prixGlobal,
+        prixBase: prixCalc.prixBase,
+        partAffiliation: prixCalc.partAffiliation,
+        partPlateforme: prixCalc.partPlateforme,
+        fraisAdditionnels: prixCalc.fraisAdditionnels,
+        totalConditions: prixCalc.totalConditions,
+        prixGlobal: prixCalc.prixGlobal,
         mediaSrc,
         videoSrc,
         mediaType,
@@ -1109,7 +1279,7 @@
         categorieProd,
         affLink,
         r2Key,
-        variantes: Array.isArray(prod.variantes) ? prod.variantes : []
+        createdBy: prod.createdBy || prod.vendeurUid || ""
       };
     }
 
@@ -1132,10 +1302,13 @@
         prodKey,
         nomProduit,
         descriptionProd,
+        prixBase,
+        totalConditions,
         prixGlobal,
         mediaHtml,
         categorieProd,
-        affLink
+        affLink,
+        createdBy
       } = prodData;
 
       const isInBoutique = Boolean(publishedAffItems[prodKey]);
@@ -1146,6 +1319,7 @@
         ? `<i class="fa-solid fa-store"></i> Publié (Retirer)`
         : `<i class="fa-solid fa-plus"></i> Ajouter`;
 
+      const showRemoveBtn = isInBoutique || (currentVendeurUid && createdBy === currentVendeurUid);
       const encodedKey = encodeURIComponent(prodKey);
       const encodedLink = encodeURIComponent(affLink);
 
@@ -1158,7 +1332,13 @@
             <span class="cat-tag-inline"><i class="fa-solid fa-tag"></i> ${categorieProd}</span>
           </td>
           <td>
-            <span class="price-global-badge">${prixGlobal.toLocaleString('fr-FR')} FCFA</span>
+            <div class="price-box">
+              <span class="price-global-badge">${prixGlobal.toLocaleString('fr-FR')} FCFA</span>
+              <div class="price-detail-sub">
+                Base : ${prixBase.toLocaleString('fr-FR')} F<br>
+                Cond. : +${totalConditions.toLocaleString('fr-FR')} F
+              </div>
+            </div>
           </td>
           <td>
             <div class="action-group">
@@ -1168,6 +1348,11 @@
               <button type="button" class="${btnClass}" id="btn-boutique-${prodKey}" onclick="window.ajouterMaBoutique(decodeURIComponent('${encodedKey}'))">
                 ${btnText}
               </button>
+              ${showRemoveBtn ? `
+                <button type="button" class="btn-remove-pub" onclick="window.retirerDepuisPublication(decodeURIComponent('${encodedKey}'))" title="Retirer de la publication">
+                  <i class="fa-solid fa-trash"></i> Retirer
+                </button>
+              ` : ''}
               <button type="button" class="btn-copy" onclick="window.copierLien(decodeURIComponent('${encodedLink}'))">
                 <i class="fa-solid fa-link"></i> Lien
               </button>
@@ -1260,7 +1445,7 @@
                   <tr>
                     <th>Aperçu</th>
                     <th>Article, Description & Catégorie</th>
-                    <th>Prix</th>
+                    <th>Prix & Conditions</th>
                     <th>Sélection & Publication</th>
                   </tr>
                 </thead>
@@ -1293,14 +1478,31 @@
       rendreCatalogueParCategorie();
     };
 
+    // Téléchargement prioritaire depuis 'publications'
     async function chargerPublicationsDepuisFirebase() {
       try {
-        const snap = await get(ref(database, 'vendeur_publications'));
-        if (!snap.exists()) return [];
+        const snapPubs = await get(ref(database, 'publications'));
+        if (snapPubs.exists()) {
+          const list = [];
+          snapPubs.forEach((child) => {
+            const val = child.val() || {};
+            if (val.actif !== false && (val.nom || val.titre || val.title || val.prix || val.prixBase || val.prixNormal || val.prixPromo)) {
+              list.push(Object.assign({ id: val.id || child.key }, val));
+            }
+          });
+          if (list.length > 0) return list;
+        }
+      } catch (e) {
+        console.warn("Lecture publications impossible, repli vendeur_publications :", e.message || e);
+      }
+
+      try {
+        const snapVp = await get(ref(database, 'vendeur_publications'));
+        if (!snapVp.exists()) return [];
         const list = [];
-        snap.forEach((child) => {
+        snapVp.forEach((child) => {
           const val = child.val() || {};
-          if (val.t !== "af" && val.tag !== "aff" && (val.nom || val.titre || val.title || val.prix || val.prixNormal || val.prixPromo)) {
+          if (val.t !== "af" && val.tag !== "aff" && (val.nom || val.titre || val.title || val.prix || val.prixBase || val.prixNormal || val.prixPromo)) {
             list.push(Object.assign({ id: val.id || child.key }, val));
           }
         });
@@ -1323,7 +1525,7 @@
         }
       }
 
-      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue...</div>';
+      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue depuis publications...</div>';
 
       if (R2_PUBLIC_BASE_URL && R2_CATALOG_JSON_PATH) {
         try {
@@ -1361,7 +1563,7 @@
       allCatalogList = [];
       catalogProductsMap = {};
       afficherPillsCategories([]);
-      container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit trouvé dans <code>vendeur_publications</code>.</div>`;
+      container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit trouvé dans <code>publications</code>.</div>`;
     }
 
     window.forcerActualisationR2 = async function() {
