@@ -111,6 +111,19 @@
       border: 1px solid var(--border-color);
     }
 
+    .r2-status-pill {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .btn-sync-r2 {
       background: #0f172a;
       color: var(--primary-gold);
@@ -256,6 +269,11 @@
 
     .btn-publish-bulk:hover {
       background: #059669;
+    }
+
+    .btn-publish-bulk:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .category-pills {
@@ -551,6 +569,7 @@
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h3>Catalogue d'Affiliation</h3>
           <span class="quota-badge" id="boutiqueQuotaBadge">Publiés : 0 / 20 articles</span>
+          <span class="r2-status-pill" id="r2SyncBadge"><i class="fa-solid fa-cloud"></i> R2 : dakproelite-stockage</span>
           <button type="button" class="btn-sync-r2" onclick="window.forcerActualisationR2()" title="Actualiser le catalogue">
             <i class="fa-solid fa-rotate"></i> Actualiser
           </button>
@@ -559,7 +578,7 @@
       </div>
       
       <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 16px;">
-        Produits chargés depuis <code>publications</code> avec calcul automatique des conditions (base + 10% affiliation + 5% plateforme + frais éventuels) et affichage du total avant publication.
+        Écriture légère dans <code>vendeur_publications</code>, synchronisation des données/URLs lourdes vers <strong>Cloudflare R2</strong> (<code>affiliations/...</code>) via <code>dakpro-upload-signer.dakproelite-f21.workers.dev</code> et contrôle strict de la bande passante.
       </p>
 
       <!-- BANDEAU TOTAL AVANT PUBLICATION -->
@@ -570,7 +589,7 @@
           <span>Conditions (15% + frais) : <strong id="summaryConditionsTotal">0 FCFA</strong></span>
           <span>Total général à publier : <strong id="summaryGrandTotal">0 FCFA</strong></span>
         </div>
-        <button type="button" class="btn-publish-bulk" onclick="window.publierSelectionGlobale()">
+        <button type="button" class="btn-publish-bulk" id="btnPublishBulkMain" onclick="window.publierSelectionGlobale()">
           <i class="fa-solid fa-cloud-arrow-up"></i> Publier la sélection (<span id="selectedCountBadge">0</span>)
         </button>
       </div>
@@ -634,8 +653,9 @@
     const R2_PUBLIC_BASE_URL = "";
     const R2_CATALOG_JSON_PATH = "";
 
-    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_pubs_v3";
-    const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000;
+    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_pubs_v4";
+    const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
+    const MAX_R2_PAYLOAD_BYTES = 180 * 1024; // 180 Ko max par envoi R2
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -667,6 +687,8 @@
     let allCatalogList = [];
     let selectedCategoryFilter = "ALL";
     let userMaxAllowedArticles = 20;
+    const busyKeys = new Set();
+    let isBatchPublishing = false;
 
     document.getElementById('currentDate').innerText = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -756,9 +778,16 @@
 
     function ecrireCacheCatalogue(items) {
       try {
+        // Ne jamais mettre en cache de data: URLs lourdes
+        const sanitized = (items || []).map((it) => {
+          const copy = Object.assign({}, it);
+          if (typeof copy.image === "string" && copy.image.startsWith("data:")) copy.image = "";
+          if (typeof copy.imageUrl === "string" && copy.imageUrl.startsWith("data:")) copy.imageUrl = "";
+          return copy;
+        });
         localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
           timestamp: Date.now(),
-          items
+          items: sanitized
         }));
       } catch (e) {}
     }
@@ -791,7 +820,6 @@
       return Number.isNaN(n) ? 0 : n;
     }
 
-    // Calcul complet avec conditions (10% affiliation + 5% plateforme + frais additionnels éventuels)
     function calculerConditionsPrix(prod) {
       let prixBase = 0;
       if (prod.prixPromo !== undefined && prod.prixPromo !== null && Number(prod.prixPromo) > 0) {
@@ -1040,11 +1068,77 @@
       return affUrl.toString();
     }
 
+    // Écrit la fiche/charge lourde d'affiliation dans Cloudflare R2 via le Worker
+    async function synchroniserPayloadLourdVersR2(prodKey, prodData, affLink) {
+      if (!R2_WORKER_BASE_URL || !currentVendeurUid) return { r2ManifestKey: "", r2ManifestUrl: "" };
+
+      const safeProd = String(prodKey).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const manifestKey = `affiliations/${currentVendeurUid}/${safeProd}.json`;
+
+      const heavyPayload = {
+        prodKey,
+        affUid: currentVendeurUid,
+        affNom: currentVendeurNom || "Affilié",
+        nom: prodData.nomProduit,
+        description: String(prodData.descriptionProd || "").slice(0, 2000),
+        categorie: prodData.categorieProd,
+        prixBase: prodData.prixBase,
+        partAffiliation: prodData.partAffiliation,
+        partPlateforme: prodData.partPlateforme,
+        fraisAdditionnels: prodData.fraisAdditionnels,
+        totalConditions: prodData.totalConditions,
+        prixGlobal: prodData.prixGlobal,
+        r2Bucket: R2_BUCKET_NAME,
+        r2Key: prodData.r2Key || "",
+        mediaUrl: prodData.mediaSrc || "",
+        affLink,
+        updatedAt: Date.now()
+      };
+
+      const jsonStr = JSON.stringify(heavyPayload);
+      const byteSize = new Blob([jsonStr]).size;
+      if (byteSize > MAX_R2_PAYLOAD_BYTES) {
+        return { r2ManifestKey: "", r2ManifestUrl: "" };
+      }
+
+      try {
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const formData = new FormData();
+        formData.append("file", blob, `${safeProd}.json`);
+        formData.append("bucket", R2_BUCKET_NAME);
+        formData.append("key", manifestKey);
+        formData.append("vendeurUid", currentVendeurUid);
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+        const resp = await fetch(R2_WORKER_BASE_URL, {
+          method: "POST",
+          body: formData,
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!resp.ok) {
+          return { r2ManifestKey: "", r2ManifestUrl: "" };
+        }
+
+        const data = await resp.json().catch(() => ({}));
+        const finalKey = data.key || data.r2Key || manifestKey;
+        const finalUrl = data.url || data.publicUrl || buildWorkerKeyUrl(finalKey);
+        return { r2ManifestKey: finalKey, r2ManifestUrl: finalUrl };
+      } catch (e) {
+        // Repli silencieux : ne jamais bloquer la publication légère si R2 refuse le POST JSON
+        return { r2ManifestKey: "", r2ManifestUrl: "" };
+      }
+    }
+
     async function ajouterProduitBoutique(prodKey, skipRedirect = false) {
       if (!currentVendeurUid) {
         alert("Session expirée. Veuillez vous reconnecter.");
         return false;
       }
+      if (busyKeys.has(prodKey)) return false;
 
       const currentCount = Object.keys(publishedAffItems).length;
       const alreadyInShop = Boolean(publishedAffItems[prodKey]);
@@ -1062,42 +1156,45 @@
       const prodData = catalogProductsMap[prodKey];
       if (!prodData) return false;
 
-      const vpKey = getVpKey(currentVendeurUid, prodKey);
-      const compactAffEntry = {
-        i: prodKey,
-        t: "af",
-        aff: currentVendeurUid,
-        vendeurUid: currentVendeurUid,
-        prixCalcule: prodData.prixGlobal,
-        prixBase: prodData.prixBase,
-        conditionsTotal: prodData.totalConditions,
-        r2Bucket: R2_BUCKET_NAME,
-        r2Key: prodData.r2Key || "",
-        stockage: "r2"
-      };
-
-      publishedAffItems[prodKey] = Object.assign({ _vpKey: vpKey }, compactAffEntry);
-
+      busyKeys.add(prodKey);
       try {
+        const r2Info = await synchroniserPayloadLourdVersR2(prodKey, prodData, prodData.affLink);
+        const vpKey = getVpKey(currentVendeurUid, prodKey);
+
+        // Entrée ultra-légère dans vendeur_publications (économie de bande passante RTDB)
+        const compactAffEntry = {
+          i: prodKey,
+          t: "af",
+          aff: currentVendeurUid,
+          p: prodData.prixGlobal,
+          r2Bucket: R2_BUCKET_NAME,
+          r2Key: prodData.r2Key || "",
+          r2ManifestKey: r2Info.r2ManifestKey || "",
+          u: r2Info.r2ManifestUrl || prodData.mediaSrc || "",
+          s: "r2"
+        };
+
+        publishedAffItems[prodKey] = Object.assign({ _vpKey: vpKey }, compactAffEntry);
         await set(ref(database, `vendeur_publications/${vpKey}`), compactAffEntry);
         ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
+        synchroniserUIProduit(prodKey);
+        return true;
       } catch (err) {
         delete publishedAffItems[prodKey];
         console.error("Erreur publication :", err);
         alert("Impossible de publier cet article (" + err.message + ")");
         return false;
+      } finally {
+        busyKeys.delete(prodKey);
       }
-
-      synchroniserUIProduit(prodKey);
-      return true;
     }
 
     async function retirerProduitBoutique(prodKey) {
-      if (!currentVendeurUid) return;
+      if (!currentVendeurUid || busyKeys.has(prodKey)) return;
 
+      busyKeys.add(prodKey);
       const existing = publishedAffItems[prodKey];
       const vpKey = (existing && existing._vpKey) || getVpKey(currentVendeurUid, prodKey);
-      const backup = existing;
 
       delete publishedAffItems[prodKey];
       selectedForPublishSet.delete(prodKey);
@@ -1105,17 +1202,16 @@
       try {
         await remove(ref(database, `vendeur_publications/${vpKey}`));
         ecrirePublicationsLocales(currentVendeurUid, publishedAffItems);
+        synchroniserUIProduit(prodKey);
       } catch (err) {
-        if (backup) publishedAffItems[prodKey] = backup;
+        if (existing) publishedAffItems[prodKey] = existing;
         console.error("Erreur retrait publication :", err);
         alert("Erreur lors du retrait (" + err.message + ")");
-        return;
+      } finally {
+        busyKeys.delete(prodKey);
       }
-
-      synchroniserUIProduit(prodKey);
     }
 
-    // Retrait direct depuis publications (si créateur) et/ou depuis vendeur_publications
     window.retirerDepuisPublication = async function(prodKey) {
       if (!currentVendeurUid) return;
       const item = catalogProductsMap[prodKey];
@@ -1206,28 +1302,35 @@
     };
 
     async function executerPublicationLot(keysList) {
-      if (!currentVendeurUid || keysList.length === 0) return;
+      if (!currentVendeurUid || keysList.length === 0 || isBatchPublishing) return;
+      isBatchPublishing = true;
+      const bulkBtn = document.getElementById('btnPublishBulkMain');
+      if (bulkBtn) bulkBtn.disabled = true;
 
       let publies = 0;
-      for (const prodKey of keysList) {
-        if (publishedAffItems[prodKey]) {
-          publies++;
-          continue;
-        }
-        const currentCount = Object.keys(publishedAffItems).length;
-        const nextPos = currentCount + 1;
+      try {
+        for (const prodKey of keysList) {
+          if (publishedAffItems[prodKey]) {
+            publies++;
+            continue;
+          }
+          const currentCount = Object.keys(publishedAffItems).length;
+          const nextPos = currentCount + 1;
 
-        if (!isUnlimitedUser && Number.isFinite(userMaxAllowedArticles) && nextPos > 20 && nextPos > userMaxAllowedArticles) {
-          alert(`${publies} article(s) publié(s). Votre quota gratuit/abonnement (${userMaxAllowedArticles} articles) est atteint. Redirection vers les paliers d'abonnement.`);
-          redirigerVersAbonnement(currentCount, nextPos);
-          return;
-        }
+          if (!isUnlimitedUser && Number.isFinite(userMaxAllowedArticles) && nextPos > 20 && nextPos > userMaxAllowedArticles) {
+            alert(`${publies} article(s) publié(s). Votre quota gratuit/abonnement (${userMaxAllowedArticles} articles) est atteint. Redirection vers les paliers d'abonnement.`);
+            redirigerVersAbonnement(currentCount, nextPos);
+            return;
+          }
 
-        const ok = await ajouterProduitBoutique(prodKey, true);
-        if (ok) publies++;
+          const ok = await ajouterProduitBoutique(prodKey, true);
+          if (ok) publies++;
+        }
+        alert(`${publies} produit(s) publié(s) avec succès !`);
+      } finally {
+        isBatchPublishing = false;
+        if (bulkBtn) bulkBtn.disabled = false;
       }
-
-      alert(`${publies} produit(s) publié(s) avec succès !`);
     }
 
     function extraireCategorie(prod) {
@@ -1245,12 +1348,12 @@
       const descriptionProd = String(prod.description || prod.desc || prod.details || prod.apercuTexte || '').trim();
       const prixCalc = calculerConditionsPrix(prod);
       const r2Key = String(prod.r2Key || "").trim();
-      const mediaSrc = resolveMediaUrl(prod.image || prod.imageUrl || prod.photo || "", r2Key, true);
+      const mediaSrc = resolveMediaUrl(prod.image || prod.imageUrl || prod.photo || "", r2Key, false);
       const videoSrc = prod.video ? resolveMediaUrl(prod.video, "", false) : "";
       const mediaType = prod.mediaType || (videoSrc ? 'video' : 'image');
 
       let mediaHtml = mediaSrc
-        ? `<img src="${mediaSrc}" class="prod-thumb" loading="lazy" onerror="this.outerHTML='<div class=\\'prod-thumb\\' style=\\'display:flex;align-items:center;justify-content:center;color:#64748b;\\'><i class=\\'fa-solid fa-image\\'></i></div>'">`
+        ? `<img src="${mediaSrc}" class="prod-thumb" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'prod-thumb\\' style=\\'display:flex;align-items:center;justify-content:center;color:#64748b;\\'><i class=\\'fa-solid fa-image\\'></i></div>'">`
         : `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b;"><i class="fa-solid fa-box"></i></div>`;
 
       if (mediaType === 'video' || videoSrc) {
@@ -1478,7 +1581,6 @@
       rendreCatalogueParCategorie();
     };
 
-    // Téléchargement prioritaire depuis 'publications'
     async function chargerPublicationsDepuisFirebase() {
       try {
         const snapPubs = await get(ref(database, 'publications'));
