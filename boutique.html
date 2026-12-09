@@ -571,11 +571,11 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
-    // URL publique de votre bucket / domaine Cloudflare R2
+    // Configuration Cloudflare R2 (bucket : dakproelite-stockage)
+    const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_PUBLIC_BASE_URL = "https://pub-your-r2-bucket.r2.dev";
-    // Chemin du manifeste JSON de la boutique sur R2 : {base}/boutiques/{uid}.json
     const R2_BOUTIQUES_FOLDER = "boutiques";
-    const FALLBACK_MEDIA_URL = `${R2_PUBLIC_BASE_URL}/477912.png`;
+    const FALLBACK_MEDIA_URL = `${R2_PUBLIC_BASE_URL.replace(/\/+$/, "")}/477912.png`;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -588,6 +588,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
+    const paramR2Boutique = urlParams.get('r2Boutique') ? decodeURIComponent(urlParams.get('r2Boutique')) : "";
     let targetVendeurNom = "";
     let currentClientUid = "";
     let currentClientEmail = "";
@@ -598,6 +599,15 @@
 
     function cleanBaseUrl(url) {
       return String(url || "").replace(/\/+$/, "");
+    }
+
+    function getBoutiqueR2Url(uid) {
+      if (paramR2Boutique && (paramR2Boutique.startsWith("http://") || paramR2Boutique.startsWith("https://"))) {
+        return paramR2Boutique;
+      }
+      const folder = String(R2_BOUTIQUES_FOLDER || "").replace(/^\/+|\/+$/g, "");
+      const prefix = folder ? `${folder}/` : "";
+      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodeURIComponent(uid)}.json`;
     }
 
     // Résout n'importe quel chemin ou clé média vers l'URL publique Cloudflare R2
@@ -634,9 +644,7 @@
           avatar: payload.avatar || "",
           produits: payload.produits || []
         }));
-      } catch (e) {
-        // Ignore si quota localStorage atteint
-      }
+      } catch (e) {}
     }
 
     function obtenirIdentifiantClientComplet() {
@@ -852,7 +860,8 @@
     function construireUrlProduitAvecVariantes(prod, uid) {
       const url = new URL('produit.html', window.location.origin);
       url.searchParams.set('id', String(prod.id));
-      url.searchParams.set('src', 'publications');
+      url.searchParams.set('src', 'r2');
+      url.searchParams.set('r2Bucket', R2_BUCKET_NAME);
       url.searchParams.set('aff', String(prod.aff || uid));
       url.searchParams.set('prix', String(prod.prixReel));
       url.searchParams.set('prixNormal', String(prod.prixNormal));
@@ -945,12 +954,9 @@
       grid.innerHTML = htmlCards;
     }
 
-    // 1. Chargement direct depuis Cloudflare R2 ({R2_PUBLIC_BASE_URL}/{folder}/{uid}.json) -> 0 lecture Firebase Realtime Database
+    // 1. Chargement direct depuis Cloudflare R2 -> 0 lecture Firebase Realtime Database
     async function chargerBoutiqueDepuisR2(uid) {
-      const folder = String(R2_BOUTIQUES_FOLDER || "").replace(/^\/+|\/+$/g, "");
-      const prefix = folder ? `${folder}/` : "";
-      const r2JsonUrl = `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodeURIComponent(uid)}.json`;
-
+      const r2JsonUrl = getBoutiqueR2Url(uid);
       const resp = await fetch(r2JsonUrl, { cache: "no-store" });
       if (!resp.ok) {
         throw new Error(`R2 non disponible (${resp.status})`);
@@ -980,7 +986,7 @@
             prixReel,
             prixNormal,
             variantes: Array.isArray(p.variantes) ? p.variantes : extraireVariantes(p),
-            image: resolveR2MediaUrl(p.image || p.imageUrl || p.photo || FALLBACK_MEDIA_URL),
+            image: resolveR2MediaUrl(p.image || p.imageUrl || p.photo || p.r2Key || FALLBACK_MEDIA_URL),
             mediaType: p.mediaType || "image",
             video: p.video ? resolveR2MediaUrl(p.video) : "",
             aff: p.aff || uid,
@@ -1058,7 +1064,7 @@
             prixReel,
             prixNormal: Number(pubSource.prixNormal || pubSource.prix || prixReel || 0),
             variantes: extraireVariantes(pubSource),
-            image: resolveR2MediaUrl(pubSource.image || pubSource.imageUrl || pubSource.photo || FALLBACK_MEDIA_URL),
+            image: resolveR2MediaUrl(pubSource.image || pubSource.imageUrl || pubSource.photo || pubSource.r2Key || FALLBACK_MEDIA_URL),
             mediaType: pubSource.mediaType || "image",
             video: pubSource.video ? resolveR2MediaUrl(pubSource.video) : "",
             aff: meta.aff || uid,

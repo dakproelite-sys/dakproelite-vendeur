@@ -340,13 +340,14 @@
 
           <!-- Inputs masqués -->
           <input type="file" id="inputAvatarFile" accept="image/*" style="display: none;" onchange="traiterImageProfil(event)">
-          <input type="hidden" id="profBase64Avatar">
+          <input type="hidden" id="profMediaUrl">
+          <input type="hidden" id="profR2Key">
 
           <div class="profil-user-details">
             <h3 id="txtHeaderNomComplet">Chargement en cours...</h3>
             <p id="txtHeaderEmail">-</p>
             <span style="font-size: 11px; color: var(--pf-accent-gold); cursor: pointer; display: inline-block; margin-top: 6px;" onclick="ouvrirGaleriePhoto()">
-              <i class="fa-solid fa-image"></i> Modifier l'image de la boutique
+              <i class="fa-solid fa-image"></i> Modifier l'image de la boutique (Cloudflare R2)
             </span>
           </div>
         </div>
@@ -407,7 +408,7 @@
 
 <script>
   // ----------------------------------------------------
-  // 1. CONFIGURATION FIREBASE AVEC CLÉ API DAKPRO ÉLITE
+  // 1. CONFIGURATION FIREBASE + CLOUDFLARE R2
   // ----------------------------------------------------
   const firebaseConfig = {
     apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
@@ -419,6 +420,11 @@
     appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
   };
 
+  // Configuration Cloudflare R2 (bucket : dakproelite-stockage)
+  const R2_BUCKET_NAME = "dakproelite-stockage";
+  const R2_PUBLIC_BASE_URL = "https://pub-your-r2-bucket.r2.dev";
+  const R2_UPLOAD_ENDPOINT = "";
+
   if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
   }
@@ -426,6 +432,22 @@
   const auth = firebase.auth();
 
   let estEnModeEdition = false;
+  let pendingAvatarBlob = null;
+  let pendingAvatarFileName = "avatar.jpg";
+
+  function cleanBaseUrl(url) {
+    return String(url || "").replace(/\/+$/, "");
+  }
+
+  function resolveR2MediaUrl(rawMedia) {
+    if (!rawMedia) return "";
+    const val = String(rawMedia).trim();
+    if (!val || val.startsWith("data:image/svg+xml")) return "";
+    if (val.startsWith("data:") || val.startsWith("blob:") || val.startsWith("http://") || val.startsWith("https://")) {
+      return val;
+    }
+    return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${val.replace(/^\/+/, "")}`;
+  }
 
   // ----------------------------------------------------
   // 2. BASCULE DU MODE ÉDITION / LECTURE
@@ -461,7 +483,7 @@
   }
 
   // ----------------------------------------------------
-  // 3. UTILITAIRES ET SÉLECTION D'IMAGE
+  // 3. UTILITAIRES, COMPRESSION & UPLOAD CLOUDFLARE R2
   // ----------------------------------------------------
   function afficherAlerte(message, estSucces = true) {
     const alertBox = document.getElementById('profilAlert');
@@ -494,7 +516,7 @@
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
-        const max_size = 400;
+        const max_size = 800;
 
         if (width > height) {
           if (width > max_size) {
@@ -508,18 +530,54 @@
           }
         }
 
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = Math.round(width);
+        canvas.height = Math.round(height);
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const base64Str = canvas.toDataURL('image/jpeg', 0.85);
-        document.getElementById('imgAvatarProfil').src = base64Str;
-        document.getElementById('profBase64Avatar').value = base64Str;
+        const previewDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+        document.getElementById('imgAvatarProfil').src = previewDataUrl;
+
+        canvas.toBlob(function(blob) {
+          if (blob) {
+            pendingAvatarBlob = blob;
+            pendingAvatarFileName = (file.name || "profil").replace(/\.[^/.]+$/, "") + ".jpg";
+          }
+        }, 'image/jpeg', 0.6);
       };
       img.src = evt.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  async function envoyerAvatarVersR2(blob, uid) {
+    if (!R2_UPLOAD_ENDPOINT) {
+      throw new Error("R2_UPLOAD_ENDPOINT n'est pas encore configuré pour envoyer l'image de profil vers Cloudflare R2.");
+    }
+
+    const safeName = String(pendingAvatarFileName || "avatar.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const r2Key = `profils/${uid}/${Date.now()}_${safeName}`;
+
+    const formData = new FormData();
+    formData.append("file", blob, safeName);
+    formData.append("bucket", R2_BUCKET_NAME);
+    formData.append("key", r2Key);
+    formData.append("vendeurUid", uid);
+
+    const resp = await fetch(R2_UPLOAD_ENDPOINT, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!resp.ok) {
+      throw new Error(`Échec upload R2 (${resp.status})`);
+    }
+
+    const result = await resp.json().catch(() => ({}));
+    const finalKey = result.key || result.r2Key || r2Key;
+    const finalUrl = result.url || result.publicUrl || `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${String(finalKey).replace(/^\/+/, "")}`;
+
+    return { r2Key: finalKey, url: finalUrl };
   }
 
   // ----------------------------------------------------
@@ -540,16 +598,19 @@
     userRef.on('value', function(snapshot) {
       const data = snapshot.val() || {};
 
-      const nomComplet = data.nomComplet || data.nom || "";
-      const nomBoutique = data.nomBoutique || nomComplet || "Ma Boutique";
+      const nomComplet = data.nomComplet || data.nom || "Vendeur";
+      const nomBoutique = data.nomBoutique || "Ma Boutique";
       const email = data.email || emailAuth || "";
       const telephone = data.telephone || data.phone || "+2290197455309";
       const pays = data.pays || "Bénin";
       const commune = data.commune || data.ville || data.adresse || "";
       const role = data.role || "vendeur";
-      const avatar = data.imageUrl || data.photo60 || data.photoURL || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'></path><circle cx='12' cy='7' r='4'></circle></svg>";
+      const rawAvatar = data.imageUrl || data.photo60 || data.photoURL || "";
+      const resolvedAvatar = resolveR2MediaUrl(rawAvatar);
+      const fallbackAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'></path><circle cx='12' cy='7' r='4'></circle></svg>";
 
-      document.getElementById('txtHeaderNomComplet').textContent = nomBoutique;
+      // Affichage du nom de la personne qui a créé la boutique en haut du profil
+      document.getElementById('txtHeaderNomComplet').textContent = nomComplet;
       document.getElementById('txtHeaderEmail').textContent = email;
       document.getElementById('lblRole').textContent = role.toUpperCase();
 
@@ -560,15 +621,16 @@
       document.getElementById('profPays').value = pays;
       document.getElementById('profCommune').value = commune;
 
-      document.getElementById('imgAvatarProfil').src = avatar;
-      document.getElementById('profBase64Avatar').value = avatar;
+      document.getElementById('imgAvatarProfil').src = resolvedAvatar || fallbackAvatar;
+      document.getElementById('profMediaUrl').value = resolvedAvatar;
+      document.getElementById('profR2Key').value = data.r2Key || "";
     });
   }
 
   // ----------------------------------------------------
-  // 5. ENREGISTREMENT DANS FIREBASE REALTIME DATABASE
+  // 5. ENREGISTREMENT R2 + FIREBASE REALTIME DATABASE
   // ----------------------------------------------------
-  function sauvegarderProfil(e) {
+  async function sauvegarderProfil(e) {
     e.preventDefault();
 
     const currentUser = auth.currentUser;
@@ -580,29 +642,47 @@
     btn.disabled = true;
     btnText.innerHTML = '<span class="profil-spinner"></span> Enregistrement...';
 
-    const updatedData = {
-      nomBoutique: document.getElementById('profNomBoutique').value.trim(),
-      nomComplet: document.getElementById('profNomComplet').value.trim(),
-      telephone: document.getElementById('profTelephone').value.trim(),
-      pays: document.getElementById('profPays').value.trim(),
-      commune: document.getElementById('profCommune').value.trim(),
-      imageUrl: document.getElementById('profBase64Avatar').value,
-      photo60: document.getElementById('profBase64Avatar').value,
-      dateModification: new Date().toISOString()
-    };
+    try {
+      let imageUrl = document.getElementById('profMediaUrl').value.trim();
+      let r2Key = document.getElementById('profR2Key').value.trim();
 
-    db.ref('users/' + uid).update(updatedData)
-      .then(function() {
-        btn.disabled = false;
-        btnText.innerHTML = 'Mettre à jour mon profil';
-        afficherAlerte("Profil mis à jour avec succès !", true);
-        basculerModeEdition(false);
-      })
-      .catch(function(error) {
-        console.error("Erreur d'enregistrement :", error);
-        btn.disabled = false;
-        btnText.innerHTML = 'Mettre à jour mon profil';
-        afficherAlerte("Erreur de sauvegarde : " + error.message, false);
-      });
+      if (pendingAvatarBlob) {
+        const uploaded = await envoyerAvatarVersR2(pendingAvatarBlob, uid);
+        imageUrl = uploaded.url;
+        r2Key = uploaded.r2Key;
+        pendingAvatarBlob = null;
+        document.getElementById('profMediaUrl').value = imageUrl;
+        document.getElementById('profR2Key').value = r2Key;
+      } else if (imageUrl.startsWith("data:") || imageUrl.startsWith("blob:")) {
+        imageUrl = "";
+      }
+
+      const updatedData = {
+        nomBoutique: document.getElementById('profNomBoutique').value.trim(),
+        nomComplet: document.getElementById('profNomComplet').value.trim(),
+        telephone: document.getElementById('profTelephone').value.trim(),
+        pays: document.getElementById('profPays').value.trim(),
+        commune: document.getElementById('profCommune').value.trim(),
+        imageUrl: imageUrl,
+        photo60: imageUrl,
+        photoURL: imageUrl,
+        r2Bucket: R2_BUCKET_NAME,
+        r2Key: r2Key,
+        stockage: imageUrl ? "r2" : "none",
+        dateModification: new Date().toISOString()
+      };
+
+      await db.ref('users/' + uid).update(updatedData);
+
+      btn.disabled = false;
+      btnText.innerHTML = 'Mettre à jour mon profil';
+      afficherAlerte("Profil mis à jour et synchronisé avec Cloudflare R2 & Realtime Database !", true);
+      basculerModeEdition(false);
+    } catch (error) {
+      console.error("Erreur d'enregistrement :", error);
+      btn.disabled = false;
+      btnText.innerHTML = 'Mettre à jour mon profil';
+      afficherAlerte("Erreur de sauvegarde : " + error.message, false);
+    }
   }
 </script>
