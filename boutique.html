@@ -576,6 +576,9 @@
     const database = getDatabase(app);
 
     const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
+    const AFFILIATION_RATE = 0.10;
+    const PLATFORM_COMMISSION_RATE = 0.05;
+
     const urlParams = new URLSearchParams(window.location.search);
     let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
     let targetVendeurNom = "";
@@ -728,8 +731,8 @@
       return Number.isNaN(num) ? 0 : num;
     }
 
-    // Calcule le prix réel depuis la source dans `publications`
-    function calculerPrixReelDepuisPublication(prod) {
+    // Calcule le prix réel depuis la source dans `publications` (incluant la majoration affiliation/plateforme si non déjà détaillée)
+    function calculerPrixReelDepuisPublication(prod, isAffiliationEntry) {
       if (!prod) return 0;
 
       let prixBase = 0;
@@ -748,7 +751,15 @@
         prod.prixPlateforme ?? prod.montantPlateforme ?? prod.commissionPlateforme ?? prod.fraisPlateforme ?? prod.plateforme
       );
 
-      return prixBase + partAff + partPlateforme;
+      if (partAff > 0 || partPlateforme > 0) {
+        return prixBase + partAff + partPlateforme;
+      }
+
+      if (isAffiliationEntry) {
+        return prixBase + Math.round(prixBase * AFFILIATION_RATE) + Math.round(prixBase * PLATFORM_COMMISSION_RATE);
+      }
+
+      return prixBase;
     }
 
     function extraireVariantes(prod) {
@@ -779,7 +790,21 @@
       return Array.from(new Set(values.filter(Boolean)));
     }
 
-    // Trace chaque entrée de `vendeur_publications` jusqu'à sa source dans `publications`
+    // Extrait l'identifiant produit d'une entrée `vendeur_publications` (compatible `i`, `id`, `pubId`, `produitId`, `aff_{uid}_{prodId}`, `{uid}_{prodId}`)
+    function extraireIdProduitDepuisEntree(key, entry, uid) {
+      const directId = entry.i || entry.id || entry.pubId || entry.produitId || '';
+      if (directId) return String(directId).trim();
+
+      let cleaned = String(key || '').trim();
+      if (uid && cleaned.startsWith(`aff_${uid}_`)) {
+        cleaned = cleaned.slice(`aff_${uid}_`.length);
+      } else if (uid && cleaned.startsWith(`${uid}_`)) {
+        cleaned = cleaned.slice(`${uid}_`.length);
+      }
+      return cleaned.trim();
+    }
+
+    // Trace chaque entrée de `vendeur_publications` (y compris les publications d'affiliation `t === "af"` ou `tag === "aff"`) vers `publications`
     function tracerProduitsDepuisVendeurPublications(uid) {
       const resolvedList = [];
       const seenIds = new Set();
@@ -787,17 +812,16 @@
       Object.entries(vendeurPubsCache || {}).forEach(([key, entry]) => {
         if (!entry || entry.actif === false) return;
 
-        let belongsToSeller = false;
-        if (entry.tag === "aff") {
-          belongsToSeller = String(entry.aff || '') === String(uid);
-        } else {
-          const ownerId = entry.vendeurUid || entry.aff || entry.createdBy || entry.userId || '';
-          belongsToSeller = String(ownerId) === String(uid);
-        }
+        const isAffEntry = entry.t === "af" || entry.tag === "aff";
+        const ownerId = entry.vendeurUid || entry.aff || entry.vendeurId || entry.createdBy || entry.userId || '';
+        const belongsToSeller =
+          String(ownerId) === String(uid) ||
+          String(key).startsWith(`${uid}_`) ||
+          String(key).startsWith(`aff_${uid}_`);
 
         if (!belongsToSeller) return;
 
-        const targetProdId = String(entry.id || entry.pubId || entry.produitId || key).trim();
+        const targetProdId = extraireIdProduitDepuisEntree(key, entry, uid);
         if (!targetProdId || seenIds.has(targetProdId)) return;
 
         const pubSource = publicationsCache[targetProdId] || null;
@@ -808,7 +832,7 @@
         const nomProduit = pubSource.nom || pubSource.title || entry.nom || 'Produit';
         const descriptionProduit = pubSource.description || pubSource.desc || pubSource.details || '';
         const categorieProduit = pubSource.categorie || pubSource.category || 'PRODUIT';
-        const prixReel = calculerPrixReelDepuisPublication(pubSource);
+        const prixReel = calculerPrixReelDepuisPublication(pubSource, isAffEntry);
         const prixNormal = Number(pubSource.prixNormal || pubSource.prix || prixReel || 0);
         const variantes = extraireVariantes(pubSource);
         const mediaSrc = pubSource.image || pubSource.imageUrl || pubSource.photo || '477912.png';
@@ -824,7 +848,8 @@
           image: mediaSrc,
           mediaType: pubSource.mediaType || 'image',
           video: pubSource.video || '',
-          aff: entry.aff || uid
+          aff: entry.aff || uid,
+          isAff: isAffEntry
         });
       });
 

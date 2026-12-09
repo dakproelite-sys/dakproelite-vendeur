@@ -469,16 +469,16 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
           <h3>Catalogue d'Affiliation</h3>
-          <span class="quota-badge" id="boutiqueQuotaBadge">Boutique : 0 / 20 articles</span>
+          <span class="quota-badge" id="boutiqueQuotaBadge">Publiés : 0 / 20 articles</span>
         </div>
         <small style="color: var(--text-muted);" id="currentDate"></small>
       </div>
       
       <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px; margin-bottom: 18px;">
-        Parcourez les catégories, consultez la <strong>description</strong> et le <strong>prix</strong> de chaque article, puis ajoutez un produit à la fois ou publiez une sélection / catégorie entière en un clic.
+        Parcourez les catégories, consultez la <strong>description</strong> et le <strong>prix</strong> de chaque article, puis publiez vers <strong>vendeur_publications</strong> à la pièce, par catégorie ou en sélection globale.
       </p>
 
-      <!-- BARRE DE RECHERCHE & SÉLECTION GLOBALE -->
+      <!-- BARRE DE RECHERCHE & ACTIONS GLOBALES -->
       <div class="filter-toolbar">
         <div class="search-box-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -537,11 +537,16 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
+    // Adresses e-mail ayant un accès illimité (modifiable / extensible à volonté)
+    const UNLIMITED_EMAILS = [
+      "ongdjob2023@gmail.com"
+    ];
+
     // Taux internes de calcul du prix global (non affichés au vendeur)
     const AFFILIATION_RATE = 0.10;
     const PLATFORM_COMMISSION_RATE = 0.05;
 
-    // Paliers d'abonnement boutique
+    // Paliers d'abonnement
     const TIERS = [
       { id: 'free_20', min: 1, max: 20, price: 0, discountPrice: 0, label: 'Gratuit (1-20)' },
       { id: 'tier_40', min: 21, max: 40, price: 2000, discountPrice: 1000, label: '21-40 : 2 000 FCFA/mois (1 000 FCFA)' },
@@ -551,8 +556,10 @@
     ];
 
     let currentVendeurUid = null;
+    let currentVendeurEmail = "";
     let currentVendeurNom = "";
-    let userBoutiqueItems = {};
+    let isUnlimitedUser = false;
+    let publishedAffItems = {}; // Clé : prodKey -> entrée dans vendeur_publications
     let selectedForPublishSet = new Set();
     let catalogProductsMap = {};
     let allCatalogList = [];
@@ -560,6 +567,16 @@
     let userMaxAllowedArticles = 20;
 
     document.getElementById('currentDate').innerText = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    function checkIsUnlimitedEmail(email) {
+      if (!email) return false;
+      const normalized = String(email).trim().toLowerCase();
+      return UNLIMITED_EMAILS.map((e) => String(e).trim().toLowerCase()).includes(normalized);
+    }
+
+    function getVpKey(uid, prodKey) {
+      return `${uid}_${prodKey}`;
+    }
 
     function calculerPrixGlobal(prod) {
       let prixBase = 0;
@@ -585,14 +602,17 @@
       return TIERS[TIERS.length - 1];
     }
 
-    function computeAllowedLimitFromSubscription(abo) {
+    function computeAllowedLimitFromSubscription(abo, email) {
+      if (checkIsUnlimitedEmail(email)) {
+        return Infinity;
+      }
       if (!abo) return 20;
       const isActive = abo.actif === true || abo.status === 'active' || abo.statut === 'actif';
       if (!isActive) return 20;
 
       const palier = String(abo.palier || abo.tier || abo.plan || '').toLowerCase();
       if (palier.includes('illimite') || palier.includes('unlimited') || palier.includes('301') || Number(abo.maxArticles) >= 301) {
-        return 999999;
+        return Infinity;
       }
       if (palier.includes('300') || Number(abo.maxArticles) === 300) {
         return 300;
@@ -609,9 +629,13 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentVendeurUid = user.uid;
-        document.getElementById('headerEmail').innerText = user.email;
+        currentVendeurEmail = user.email || "";
+        isUnlimitedUser = checkIsUnlimitedEmail(currentVendeurEmail);
+        userMaxAllowedArticles = isUnlimitedUser ? Infinity : 20;
+
+        document.getElementById('headerEmail').innerText = currentVendeurEmail;
         await chargerProfilVendeur(user.uid);
-        await chargerBoutiqueUtilisateur(user.uid);
+        await chargerPublicationsVendeur(user.uid);
         chargerAffiliationGlobal();
       } else {
         window.location.href = "index.html";
@@ -621,13 +645,16 @@
     async function chargerProfilVendeur(uid) {
       try {
         const snapshot = await get(ref(database, 'users/' + uid));
+        let profileEmail = currentVendeurEmail;
         if (snapshot.exists()) {
           const data = snapshot.val();
           currentVendeurNom = data.nomComplet || data.nomBoutique || "Vendeur";
+          profileEmail = data.email || currentVendeurEmail;
           const avatar = data.imageUrl || "";
 
+          isUnlimitedUser = checkIsUnlimitedEmail(currentVendeurEmail) || checkIsUnlimitedEmail(profileEmail);
           const abo = data.abonnementBoutique || data.abonnement || null;
-          userMaxAllowedArticles = computeAllowedLimitFromSubscription(abo);
+          userMaxAllowedArticles = computeAllowedLimitFromSubscription(abo, isUnlimitedUser ? "ongdjob2023@gmail.com" : profileEmail);
 
           document.getElementById('headerBoutiqueName').innerText = currentVendeurNom;
           const avatarContainer = document.getElementById('vendeurAvatar');
@@ -637,41 +664,55 @@
           } else {
             avatarContainer.innerText = currentVendeurNom[0] ? currentVendeurNom[0].toUpperCase() : 'V';
           }
+        } else {
+          isUnlimitedUser = checkIsUnlimitedEmail(currentVendeurEmail);
+          userMaxAllowedArticles = isUnlimitedUser ? Infinity : 20;
         }
       } catch (e) {
         console.error("Erreur chargement profil :", e);
       }
     }
 
-    async function chargerBoutiqueUtilisateur(uid) {
+    // Lit uniquement dans `vendeur_publications` (sans toucher à `users`)
+    async function chargerPublicationsVendeur(uid) {
       try {
-        userBoutiqueItems = {};
-        const snapUserShop = await get(ref(database, `users/${uid}/ma_boutique`));
-        if (snapUserShop.exists()) {
-          snapUserShop.forEach((child) => {
-            userBoutiqueItems[child.key] = child.val();
+        publishedAffItems = {};
+        const snapVp = await get(ref(database, 'vendeur_publications'));
+        if (snapVp.exists()) {
+          snapVp.forEach((child) => {
+            const key = child.key;
+            const val = child.val() || {};
+            const isOwner =
+              key.startsWith(`${uid}_`) ||
+              key.startsWith(`aff_${uid}_`) ||
+              val.aff === uid ||
+              val.vendeurUid === uid;
+
+            if (isOwner && (val.t === "af" || val.tag === "aff" || val.i || val.id)) {
+              const prodKey = String(val.i || val.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
+              if (prodKey) {
+                publishedAffItems[prodKey] = Object.assign({ _vpKey: key }, val);
+              }
+            }
           });
-        } else {
-          const snapPublicShop = await get(ref(database, `boutiques/${uid}/produits`));
-          if (snapPublicShop.exists()) {
-            snapPublicShop.forEach((child) => {
-              userBoutiqueItems[child.key] = child.val();
-            });
-          }
         }
         mettreAJourCompteurBoutique();
       } catch (e) {
-        console.error("Erreur chargement boutique utilisateur :", e);
+        console.error("Erreur chargement vendeur_publications :", e);
       }
     }
 
     function mettreAJourCompteurBoutique() {
-      const totalItems = Object.keys(userBoutiqueItems).length;
+      const totalItems = Object.keys(publishedAffItems).length;
       const badge = document.getElementById('boutiqueQuotaBadge');
       if (badge) {
-        const currentTier = getTierForArticlePosition(Math.max(1, totalItems));
-        const maxDisplay = totalItems > 300 ? 'Illimité' : currentTier.max;
-        badge.innerText = `Boutique : ${totalItems} / ${maxDisplay} articles`;
+        if (isUnlimitedUser || !Number.isFinite(userMaxAllowedArticles)) {
+          badge.innerText = `Publiés : ${totalItems} / Illimité`;
+        } else {
+          const currentTier = getTierForArticlePosition(Math.max(1, totalItems));
+          const maxDisplay = totalItems > 300 ? 'Illimité' : currentTier.max;
+          badge.innerText = `Publiés : ${totalItems} / ${maxDisplay} articles`;
+        }
       }
 
       const selBadge = document.getElementById('selectedCountBadge');
@@ -681,7 +722,7 @@
     }
 
     function synchroniserUIProduit(prodKey) {
-      const isAdded = Boolean(userBoutiqueItems[prodKey]);
+      const isAdded = Boolean(publishedAffItems[prodKey]);
       const isChecked = selectedForPublishSet.has(prodKey);
       const checkbox = document.getElementById(`check-boutique-${prodKey}`);
       const btn = document.getElementById(`btn-boutique-${prodKey}`);
@@ -704,6 +745,7 @@
     }
 
     function redirigerVersAbonnement(currentCount, targetArticle) {
+      if (isUnlimitedUser || !Number.isFinite(userMaxAllowedArticles)) return;
       const requiredTier = getTierForArticlePosition(targetArticle);
 
       const params = new URLSearchParams({
@@ -763,13 +805,17 @@
       });
     };
 
+    // Enregistre UNIQUEMENT dans `vendeur_publications` (léger, sans toucher à `users` ni à `publications`)
     async function ajouterProduitBoutique(prodKey, skipRedirect = false) {
-      if (!currentVendeurUid) return false;
+      if (!currentVendeurUid) {
+        alert("Session expirée. Veuillez vous reconnecter.");
+        return false;
+      }
 
-      const currentCount = Object.keys(userBoutiqueItems).length;
-      const alreadyInShop = Boolean(userBoutiqueItems[prodKey]);
+      const currentCount = Object.keys(publishedAffItems).length;
+      const alreadyInShop = Boolean(publishedAffItems[prodKey]);
 
-      if (!alreadyInShop) {
+      if (!alreadyInShop && !isUnlimitedUser && Number.isFinite(userMaxAllowedArticles)) {
         const nextPosition = currentCount + 1;
         if (nextPosition > 20 && nextPosition > userMaxAllowedArticles) {
           if (!skipRedirect) {
@@ -782,26 +828,24 @@
       const prodData = catalogProductsMap[prodKey];
       if (!prodData) return false;
 
-      const pointerKey = `af_${currentVendeurUid}_${prodKey}`;
-
-      // Écriture légère dans vendeur_publications (2 mots courts uniquement)
-      const lightVendeurPubRef = {
-        i: prodKey,
-        t: "af"
-      };
-
-      const shopIndexRef = {
+      const vpKey = getVpKey(currentVendeurUid, prodKey);
+      const compactAffEntry = {
         i: prodKey,
         t: "af",
-        p: prodData.prixGlobal,
-        c: prodData.categorieProd
+        aff: currentVendeurUid,
+        vendeurUid: currentVendeurUid,
+        src: "publications"
       };
 
-      await set(ref(database, `vendeur_publications/${pointerKey}`), lightVendeurPubRef);
-      await set(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`), shopIndexRef);
-      await set(ref(database, `boutiques/${currentVendeurUid}/produits/${prodKey}`), shopIndexRef);
+      try {
+        await set(ref(database, `vendeur_publications/${vpKey}`), compactAffEntry);
+      } catch (err) {
+        console.error("Erreur écriture vendeur_publications :", err);
+        alert("Impossible de publier cet article dans vendeur_publications (" + err.message + ")");
+        return false;
+      }
 
-      userBoutiqueItems[prodKey] = shopIndexRef;
+      publishedAffItems[prodKey] = Object.assign({ _vpKey: vpKey }, compactAffEntry);
       synchroniserUIProduit(prodKey);
       return true;
     }
@@ -809,15 +853,18 @@
     async function retirerProduitBoutique(prodKey) {
       if (!currentVendeurUid) return;
 
-      const pointerKey = `af_${currentVendeurUid}_${prodKey}`;
-      const legacyPointerKey = `aff_${currentVendeurUid}_${prodKey}`;
+      const existing = publishedAffItems[prodKey];
+      const vpKey = (existing && existing._vpKey) || getVpKey(currentVendeurUid, prodKey);
 
-      await remove(ref(database, `users/${currentVendeurUid}/ma_boutique/${prodKey}`));
-      await remove(ref(database, `boutiques/${currentVendeurUid}/produits/${prodKey}`));
-      await remove(ref(database, `vendeur_publications/${pointerKey}`));
-      await remove(ref(database, `vendeur_publications/${legacyPointerKey}`));
+      try {
+        await remove(ref(database, `vendeur_publications/${vpKey}`));
+      } catch (err) {
+        console.error("Erreur suppression vendeur_publications :", err);
+        alert("Erreur lors du retrait de la publication (" + err.message + ")");
+        return;
+      }
 
-      delete userBoutiqueItems[prodKey];
+      delete publishedAffItems[prodKey];
       selectedForPublishSet.delete(prodKey);
       synchroniserUIProduit(prodKey);
     }
@@ -825,14 +872,14 @@
     // Publier ou retirer UN SEUL produit
     window.ajouterMaBoutique = async function(prodKey) {
       try {
-        if (userBoutiqueItems[prodKey]) {
+        if (publishedAffItems[prodKey]) {
           await retirerProduitBoutique(prodKey);
         } else {
           await ajouterProduitBoutique(prodKey, false);
         }
       } catch (err) {
-        console.error("Erreur mise à jour boutique :", err);
-        alert("Erreur lors de la mise à jour de votre boutique : " + err.message);
+        console.error("Erreur mise à jour publication :", err);
+        alert("Erreur lors de la mise à jour : " + err.message);
       }
     };
 
@@ -902,14 +949,14 @@
 
       let publies = 0;
       for (const prodKey of keysList) {
-        if (userBoutiqueItems[prodKey]) {
+        if (publishedAffItems[prodKey]) {
           publies++;
           continue;
         }
-        const currentCount = Object.keys(userBoutiqueItems).length;
+        const currentCount = Object.keys(publishedAffItems).length;
         const nextPos = currentCount + 1;
 
-        if (nextPos > 20 && nextPos > userMaxAllowedArticles) {
+        if (!isUnlimitedUser && Number.isFinite(userMaxAllowedArticles) && nextPos > 20 && nextPos > userMaxAllowedArticles) {
           alert(`${publies} article(s) publié(s). Votre quota gratuit/abonnement (${userMaxAllowedArticles} articles) est atteint. Redirection vers les paliers d'abonnement.`);
           redirigerVersAbonnement(currentCount, nextPos);
           return;
@@ -919,7 +966,7 @@
         if (ok) publies++;
       }
 
-      alert(`${publies} produit(s) publié(s) dans votre boutique avec succès !`);
+      alert(`${publies} produit(s) publié(s) dans vendeur_publications avec succès !`);
     }
 
     function extraireCategorie(prod) {
@@ -939,7 +986,7 @@
         affLink
       } = prodData;
 
-      const isInBoutique = Boolean(userBoutiqueItems[prodKey]);
+      const isInBoutique = Boolean(publishedAffItems[prodKey]);
       const isChecked = selectedForPublishSet.has(prodKey);
       const checkedAttr = isChecked ? 'checked' : '';
       const btnClass = isInBoutique ? 'btn-add-shop in-shop' : 'btn-add-shop';
