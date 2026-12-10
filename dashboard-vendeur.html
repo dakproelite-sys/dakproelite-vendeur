@@ -75,11 +75,10 @@
       padding: 20px 24px;
       border-radius: 14px;
       margin-bottom: 22px;
-
+      border-bottom: 3px solid var(--primary-gold);
       display: flex;
       justify-content: space-between;
       align-items: center;
-
       gap: 15px;
       flex-wrap: wrap;
     }
@@ -104,6 +103,9 @@
       font-weight: 800;
       cursor: pointer;
       transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .refresh-btn:hover {
@@ -117,29 +119,33 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin-bottom: 25px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
     }
 
     .stat-card {
       background: var(--card-bg);
-      padding: 18px;
+      padding: 16px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.03);
       border: 1px solid var(--border-color);
+    }
+
+    .stat-card.highlight {
+      border-left: 4px solid var(--primary-gold);
     }
 
     .stat-card .title {
       font-size: 11px;
       color: var(--text-muted);
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       text-transform: uppercase;
     }
 
     .stat-card .amount {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -197,12 +203,13 @@
     ================================= */
 
     .prod-thumb {
-      width: 50px;
-      height: 50px;
+      width: 54px;
+      height: 54px;
       border-radius: 8px;
       object-fit: cover;
       background: #e2e8f0;
       border: 1px solid var(--border-color);
+      display: block;
     }
 
     /* ================================
@@ -223,7 +230,7 @@
     }
 
     /* ================================
-       BOUTONS ACTIONS (Copier, Modifier, Supprimer)
+       BOUTONS ACTIONS (Copier, Supprimer)
     ================================= */
 
     .action-buttons-group {
@@ -234,14 +241,14 @@
 
     .btn-action {
       border: none;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 6px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 11px;
+      font-size: 11.5px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       transition: all 0.2s ease;
       text-decoration: none;
     }
@@ -253,14 +260,6 @@
     .btn-copy:hover {
       background: var(--secondary-gold);
       color: #fff;
-    }
-
-    .btn-edit {
-      background: #3b82f6;
-      color: #fff;
-    }
-    .btn-edit:hover {
-      background: #2563eb;
     }
 
     .btn-delete {
@@ -321,7 +320,7 @@
           Dashboard Vendeur <span id="vendeurNameLabel" style="font-size: 14px; opacity: 0.8; font-weight: 400;"></span>
         </h1>
         <p id="vendeurSubText">
-          DAKPRO ÉLITE — Suivi de vos ventes, publications et performances
+          DAKPRO ÉLITE — Suivi automatique de vos ventes, publications et performances
         </p>
       </div>
 
@@ -332,10 +331,35 @@
 
 
     <!-- ==========================================
-         STATISTIQUES
+         STATISTIQUES & VENTES PAR PÉRIODE
     =========================================== -->
 
     <section class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="title">Ventes du Jour</div>
+        <div class="amount" id="statVentesJour">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes de la Semaine</div>
+        <div class="amount" id="statVentesSemaine">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes du Mois</div>
+        <div class="amount" id="statVentesMois">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes de l'Année</div>
+        <div class="amount" id="statVentesAnnee">0 FCFA</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Ventes Totales</div>
+        <div class="amount" id="statVentes">0 FCFA</div>
+      </div>
+
       <div class="stat-card">
         <div class="title">Solde Disponible</div>
         <div class="amount" id="statSolde">0 FCFA</div>
@@ -344,11 +368,6 @@
       <div class="stat-card">
         <div class="title">Gains d'Affiliation</div>
         <div class="amount" id="statGainsAffiliation">0 FCFA</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="title">Ventes Totales</div>
-        <div class="amount" id="statVentes">0 FCFA</div>
       </div>
 
       <div class="stat-card">
@@ -378,7 +397,7 @@
     =========================================== -->
 
     <section class="content-card">
-      <h3>Aperçu des performances de ventes & visites</h3>
+      <h3>Aperçu des ventes (Jour, Semaine, Mois, Année, Total)</h3>
       <div style="position:relative; height:250px; margin-top:15px;">
         <canvas id="performanceChart"></canvas>
       </div>
@@ -408,9 +427,9 @@
               <th>Aperçu</th>
               <th>Nom du Produit</th>
               <th>Catégorie</th>
-              <th>Prix Promo / Normal</th>
+              <th>Prix Calculé / Normal</th>
               <th>Stock</th>
-              <th>Actions (Lien / Modifier / Supprimer)</th>
+              <th>Actions (Lien / Supprimer)</th>
             </tr>
           </thead>
           <tbody id="dashboardProductsList">
@@ -435,11 +454,7 @@
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getDatabase, ref, onValue, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    /* ==========================================
-       CONFIGURATION FIREBASE DAKPRO ÉLITE
-    =========================================== */
+    import { getDatabase, ref, get, remove, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
@@ -451,25 +466,22 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
+    const CALCULATE_PRICE_API_URL = "https://dakpro-cj-backend-yei5.vercel.app/api/calculate-price";
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const FALLBACK_IMAGE = "477912.png";
+    const DASHBOARD_CACHE_TTL_MS = 10 * 60 * 1000;
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const database = getDatabase(app);
 
     let currentVendeurUid = null;
-    let publicationsListener = null;
-    let statsListener = null;
-
-    /* ==========================================
-       FORMATAGE FCFA
-    =========================================== */
+    let performanceChartInstance = null;
+    const priceCacheMap = new Map();
 
     function money(value) {
       return Number(value || 0).toLocaleString('fr-FR') + ' FCFA';
     }
-
-    /* ==========================================
-       PROTECTION TEXTE
-    =========================================== */
 
     function safeText(value, fallback = '') {
       return String(value ?? fallback)
@@ -480,30 +492,241 @@
         .replaceAll("'", '&#039;');
     }
 
-    /* ==========================================
-       PROTECTION URL
-    =========================================== */
+    function resolveProductMediaUrl(prod) {
+      const raw = prod?.image || prod?.imageUrl || prod?.photo || prod?.u || "";
+      const r2Key = String(prod?.r2Key || "").trim();
 
-    function safeUrl(value, fallback = '477912.png') {
-      const url = String(value || fallback);
-      if (url.startsWith('data:image')) {
-        return url;
+      if (raw) {
+        const val = String(raw).trim();
+        if (val.startsWith("data:image")) return val;
+        if (val.startsWith("http://") || val.startsWith("https://")) {
+          return val.replaceAll('"', '%22').replaceAll("'", '%27');
+        }
+        if (R2_WORKER_BASE_URL) {
+          const clean = val.replace(/^\/+/, "");
+          return `${R2_WORKER_BASE_URL}/?key=${encodeURIComponent(clean)}`;
+        }
+        return val.replaceAll('"', '%22').replaceAll("'", '%27');
       }
-      return url.replaceAll('"', '%22').replaceAll("'", '%27');
+
+      if (r2Key && R2_WORKER_BASE_URL) {
+        return `${R2_WORKER_BASE_URL}/?key=${encodeURIComponent(r2Key.replace(/^\/+/, ""))}`;
+      }
+
+      return FALLBACK_IMAGE;
+    }
+
+    function calculerPrixLocalSecours(prod) {
+      const base = Number(prod?.prixPromo ?? prod?.prix ?? prod?.prixNormal ?? prod?.p ?? 0) || 0;
+      const isAff = prod?.t === "af" || prod?.tag === "aff";
+      if (isAff && !prod?.prixPromo && !prod?.prix) {
+        return Math.round(base * 1.15);
+      }
+      return base;
+    }
+
+    async function calculerPrixViaBackend(prodKey, prod) {
+      const baseAmount = Number(prod?.prixPromo ?? prod?.prix ?? prod?.prixNormal ?? prod?.p ?? 0) || 0;
+      const cacheKey = `${prodKey}_${baseAmount}_${prod?.t || ""}`;
+      if (priceCacheMap.has(cacheKey)) {
+        return priceCacheMap.get(cacheKey);
+      }
+
+      const fallbackPrice = calculerPrixLocalSecours(prod);
+      if (baseAmount <= 0) {
+        priceCacheMap.set(cacheKey, fallbackPrice);
+        return fallbackPrice;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const resp = await fetch(CALCULATE_PRICE_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: prodKey,
+            vendeurUid: currentVendeurUid,
+            prixBase: baseAmount,
+            prixNormal: Number(prod?.prixNormal ?? baseAmount) || baseAmount,
+            isAffiliation: prod?.t === "af" || prod?.tag === "aff",
+            categorie: prod?.categorie || "GÉNÉRAL"
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (resp.ok) {
+          const data = await resp.json().catch(() => null);
+          const computed = Number(
+            data?.prixFinal ?? data?.finalPrice ?? data?.prix ?? data?.total ?? data?.price
+          );
+          if (!Number.isNaN(computed) && computed > 0) {
+            priceCacheMap.set(cacheKey, computed);
+            return computed;
+          }
+        }
+      } catch (_) {
+        // Repli silencieux sur le calcul local
+      }
+
+      priceCacheMap.set(cacheKey, fallbackPrice);
+      return fallbackPrice;
     }
 
     /* ==========================================
-       CHARGER PROFIL VENDEUR
+       CALCUL DES VENTES (JOUR, SEMAINE, MOIS, ANNÉE, TOTAL)
+    =========================================== */
+
+    function extraireTimestampCommande(order) {
+      const rawDate = order?.createdAt || order?.date || order?.timestamp || order?.updatedAt || 0;
+      if (typeof rawDate === "number") return rawDate < 1e12 ? rawDate * 1000 : rawDate;
+      const parsed = Date.parse(String(rawDate));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function extraireMontantCommande(order) {
+      const val = Number(
+        order?.total ?? order?.montantTotal ?? order?.montant ?? order?.prixTotal ?? order?.prix ?? 0
+      );
+      return Number.isNaN(val) ? 0 : val;
+    }
+
+    function appartientAuVendeur(order, uid) {
+      if (!order || !uid) return false;
+      return (
+        order.vendeurUid === uid ||
+        order.aff === uid ||
+        order.affUid === uid ||
+        order.sellerId === uid
+      );
+    }
+
+    async function chargerEtCalculerVentes(uid, statsFallback) {
+      let totalJour = 0;
+      let totalSemaine = 0;
+      let totalMois = 0;
+      let totalAnnee = 0;
+      let totalGlobal = 0;
+
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfWeek = now.getTime() - (7 * 24 * 60 * 60 * 1000);
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+      const commandesMap = new Map();
+
+      for (const path of ["commandes", "ventes"]) {
+        try {
+          const snap = await get(ref(database, path));
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const ord = child.val() || {};
+              if (appartientAuVendeur(ord, uid)) {
+                commandesMap.set(`${path}_${child.key}`, ord);
+              }
+            });
+          }
+        } catch (_) {
+          // Ignorer si le nœud n'existe pas ou n'est pas accessible
+        }
+      }
+
+      if (commandesMap.size > 0) {
+        commandesMap.forEach((ord) => {
+          const statut = String(ord.statut || ord.status || "").toLowerCase();
+          if (statut.includes("annul") || statut.includes("cancel") || statut.includes("echou") || statut.includes("fail")) {
+            return;
+          }
+          const montant = extraireMontantCommande(ord);
+          const ts = extraireTimestampCommande(ord);
+
+          totalGlobal += montant;
+          if (ts >= startOfYear) totalAnnee += montant;
+          if (ts >= startOfMonth) totalMois += montant;
+          if (ts >= startOfWeek) totalSemaine += montant;
+          if (ts >= startOfDay) totalJour += montant;
+        });
+      } else {
+        totalGlobal = Number(statsFallback?.ventesTotales || 0);
+        totalMois = Number(statsFallback?.ventesMois || totalGlobal);
+        totalAnnee = Number(statsFallback?.ventesAnnee || totalGlobal);
+        totalSemaine = Number(statsFallback?.ventesSemaine || 0);
+        totalJour = Number(statsFallback?.ventesJour || 0);
+      }
+
+      document.getElementById('statVentesJour').innerText = money(totalJour);
+      document.getElementById('statVentesSemaine').innerText = money(totalSemaine);
+      document.getElementById('statVentesMois').innerText = money(totalMois);
+      document.getElementById('statVentesAnnee').innerText = money(totalAnnee);
+      document.getElementById('statVentes').innerText = money(totalGlobal);
+
+      mettreAJourGraphique({
+        jour: totalJour,
+        semaine: totalSemaine,
+        mois: totalMois,
+        annee: totalAnnee,
+        total: totalGlobal
+      });
+    }
+
+    function mettreAJourGraphique(ventes) {
+      const canvas = document.getElementById('performanceChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+
+      const labels = ['Jour', 'Semaine', 'Mois', 'Année', 'Total'];
+      const values = [ventes.jour, ventes.semaine, ventes.mois, ventes.annee, ventes.total];
+
+      if (performanceChartInstance) {
+        performanceChartInstance.data.labels = labels;
+        performanceChartInstance.data.datasets[0].data = values;
+        performanceChartInstance.update();
+        return;
+      }
+
+      performanceChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Ventes (FCFA)',
+            data: values,
+            backgroundColor: [
+              'rgba(212, 175, 55, 0.85)',
+              'rgba(15, 23, 42, 0.85)',
+              'rgba(16, 185, 129, 0.85)',
+              'rgba(59, 130, 246, 0.85)',
+              'rgba(184, 134, 11, 0.9)'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    /* ==========================================
+       PROFIL & STATS (LECTURE PONCTUELLE + CACHE)
     =========================================== */
 
     async function chargerProfilVendeur(uid) {
       try {
-        const userRef = ref(database, `users/${uid}`);
-        const snapshot = await get(userRef);
+        const snapshot = await get(ref(database, `users/${uid}`));
         if (snapshot.exists()) {
-          const userData = snapshot.val();
-          if (userData.nomComplet) {
-            document.getElementById('vendeurNameLabel').innerText = `(${userData.nomComplet})`;
+          const userData = snapshot.val() || {};
+          if (userData.nomComplet || userData.nomBoutique) {
+            document.getElementById('vendeurNameLabel').innerText = `(${userData.nomComplet || userData.nomBoutique})`;
           }
         }
       } catch (err) {
@@ -511,43 +734,73 @@
       }
     }
 
-    /* ==========================================
-       CHARGER STATISTIQUES VENDEUR
-    =========================================== */
+    async function chargerStatsEtVentes(uid, forceRefresh = false) {
+      const cacheKey = `dakpro_vendor_stats_${uid}`;
+      let statsData = {};
 
-    function chargerStats(uid) {
-      if (statsListener) {
-        statsListener();
+      if (!forceRefresh) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (Date.now() - parsed.ts) < DASHBOARD_CACHE_TTL_MS && parsed.data) {
+              statsData = parsed.data;
+            }
+          }
+        } catch (_) {}
       }
 
-      statsListener = onValue(
-        ref(database, 'vendeurs_stats/' + uid),
-        snapshot => {
-          const data = snapshot.exists() ? snapshot.val() : {};
-
-          document.getElementById('statSolde').innerText = money(data.solde || 0);
-          document.getElementById('statGainsAffiliation').innerText = money(data.gainsAffiliation || 0);
-          document.getElementById('statVentes').innerText = money(data.ventesTotales || 0);
-        },
-        error => {
-          console.error('Erreur stats vendeur:', error);
+      if (Object.keys(statsData).length === 0) {
+        try {
+          const snap = await get(ref(database, `vendeurs_stats/${uid}`));
+          statsData = snap.exists() ? (snap.val() || {}) : {};
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: statsData }));
+          } catch (_) {}
+        } catch (err) {
+          console.error('Erreur stats vendeur:', err);
         }
-      );
+      }
+
+      document.getElementById('statSolde').innerText = money(statsData.solde || 0);
+      document.getElementById('statGainsAffiliation').innerText = money(statsData.gainsAffiliation || 0);
+
+      await chargerEtCalculerVentes(uid, statsData);
     }
 
     /* ==========================================
-       SUPPRESSION COMPLÈTE D'UN PRODUIT (Vendeur_publications uniquement)
+       SUPPRESSION UN À UN DANS TOUTE LA BASE
     =========================================== */
 
     async function supprimerProduit(prodKey) {
-      if (!confirm("⚠️ Voulez-vous vraiment supprimer définitivement ce produit de votre boutique ?")) {
+      if (!confirm("⚠️ Voulez-vous vraiment supprimer définitivement ce produit de votre boutique et de la base ?")) {
         return;
       }
 
       try {
-        // Suppression exclusive ciblée sur 'vendeur_publications'
-        await remove(ref(database, `vendeur_publications/${prodKey}`));
-        alert("✅ Produit supprimé de vos publications avec succès !");
+        const targets = [
+          `vendeur_publications/${prodKey}`,
+          `publications/${prodKey}`
+        ];
+        if (currentVendeurUid) {
+          targets.push(`vendeur_publications/${currentVendeurUid}_${prodKey}`);
+          targets.push(`vendeur_publications/aff_${currentVendeurUid}_${prodKey}`);
+        }
+
+        await Promise.all(
+          targets.map(async (path) => {
+            try {
+              await remove(ref(database, path));
+            } catch (_) {}
+          })
+        );
+
+        try {
+          localStorage.removeItem(`dakpro_vendor_pubs_${currentVendeurUid}`);
+        } catch (_) {}
+
+        await chargerMesProduits(currentVendeurUid, true);
+        alert("✅ Produit supprimé avec succès !");
       } catch (error) {
         console.error("Erreur lors de la suppression :", error);
         alert("❌ Une erreur est survenue lors de la suppression.");
@@ -557,189 +810,218 @@
     window.supprimerProduit = supprimerProduit;
 
     /* ==========================================
-       CHARGER PUBLICATIONS (vendeur_publications)
+       CHARGER PUBLICATIONS VENDEUR (ÉCONOME EN BANDE PASSANTE)
     =========================================== */
 
-    function chargerMesProduits(uid) {
-      if (publicationsListener) {
-        publicationsListener();
+    async function recupererPublicationsVendeur(uid) {
+      const collected = new Map();
+
+      try {
+        const qByVendeur = query(ref(database, 'vendeur_publications'), orderByChild('vendeurUid'), equalTo(uid));
+        const s1 = await get(qByVendeur);
+        if (s1.exists()) {
+          s1.forEach((child) => collected.set(child.key, child.val() || {}));
+        }
+      } catch (_) {}
+
+      try {
+        const qByAff = query(ref(database, 'vendeur_publications'), orderByChild('aff'), equalTo(uid));
+        const s2 = await get(qByAff);
+        if (s2.exists()) {
+          s2.forEach((child) => collected.set(child.key, child.val() || {}));
+        }
+      } catch (_) {}
+
+      if (collected.size === 0) {
+        const snapAll = await get(ref(database, 'vendeur_publications'));
+        if (snapAll.exists()) {
+          snapAll.forEach((child) => {
+            const val = child.val() || {};
+            if (
+              val.vendeurUid === uid ||
+              val.createdBy === uid ||
+              val.aff === uid ||
+              child.key.startsWith(`${uid}_`) ||
+              child.key.startsWith(`aff_${uid}_`)
+            ) {
+              collected.set(child.key, val);
+            }
+          });
+        }
       }
 
-      publicationsListener = onValue(
-        ref(database, 'vendeur_publications'),
-        snapshot => {
-          const tbody = document.getElementById('dashboardProductsList');
+      return Array.from(collected.entries());
+    }
 
-          let totalMesProduits = 0;
-          let totalVisiteurs = 0;
-          let totalLikes = 0;
-          let totalCommentaires = 0;
+    async function chargerMesProduits(uid, forceRefresh = false) {
+      const tbody = document.getElementById('dashboardProductsList');
+      const cacheKey = `dakpro_vendor_pubs_${uid}`;
+      let entries = null;
 
-          tbody.innerHTML = '';
-
-          if (!snapshot.exists()) {
-            tbody.innerHTML = `
-              <tr>
-                <td colspan="6" class="empty">
-                  Aucune publication trouvée dans la base de données.
-                </td>
-              </tr>
-            `;
-            mettreAJourCompteurs(0, 0, 0, 0);
-            return;
+      if (!forceRefresh) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (Date.now() - parsed.ts) < DASHBOARD_CACHE_TTL_MS && Array.isArray(parsed.entries)) {
+              entries = parsed.entries;
+            }
           }
+        } catch (_) {}
+      }
 
-          const publications = snapshot.val();
-
-          Object.entries(publications).forEach(([prodKey, prod]) => {
-            prod = prod || {};
-
-            if (prod.vendeurUid !== uid && prod.createdBy !== uid) {
-              return;
-            }
-
-            totalMesProduits++;
-
-            totalVisiteurs += Number(prod.visiteurs ?? prod.views ?? 0);
-            totalLikes += Number(prod.likes || 0);
-
-            if (prod.commentaires) {
-              totalCommentaires += Object.keys(prod.commentaires).length;
-            } else if (prod.commentairesCount) {
-              totalCommentaires += Number(prod.commentairesCount);
-            }
-
-            /* ================================
-               IMAGE / VIDEO / DOCUMENT
-            ================================= */
-            const mediaSrc = prod.image || prod.imageUrl || '477912.png';
-            const mType = prod.mediaType || 'image';
-
-            let thumbHtml = `
-              <img
-                src="${safeUrl(mediaSrc)}"
-                class="prod-thumb"
-                alt="Produit"
-                onerror="this.src='477912.png'"
-              >
-            `;
-
-            if (mType === 'video') {
-              thumbHtml = `
-                <video
-                  src="${safeUrl(mediaSrc)}"
-                  class="prod-thumb"
-                  muted
-                  playsinline
-                ></video>
-              `;
-            } else if (mType === 'document') {
-              thumbHtml = `
-                <div
-                  class="prod-thumb"
-                  style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    background:#0f172a;
-                    color:#d4af37;
-                  "
-                >
-                  <i class="fa-solid fa-file-pdf"></i>
-                </div>
-              `;
-            }
-
-            /* ================================
-               LIENS ET ACTIONS
-            ================================= */
-            const pageProduitUrl = `${window.location.origin}/produit.html?id=${encodeURIComponent(prodKey)}&aff=${encodeURIComponent(uid)}`;
-            const editPageUrl = `publier.html?id=${encodeURIComponent(prodKey)}`;
-
-            const prixNormalAffiche = prod.prixNormal ?? prod.prix ?? 0;
-            const prixPromoAffiche = prod.prixPromo ?? prod.prix ?? prixNormalAffiche;
-            const stock = prod.stock !== undefined ? prod.stock : 100;
-
-            const tr = document.createElement('tr');
-
-            tr.innerHTML = `
-              <td>${thumbHtml}</td>
-              <td>
-                <strong>${safeText(prod.nom || prod.title || 'Produit sans nom')}</strong>
-                <br>
-                <small style="color:var(--text-muted);">Auteur: ${safeText(prod.auteur || prod.vendeurNom || 'N/A')}</small>
-              </td>
-              <td>
-                <span class="status-badge" style="background:#e2e8f0; color:#334155;">
-                  ${safeText(prod.categorie || 'GÉNÉRAL')}
-                </span>
-              </td>
-              <td>
-                <strong>${money(prixPromoAffiche)}</strong>
-                <br>
-                <small style="text-decoration: line-through; color: var(--text-muted);">
-                  ${money(prixNormalAffiche)}
-                </small>
-              </td>
-              <td>
-                <span class="status-badge status-success">${safeText(stock)} en stock</span>
-              </td>
-              <td>
-                <div class="action-buttons-group">
-                  <button class="btn-action btn-copy copy-product-link">
-                    <i class="fa-solid fa-link"></i> Lien
-                  </button>
-                  <a href="${editPageUrl}" class="btn-action btn-edit">
-                    <i class="fa-solid fa-pen-to-square"></i> Modifier
-                  </a>
-                  <button class="btn-action btn-delete" onclick="supprimerProduit('${prodKey}')">
-                    <i class="fa-solid fa-trash"></i> Supprimer
-                  </button>
-                </div>
-              </td>
-            `;
-
-            const copyButton = tr.querySelector('.copy-product-link');
-            copyButton.addEventListener('click', () => {
-              copierLien(pageProduitUrl, copyButton);
-            });
-
-            tbody.appendChild(tr);
-          });
-
-          if (totalMesProduits === 0) {
-            tbody.innerHTML = `
-              <tr>
-                <td colspan="6" class="empty">
-                  Vous n'avez encore aucune publication active.
-                </td>
-              </tr>
-            `;
-          }
-
-          mettreAJourCompteurs(
-            totalMesProduits,
-            totalVisiteurs,
-            totalCommentaires,
-            totalLikes
-          );
-        },
-        error => {
+      if (!entries) {
+        try {
+          entries = await recupererPublicationsVendeur(uid);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), entries }));
+          } catch (_) {}
+        } catch (error) {
           console.error('Erreur publications:', error);
-          document.getElementById('dashboardProductsList').innerHTML = `
+          tbody.innerHTML = `
             <tr>
               <td colspan="6" class="empty">
                 Impossible de charger vos publications depuis Realtime Database.
               </td>
             </tr>
           `;
+          return;
         }
+      }
+
+      tbody.innerHTML = '';
+
+      if (!entries || entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty">
+              Vous n'avez encore aucune publication active.
+            </td>
+          </tr>
+        `;
+        mettreAJourCompteurs(0, 0, 0, 0);
+        return;
+      }
+
+      let totalMesProduits = 0;
+      let totalVisiteurs = 0;
+      let totalLikes = 0;
+      let totalCommentaires = 0;
+
+      for (const [prodKey, rawProd] of entries) {
+        const prod = rawProd || {};
+        if (prod.actif === false) continue;
+
+        totalMesProduits++;
+        totalVisiteurs += Number(prod.visiteurs ?? prod.views ?? 0);
+        totalLikes += Number(prod.likes || 0);
+
+        if (prod.commentaires) {
+          totalCommentaires += Object.keys(prod.commentaires).length;
+        } else if (prod.commentairesCount) {
+          totalCommentaires += Number(prod.commentairesCount);
+        }
+
+        const mediaSrc = resolveProductMediaUrl(prod);
+        const mType = prod.mediaType || 'image';
+
+        let thumbHtml = `
+          <img
+            src="${mediaSrc}"
+            class="prod-thumb"
+            alt="${safeText(prod.nom || prod.title || 'Produit')}"
+            loading="lazy"
+            decoding="async"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          >
+        `;
+
+        if (mType === 'video') {
+          thumbHtml = `
+            <video
+              src="${mediaSrc}"
+              class="prod-thumb"
+              muted
+              playsinline
+            ></video>
+          `;
+        } else if (mType === 'document') {
+          thumbHtml = `
+            <div
+              class="prod-thumb"
+              style="display:flex;align-items:center;justify-content:center;background:#0f172a;color:#d4af37;"
+            >
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+          `;
+        }
+
+        const prixNormalAffiche = Number(prod.prixNormal ?? prod.prix ?? prod.p ?? 0) || 0;
+        const prixCalcule = await calculerPrixViaBackend(prodKey, prod);
+        const stock = prod.stock !== undefined ? prod.stock : 100;
+
+        const pageProduitUrl = `${window.location.origin}/produit.html?id=${encodeURIComponent(prodKey)}&aff=${encodeURIComponent(uid)}`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${thumbHtml}</td>
+          <td>
+            <strong>${safeText(prod.nom || prod.title || 'Produit sans nom')}</strong>
+            <br>
+            <small style="color:var(--text-muted);">Auteur: ${safeText(prod.auteur || prod.vendeurNom || 'N/A')}</small>
+          </td>
+          <td>
+            <span class="status-badge" style="background:#e2e8f0; color:#334155;">
+              ${safeText(prod.categorie || 'GÉNÉRAL')}
+            </span>
+          </td>
+          <td>
+            <strong>${money(prixCalcule)}</strong>
+            <br>
+            <small style="text-decoration: line-through; color: var(--text-muted);">
+              ${money(prixNormalAffiche)}
+            </small>
+          </td>
+          <td>
+            <span class="status-badge status-success">${safeText(stock)} en stock</span>
+          </td>
+          <td>
+            <div class="action-buttons-group">
+              <button type="button" class="btn-action btn-copy copy-product-link">
+                <i class="fa-solid fa-link"></i> Lien
+              </button>
+              <button type="button" class="btn-action btn-delete" onclick="supprimerProduit('${safeText(prodKey)}')">
+                <i class="fa-solid fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </td>
+        `;
+
+        const copyButton = tr.querySelector('.copy-product-link');
+        copyButton.addEventListener('click', () => {
+          copierLien(pageProduitUrl, copyButton);
+        });
+
+        tbody.appendChild(tr);
+      }
+
+      if (totalMesProduits === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty">
+              Vous n'avez encore aucune publication active.
+            </td>
+          </tr>
+        `;
+      }
+
+      mettreAJourCompteurs(
+        totalMesProduits,
+        totalVisiteurs,
+        totalCommentaires,
+        totalLikes
       );
     }
-
-    /* ==========================================
-       COMPTEURS
-    =========================================== */
 
     function mettreAJourCompteurs(produits, visiteurs, commentaires, likes) {
       document.getElementById('statProduits').innerText = produits;
@@ -747,10 +1029,6 @@
       document.getElementById('statCommentaires').innerText = commentaires;
       document.getElementById('statLikes').innerText = likes;
     }
-
-    /* ==========================================
-       COPIER LIEN PRODUIT
-    =========================================== */
 
     async function copierLien(url, button) {
       try {
@@ -768,47 +1046,7 @@
 
     window.copierLien = copierLien;
 
-    /* ==========================================
-       GRAPHIQUE
-    =========================================== */
-
-    function initialiserGraphique() {
-      const canvas = document.getElementById('performanceChart');
-      if (!canvas || typeof Chart === 'undefined') return;
-
-      const ctx = canvas.getContext('2d');
-
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
-          datasets: [{
-            label: 'Ventes (FCFA)',
-            data: [0, 50000, 100000, 150000, 250000, 400000],
-            borderColor: '#d4af37',
-            backgroundColor: 'rgba(212,175,55,0.08)',
-            fill: true,
-            tension: 0.35
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true }
-          },
-          scales: {
-            y: { beginAtZero: true }
-          }
-        }
-      });
-    }
-
-    /* ==========================================
-       AUTHENTIFICATION VENDEUR
-    =========================================== */
-
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, async (user) => {
       if (!user) {
         document.getElementById('dashboardProductsList').innerHTML = `
           <tr>
@@ -817,43 +1055,34 @@
             </td>
           </tr>
         `;
+        mettreAJourGraphique({ jour: 0, semaine: 0, mois: 0, annee: 0, total: 0 });
         return;
       }
 
       currentVendeurUid = user.uid;
 
-      chargerProfilVendeur(user.uid);
-      chargerStats(user.uid);
-      chargerMesProduits(user.uid);
+      await chargerProfilVendeur(user.uid);
+      await chargerStatsEtVentes(user.uid, false);
+      await chargerMesProduits(user.uid, false);
     });
 
-    /* ==========================================
-       BOUTON ACTUALISER
-    =========================================== */
-
-    document.getElementById('refreshDashboard').addEventListener('click', () => {
+    document.getElementById('refreshDashboard').addEventListener('click', async () => {
       if (!currentVendeurUid) {
         alert('Veuillez vous connecter.');
         return;
       }
-      chargerProfilVendeur(currentVendeurUid);
-      chargerStats(currentVendeurUid);
-      chargerMesProduits(currentVendeurUid);
+      await chargerProfilVendeur(currentVendeurUid);
+      await chargerStatsEtVentes(currentVendeurUid, true);
+      await chargerMesProduits(currentVendeurUid, true);
     });
-
-    /* ==========================================
-       NOUVEAU PRODUIT
-    =========================================== */
 
     document.getElementById('newProductBtn').addEventListener('click', () => {
       window.location.href = 'publier.html';
     });
 
-    /* ==========================================
-       INITIALISATION GRAPHIQUE
-    =========================================== */
-
-    window.addEventListener('DOMContentLoaded', initialiserGraphique);
+    window.addEventListener('DOMContentLoaded', () => {
+      mettreAJourGraphique({ jour: 0, semaine: 0, mois: 0, annee: 0, total: 0 });
+    });
 
   </script>
 

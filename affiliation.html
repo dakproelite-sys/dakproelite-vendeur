@@ -312,7 +312,7 @@
     }
 
     .category-block {
-      margin-bottom: 28px;
+      margin-bottom: 20px;
       border: 1px solid var(--border-color);
       border-radius: 10px;
       overflow: hidden;
@@ -401,6 +401,56 @@
     .btn-cat-publish:hover {
       background: var(--primary-gold);
       color: #000000;
+    }
+
+    .categories-more-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .btn-more-cats {
+      background: var(--dark-bg);
+      color: var(--primary-gold);
+      border: 1px solid var(--primary-gold);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-more-cats:hover {
+      background: var(--primary-gold);
+      color: #000000;
+    }
+
+    .btn-secondary-cats {
+      background: #ffffff;
+      color: var(--dark-bg);
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary-cats:hover {
+      background: #e2e8f0;
     }
 
     .action-group {
@@ -630,7 +680,7 @@
         </div>
       </div>
 
-      <!-- BOUTONS RAPIDES PAR CATÉGORIE -->
+      <!-- BOUTONS RAPIDES PAR CATÉGORIE (OUVERTURE CATÉGORIE PAR CATÉGORIE) -->
       <div class="category-pills" id="categoryPillsContainer"></div>
 
       <!-- CONTENEUR CLASSÉ CATÉGORIE PAR CATÉGORIE -->
@@ -643,7 +693,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, get, set, remove, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
@@ -656,16 +706,19 @@
     };
 
     // =========================================================================
-    // CONFIGURATION CLOUDFLARE R2 & WORKER DAKPRO ÉLITE
+    // CONFIGURATION CLOUDFLARE R2, CACHE 30 JOURS & CHARGEMENT PAR CATÉGORIE
     // =========================================================================
     const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
     const R2_PUBLIC_BASE_URL = "";
     const R2_CATALOG_JSON_PATH = "";
 
-    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_pubs_v4";
-    const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
-    const MAX_R2_PAYLOAD_BYTES = 180 * 1024; // 180 Ko max par envoi R2
+    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_pubs_v5";
+    // Cache conservé pendant 30 jours pour éviter de retélécharger la liste
+    const CATALOG_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+    const MAX_R2_PAYLOAD_BYTES = 180 * 1024;
+    // Nombre de catégories affichées initialement : 1 catégorie à la fois par défaut
+    const INITIAL_CATEGORIES_VISIBLE = 1;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -695,7 +748,12 @@
     let selectedForPublishSet = new Set();
     let catalogProductsMap = {};
     let allCatalogList = [];
-    let selectedCategoryFilter = "ALL";
+    // Mode d'affichage : "SINGLE" ouvre 1 seule catégorie à la fois (par défaut ou celle cliquée)
+    // "PROGRESSIVE" permet d'ajouter 1 catégorie supplémentaire via "Voir plus de catégories"
+    // "ALL" affiche toutes les catégories si l'utilisateur clique explicitement sur "Tout afficher"
+    let categoryViewMode = "SINGLE";
+    let selectedCategoryFilter = null;
+    let visibleCategoriesCount = INITIAL_CATEGORIES_VISIBLE;
     let userMaxAllowedArticles = 20;
     const busyKeys = new Set();
     let isBatchPublishing = false;
@@ -973,30 +1031,40 @@
       }
     }
 
+    function mapperEntreePublicationVendeur(key, val, uid, mapped) {
+      if (!val || typeof val !== "object") return;
+      const isOwner =
+        key.startsWith(`${uid}_`) ||
+        key.startsWith(`aff_${uid}_`) ||
+        val.aff === uid ||
+        val.vendeurUid === uid;
+
+      if (isOwner && (val.t === "af" || val.tag === "aff")) {
+        const prodKey = String(val.i || val.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
+        if (prodKey) {
+          mapped[prodKey] = Object.assign({ _vpKey: key }, val);
+        }
+      }
+    }
+
     async function chargerPublicationsVendeur(uid) {
       try {
-        const snapVp = await get(ref(database, `vendeur_publications`));
-        if (snapVp.exists()) {
-          const mapped = {};
-          snapVp.forEach((child) => {
-            const key = child.key;
-            const val = child.val() || {};
-            const isOwner =
-              key.startsWith(`${uid}_`) ||
-              key.startsWith(`aff_${uid}_`) ||
-              val.aff === uid ||
-              val.vendeurUid === uid;
-
-            if (isOwner && (val.t === "af" || val.tag === "aff")) {
-              const prodKey = String(val.i || val.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
-              if (prodKey) {
-                mapped[prodKey] = Object.assign({ _vpKey: key }, val);
-              }
-            }
-          });
-          publishedAffItems = mapped;
-          ecrirePublicationsLocales(uid, publishedAffItems);
+        const mapped = {};
+        const qByAff = query(ref(database, 'vendeur_publications'), orderByChild('aff'), equalTo(uid));
+        const sByAff = await get(qByAff);
+        if (sByAff.exists()) {
+          sByAff.forEach((child) => mapperEntreePublicationVendeur(child.key, child.val(), uid, mapped));
         }
+
+        if (Object.keys(mapped).length === 0) {
+          const snapVp = await get(ref(database, 'vendeur_publications'));
+          if (snapVp.exists()) {
+            snapVp.forEach((child) => mapperEntreePublicationVendeur(child.key, child.val(), uid, mapped));
+          }
+        }
+
+        publishedAffItems = mapped;
+        ecrirePublicationsLocales(uid, publishedAffItems);
       } catch (e) {
         console.error("Erreur chargement vendeur_publications :", e);
       }
@@ -1279,9 +1347,7 @@
     };
 
     window.toutSelectionnerCatalogue = function(selectState) {
-      const targetList = selectedCategoryFilter === "ALL"
-        ? allCatalogList
-        : allCatalogList.filter((item) => item.categorieProd === selectedCategoryFilter);
+      const targetList = getCurrentlyDisplayedProducts();
 
       targetList.forEach((item) => {
         if (selectState) selectedForPublishSet.add(item.prodKey);
@@ -1472,16 +1538,56 @@
       `;
     }
 
+    function getOrderedCategories() {
+      const categoriesSet = new Set(allCatalogList.map((item) => item.categorieProd));
+      return Array.from(categoriesSet).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+    }
+
+    function getActiveCategoryName(orderedCategories) {
+      if (selectedCategoryFilter && orderedCategories.includes(selectedCategoryFilter)) {
+        return selectedCategoryFilter;
+      }
+      return orderedCategories[0] || null;
+    }
+
+    function getCurrentlyDisplayedProducts() {
+      const orderedCategories = getOrderedCategories();
+      if (orderedCategories.length === 0) return [];
+
+      const searchInput = document.getElementById('categorySearchInput');
+      const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+      if (query) {
+        return allCatalogList.filter((item) => {
+          const haystack = `${item.categorieProd} ${item.nomProduit} ${item.descriptionProd}`.toLowerCase();
+          return haystack.includes(query);
+        });
+      }
+
+      if (categoryViewMode === "ALL") {
+        return allCatalogList;
+      }
+
+      if (categoryViewMode === "PROGRESSIVE") {
+        const catsToShow = orderedCategories.slice(0, visibleCategoriesCount);
+        return allCatalogList.filter((item) => catsToShow.includes(item.categorieProd));
+      }
+
+      const activeCat = getActiveCategoryName(orderedCategories);
+      return activeCat ? allCatalogList.filter((item) => item.categorieProd === activeCat) : [];
+    }
+
     function afficherPillsCategories(categories) {
       const pillsContainer = document.getElementById('categoryPillsContainer');
       if (!pillsContainer) return;
 
-      const allBtnClass = selectedCategoryFilter === "ALL" ? "cat-pill active" : "cat-pill";
-      let pillsHtml = `<button type="button" class="${allBtnClass}" onclick="window.selectionnerCategorie('ALL')">Toutes les catégories (${allCatalogList.length})</button>`;
+      const activeCat = getActiveCategoryName(categories);
+      let pillsHtml = "";
 
       categories.forEach((catName) => {
         const countInCat = allCatalogList.filter((item) => item.categorieProd === catName).length;
-        const activeClass = selectedCategoryFilter === catName ? "cat-pill active" : "cat-pill";
+        const isActive = categoryViewMode === "SINGLE" && activeCat === catName;
+        const activeClass = isActive ? "cat-pill active" : "cat-pill";
         const encodedCat = encodeURIComponent(catName);
         pillsHtml += `<button type="button" class="${activeClass}" onclick="window.selectionnerCategorie(decodeURIComponent('${encodedCat}'))">${catName} (${countInCat})</button>`;
       });
@@ -1496,21 +1602,38 @@
       const searchInput = document.getElementById('categorySearchInput');
       const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
 
-      const categoriesSet = new Set(allCatalogList.map((item) => item.categorieProd));
-      const orderedCategories = Array.from(categoriesSet).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
-
+      const orderedCategories = getOrderedCategories();
       afficherPillsCategories(orderedCategories);
 
-      const filteredItems = allCatalogList.filter((item) => {
-        const matchCatPill = selectedCategoryFilter === "ALL" || item.categorieProd === selectedCategoryFilter;
-        if (!matchCatPill) return false;
+      if (orderedCategories.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit ou catégorie trouvé.</div>`;
+        return;
+      }
 
-        if (!query) return true;
-        const haystack = `${item.categorieProd} ${item.nomProduit} ${item.descriptionProd}`.toLowerCase();
-        return haystack.includes(query);
-      });
+      let categoriesToRender = [];
+      let filteredItems = [];
 
-      if (filteredItems.length === 0) {
+      if (query) {
+        filteredItems = allCatalogList.filter((item) => {
+          const haystack = `${item.categorieProd} ${item.nomProduit} ${item.descriptionProd}`.toLowerCase();
+          return haystack.includes(query);
+        });
+        categoriesToRender = Array.from(new Set(filteredItems.map((i) => i.categorieProd))).sort((a, b) =>
+          a.localeCompare(b, 'fr', { sensitivity: 'base' })
+        );
+      } else if (categoryViewMode === "ALL") {
+        categoriesToRender = orderedCategories;
+        filteredItems = allCatalogList;
+      } else if (categoryViewMode === "PROGRESSIVE") {
+        categoriesToRender = orderedCategories.slice(0, visibleCategoriesCount);
+        filteredItems = allCatalogList.filter((i) => categoriesToRender.includes(i.categorieProd));
+      } else {
+        const activeCat = getActiveCategoryName(orderedCategories);
+        categoriesToRender = activeCat ? [activeCat] : [];
+        filteredItems = activeCat ? allCatalogList.filter((i) => i.categorieProd === activeCat) : [];
+      }
+
+      if (filteredItems.length === 0 || categoriesToRender.length === 0) {
         container.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-muted);">Aucun produit ou catégorie trouvé pour votre recherche.</div>`;
         return;
       }
@@ -1523,11 +1646,12 @@
         groupedByCategory[item.categorieProd].push(item);
       });
 
-      const activeGroupKeys = Object.keys(groupedByCategory).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
       let finalHtml = "";
 
-      activeGroupKeys.forEach((catName) => {
-        const rows = groupedByCategory[catName].map(construireLigneProduit).join("");
+      categoriesToRender.forEach((catName) => {
+        const itemsInCat = groupedByCategory[catName] || [];
+        if (itemsInCat.length === 0) return;
+        const rows = itemsInCat.map(construireLigneProduit).join("");
         const encodedCat = encodeURIComponent(catName);
 
         finalHtml += `
@@ -1538,7 +1662,7 @@
                   <i class="fa-solid fa-layer-group"></i>
                   <span>${catName}</span>
                 </div>
-                <span class="category-count-tag">${groupedByCategory[catName].length} article(s)</span>
+                <span class="category-count-tag">${itemsInCat.length} article(s)</span>
               </div>
               <div class="category-header-actions">
                 <button type="button" class="btn-cat-select" onclick="window.selectionnerTouteCategorie(decodeURIComponent('${encodedCat}'), true)">
@@ -1568,12 +1692,88 @@
         `;
       });
 
+      // Boutons de navigation entre catégories sans tout charger d'un coup
+      if (!query && orderedCategories.length > 1) {
+        const remainingCount = Math.max(0, orderedCategories.length - categoriesToRender.length);
+        const activeCat = getActiveCategoryName(orderedCategories);
+        const activeIdx = activeCat ? orderedCategories.indexOf(activeCat) : 0;
+        const nextCat = orderedCategories[(activeIdx + 1) % orderedCategories.length];
+        const encodedNextCat = encodeURIComponent(nextCat);
+
+        if (categoryViewMode === "SINGLE") {
+          finalHtml += `
+            <div class="categories-more-bar">
+              <button type="button" class="btn-more-cats" onclick="window.selectionnerCategorie(decodeURIComponent('${encodedNextCat}'))">
+                <i class="fa-solid fa-forward-step"></i> Catégorie suivante : ${nextCat} (${orderedCategories.length} catégories)
+              </button>
+              <button type="button" class="btn-secondary-cats" onclick="window.activerModeProgressif()">
+                <i class="fa-solid fa-plus"></i> Voir plus de catégories (+1)
+              </button>
+              <button type="button" class="btn-secondary-cats" onclick="window.toutAfficherCategories()">
+                <i class="fa-solid fa-layer-group"></i> Tout afficher (${orderedCategories.length})
+              </button>
+            </div>
+          `;
+        } else if (categoryViewMode === "PROGRESSIVE" && remainingCount > 0) {
+          finalHtml += `
+            <div class="categories-more-bar">
+              <button type="button" class="btn-more-cats" onclick="window.voirPlusCategories()">
+                <i class="fa-solid fa-plus-circle"></i> Voir plus de catégories (${remainingCount} restante(s))
+              </button>
+              <button type="button" class="btn-secondary-cats" onclick="window.revenirUneCategorie()">
+                <i class="fa-solid fa-compress"></i> 1 catégorie à la fois
+              </button>
+              <button type="button" class="btn-secondary-cats" onclick="window.toutAfficherCategories()">
+                <i class="fa-solid fa-layer-group"></i> Tout afficher
+              </button>
+            </div>
+          `;
+        } else if (categoryViewMode === "ALL") {
+          finalHtml += `
+            <div class="categories-more-bar">
+              <button type="button" class="btn-secondary-cats" onclick="window.revenirUneCategorie()">
+                <i class="fa-solid fa-compress"></i> Revenir à 1 catégorie à la fois
+              </button>
+            </div>
+          `;
+        }
+      }
+
       container.innerHTML = finalHtml;
       mettreAJourCompteurBoutique();
     }
 
+    // Ouvre uniquement la catégorie choisie sans afficher toutes les autres
     window.selectionnerCategorie = function(catName) {
-      selectedCategoryFilter = catName || "ALL";
+      categoryViewMode = "SINGLE";
+      selectedCategoryFilter = catName || null;
+      rendreCatalogueParCategorie();
+    };
+
+    window.activerModeProgressif = function() {
+      const ordered = getOrderedCategories();
+      const activeCat = getActiveCategoryName(ordered);
+      const idx = activeCat ? ordered.indexOf(activeCat) : 0;
+      categoryViewMode = "PROGRESSIVE";
+      visibleCategoriesCount = Math.min(ordered.length, Math.max(2, idx + 2));
+      rendreCatalogueParCategorie();
+    };
+
+    window.voirPlusCategories = function() {
+      const ordered = getOrderedCategories();
+      categoryViewMode = "PROGRESSIVE";
+      visibleCategoriesCount = Math.min(ordered.length, visibleCategoriesCount + 1);
+      rendreCatalogueParCategorie();
+    };
+
+    window.toutAfficherCategories = function() {
+      categoryViewMode = "ALL";
+      rendreCatalogueParCategorie();
+    };
+
+    window.revenirUneCategorie = function() {
+      categoryViewMode = "SINGLE";
+      visibleCategoriesCount = INITIAL_CATEGORIES_VISIBLE;
       rendreCatalogueParCategorie();
     };
 
@@ -1584,7 +1784,8 @@
     window.reinitialiserFiltres = function() {
       const searchInput = document.getElementById('categorySearchInput');
       if (searchInput) searchInput.value = "";
-      selectedCategoryFilter = "ALL";
+      categoryViewMode = "SINGLE";
+      visibleCategoriesCount = INITIAL_CATEGORIES_VISIBLE;
       rendreCatalogueParCategorie();
     };
 
@@ -1634,13 +1835,13 @@
         }
       }
 
-      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue depuis publications...</div>';
+      container.innerHTML = '<div style="text-align:center; padding: 24px;">Chargement du catalogue par catégorie...</div>';
 
       if (R2_PUBLIC_BASE_URL && R2_CATALOG_JSON_PATH) {
         try {
           const cleanPath = String(R2_CATALOG_JSON_PATH).replace(/^\/+/, "");
           const r2CatalogUrl = `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${cleanPath}`;
-          const resp = await fetch(r2CatalogUrl, { cache: "no-store" });
+          const resp = await fetch(r2CatalogUrl);
           if (resp.ok) {
             const data = await resp.json();
             const rawList = Array.isArray(data)

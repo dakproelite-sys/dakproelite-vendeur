@@ -151,6 +151,26 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-refresh {
+      background: #f1f5f9;
+      color: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-refresh:hover {
+      background: #e2e8f0;
     }
 
     .btn-share {
@@ -324,6 +344,34 @@
     .btn-buy-prod:hover {
       background: #000;
       color: var(--primary-gold);
+    }
+
+    .load-more-wrapper {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-load-more {
+      background: var(--dark-bg);
+      color: var(--primary-gold);
+      border: 1px solid var(--primary-gold);
+      padding: 11px 22px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-load-more:hover {
+      background: var(--primary-gold);
+      color: #000;
     }
 
     .empty-state {
@@ -600,7 +648,7 @@
         <span class="avatar-fallback" id="boutiqueInitial">V</span>
       </div>
       <div class="boutique-info">
-        <h1 id="boutiqueNom">Chargement de la boutique...</h1>
+        <h1 id="boutiqueNom">Boutique Officielle</h1>
         <p><i class="fa-solid fa-store"></i> Boutique en ligne</p>
       </div>
     </div>
@@ -609,6 +657,9 @@
     <div class="action-bar">
       <h2>Catalogue des Produits En Ligne</h2>
       <div class="btn-actions-group">
+        <button type="button" class="btn-refresh" id="btnActualiserBoutique" onclick="window.actualiserBoutiqueManuel()" title="Vérifier s'il y a de nouveaux produits">
+          <i class="fa-solid fa-rotate-right" id="iconActualiserBoutique"></i> Actualiser
+        </button>
         <button type="button" class="btn-share" onclick="window.copierLienBoutique()">
           <i class="fa-solid fa-share-nodes"></i> Partager cette Boutique
         </button>
@@ -616,11 +667,16 @@
     </div>
 
     <!-- GRILLE DES PRODUITS -->
-    <div class="boutique-products-grid" id="boutiqueGrid">
-      <div class="empty-state">
-        <i class="fa-solid fa-spinner fa-spin"></i>
-        <p>Chargement des articles...</p>
-      </div>
+    <div class="boutique-products-grid" id="boutiqueGrid"></div>
+
+    <!-- BOUTON VOIR PLUS / AFFICHER TOUT -->
+    <div class="load-more-wrapper" id="loadMoreWrapper" style="display: none;">
+      <button type="button" class="btn-load-more" id="btnVoirPlus" onclick="window.afficherPlusProduits()">
+        <i class="fa-solid fa-plus-circle"></i> <span id="labelVoirPlus">Voir plus de produits</span>
+      </button>
+      <button type="button" class="btn-load-more" id="btnVoirTout" onclick="window.afficherTousProduits()">
+        <i class="fa-solid fa-layer-group"></i> Tout afficher
+      </button>
     </div>
   </main>
 
@@ -678,7 +734,7 @@
     </div>
   </footer>
 
-  <!-- CHARGEMENT DIRECT CLOUDFLARE R2 + REPLI FIREBASE -->
+  <!-- CHARGEMENT DIRECT CLOUDFLARE R2 + REPLI FIREBASE (CACHE 15 JOURS + LIMITE 20 PRODUITS) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -703,7 +759,12 @@
     const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
     const AFFILIATION_RATE = 0.10;
     const PLATFORM_COMMISSION_RATE = 0.05;
-    const CACHE_TTL_MS = 10 * 60 * 1000;
+
+    // Cache valable 15 jours (2 semaines) avant expiration automatique
+    const CACHE_TTL_MS = 15 * 24 * 60 * 60 * 1000;
+    // Affichage initial limité à 20 produits ; clic "Voir plus" pour afficher les suivants
+    const INITIAL_PRODUCTS_LIMIT = 20;
+    const STEP_PRODUCTS_LIMIT = 20;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -719,6 +780,9 @@
     let currentClientNom = "";
     let currentZoomScale = 1;
     let initializedUid = null;
+
+    let allBoutiqueProduits = [];
+    let visibleProductsCount = INITIAL_PRODUCTS_LIMIT;
 
     /* -----------------------------------------------------------------------
        UTILITAIRES URL & MÉDIAS CLOUDFLARE R2
@@ -748,7 +812,6 @@
         urls.push(`${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodedUid}.json`);
       }
 
-      // Accès direct via le Worker Cloudflare R2 (bucket : dakproelite-stockage)
       if (R2_WORKER_BASE_URL) {
         urls.push(buildWorkerKeyUrl(`${prefix}${encodedUid}.json`, R2_BUCKET_NAME));
         urls.push(buildWorkerKeyUrl(`${encodedUid}.json`, R2_BUCKET_NAME));
@@ -781,14 +844,22 @@
     }
 
     /* -----------------------------------------------------------------------
-       CACHE LOCAL
+       CACHE LOCAL (15 JOURS) + DÉTECTION NOUVEAUX PRODUITS
     ----------------------------------------------------------------------- */
+    function construireSignatureProduits(produits) {
+      if (!Array.isArray(produits) || produits.length === 0) return "0";
+      return produits
+        .map((p) => `${p.id}|${p.prixReel}|${p.nom}`)
+        .join(";");
+    }
+
     function lireCacheBoutique(uid) {
       try {
         const raw = localStorage.getItem(`dakpro_boutique_r2_${uid}`);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.timestamp || (Date.now() - parsed.timestamp) > CACHE_TTL_MS) {
+        if (!parsed || !Array.isArray(parsed.produits) || !parsed.timestamp) return null;
+        if ((Date.now() - parsed.timestamp) > CACHE_TTL_MS) {
           return null;
         }
         return parsed;
@@ -799,11 +870,14 @@
 
     function ecrireCacheBoutique(uid, payload) {
       try {
+        const produits = payload.produits || [];
         localStorage.setItem(`dakpro_boutique_r2_${uid}`, JSON.stringify({
           timestamp: Date.now(),
+          signature: construireSignatureProduits(produits),
           nomBoutique: payload.nomBoutique || "",
           avatar: payload.avatar || "",
-          produits: payload.produits || []
+          avatarR2Key: payload.avatarR2Key || "",
+          produits
         }));
       } catch (e) {}
     }
@@ -826,7 +900,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       ACTIONS INTERFACE (SUPPORT, ZOOM, PARTAGE)
+       ACTIONS INTERFACE (SUPPORT, ZOOM, PARTAGE, VOIR PLUS, ACTUALISER)
     ----------------------------------------------------------------------- */
     window.ouvrirSupportModal = function() {
       const modal = document.getElementById('supportModal');
@@ -937,6 +1011,48 @@
       }).catch(err => {
         console.error("Erreur de copie :", err);
       });
+    };
+
+    window.afficherPlusProduits = function() {
+      visibleProductsCount = Math.min(allBoutiqueProduits.length, visibleProductsCount + STEP_PRODUCTS_LIMIT);
+      rendreGrilleBoutique(targetVendeurUid, allBoutiqueProduits);
+    };
+
+    window.afficherTousProduits = function() {
+      visibleProductsCount = allBoutiqueProduits.length;
+      rendreGrilleBoutique(targetVendeurUid, allBoutiqueProduits);
+    };
+
+    window.actualiserBoutiqueManuel = async function() {
+      if (!targetVendeurUid) return;
+      const btn = document.getElementById('btnActualiserBoutique');
+      const icon = document.getElementById('iconActualiserBoutique');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('fa-spin');
+
+      try {
+        const cached = lireCacheBoutique(targetVendeurUid);
+        const freshData = await recupererDonneesFraichesBoutique(targetVendeurUid, cached);
+        const oldSignature = cached ? cached.signature : construireSignatureProduits(allBoutiqueProduits);
+        const newSignature = construireSignatureProduits(freshData.produits);
+
+        ecrireCacheBoutique(targetVendeurUid, freshData);
+
+        if (newSignature !== oldSignature || (cached && freshData.nomBoutique !== cached.nomBoutique)) {
+          appliquerEnTeteBoutique(freshData.nomBoutique, freshData.avatar, freshData.avatarR2Key);
+          visibleProductsCount = Math.max(INITIAL_PRODUCTS_LIMIT, Math.min(visibleProductsCount, freshData.produits.length));
+          rendreGrilleBoutique(targetVendeurUid, freshData.produits);
+          alert("Nouveaux produits ou mises à jour affichés !");
+        } else {
+          alert("La boutique est déjà à jour, aucun nouveau produit.");
+        }
+      } catch (err) {
+        console.error("Erreur actualisation boutique :", err);
+        alert("Impossible de vérifier les nouveautés pour le moment.");
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+        if (btn) btn.disabled = false;
+      }
     };
 
     /* -----------------------------------------------------------------------
@@ -1068,27 +1184,53 @@
       }
     }
 
+    function mettreAJourBoutonsPagination(totalProduits) {
+      const wrapper = document.getElementById('loadMoreWrapper');
+      const labelVoirPlus = document.getElementById('labelVoirPlus');
+      const btnVoirPlus = document.getElementById('btnVoirPlus');
+      const btnVoirTout = document.getElementById('btnVoirTout');
+
+      if (!wrapper) return;
+      const restants = totalProduits - visibleProductsCount;
+
+      if (restants > 0) {
+        wrapper.style.display = 'flex';
+        if (btnVoirPlus) btnVoirPlus.style.display = 'inline-flex';
+        if (btnVoirTout) btnVoirTout.style.display = restants > STEP_PRODUCTS_LIMIT ? 'inline-flex' : 'none';
+        if (labelVoirPlus) {
+          const prochainLot = Math.min(STEP_PRODUCTS_LIMIT, restants);
+          labelVoirPlus.innerText = `Voir plus (+${prochainLot} sur ${restants} restants)`;
+        }
+      } else {
+        wrapper.style.display = 'none';
+      }
+    }
+
     function rendreGrilleBoutique(uid, produits) {
+      allBoutiqueProduits = Array.isArray(produits) ? produits : [];
       const grid = document.getElementById('boutiqueGrid');
       if (!grid) return;
 
-      if (!produits || produits.length === 0) {
+      if (allBoutiqueProduits.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
             <i class="fa-solid fa-box-open"></i>
             <p>Cette boutique n'a publié aucun produit pour le moment.</p>
           </div>
         `;
+        mettreAJourBoutonsPagination(0);
         return;
       }
 
+      const sliceProduits = allBoutiqueProduits.slice(0, visibleProductsCount);
       let htmlCards = "";
-      produits.forEach((prod) => {
+
+      sliceProduits.forEach((prod) => {
         const mediaSrc = resolveMediaUrl(prod.image, prod.r2Key || "", true);
         const videoSrc = prod.video ? resolveMediaUrl(prod.video, "", false) : mediaSrc;
         const mType = prod.mediaType || 'image';
 
-        let mediaHtml = `<img src="${mediaSrc}" alt="${prod.nom}" loading="lazy" onerror="this.src='${FALLBACK_MEDIA_URL}'">`;
+        let mediaHtml = `<img src="${mediaSrc}" alt="${prod.nom}" decoding="async" onerror="this.src='${FALLBACK_MEDIA_URL}'">`;
         if (mType === 'video') {
           mediaHtml = `<video src="${videoSrc}" controls preload="none"></video>`;
         } else if (mType === 'document') {
@@ -1128,6 +1270,7 @@
       });
 
       grid.innerHTML = htmlCards;
+      mettreAJourBoutonsPagination(allBoutiqueProduits.length);
     }
 
     /* -----------------------------------------------------------------------
@@ -1170,7 +1313,7 @@
       let lastError = null;
       for (const url of candidateUrls) {
         try {
-          const resp = await fetch(url, { cache: "no-store" });
+          const resp = await fetch(url);
           if (!resp.ok) {
             lastError = new Error(`R2 statut ${resp.status}`);
             continue;
@@ -1292,6 +1435,32 @@
       return { nomBoutique, avatar, avatarR2Key, produits };
     }
 
+    async function recupererDonneesFraichesBoutique(vendeurUid, cached) {
+      try {
+        const r2Data = await chargerBoutiqueDepuisR2(vendeurUid);
+        const finalNom = r2Data.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur";
+        const finalAvatar = r2Data.avatar || (cached && cached.avatar) || "";
+        const finalAvatarKey = r2Data.avatarR2Key || "";
+        return {
+          nomBoutique: finalNom,
+          avatar: finalAvatar,
+          avatarR2Key: finalAvatarKey,
+          produits: r2Data.produits
+        };
+      } catch (r2Err) {
+        console.warn("Chargement direct R2 indisponible, repli Firebase :", r2Err.message || r2Err);
+      }
+
+      const profilUsers = await chargerProfilVendeurDepuisUsers(vendeurUid);
+      const fbData = await chargerBoutiqueDepuisFirebaseSecours(vendeurUid, profilUsers);
+      return {
+        nomBoutique: fbData.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur",
+        avatar: fbData.avatar || (cached && cached.avatar) || "",
+        avatarR2Key: fbData.avatarR2Key || (cached && cached.avatarR2Key) || "",
+        produits: fbData.produits || []
+      };
+    }
+
     async function initialiserBoutique(vendeurUid) {
       if (!vendeurUid) {
         document.getElementById('boutiqueGrid').innerHTML = `
@@ -1306,50 +1475,23 @@
 
       if (initializedUid === vendeurUid) return;
       initializedUid = vendeurUid;
+      visibleProductsCount = INITIAL_PRODUCTS_LIMIT;
 
-      // 1. Affichage instantané depuis le cache local si présent
+      // 1. Cache valide pendant 15 jours : affichage direct sans requête réseau
       const cached = lireCacheBoutique(vendeurUid);
       if (cached) {
         if (cached.nomBoutique) {
           appliquerEnTeteBoutique(cached.nomBoutique, cached.avatar || "", cached.avatarR2Key || "");
         }
-        rendreGrilleBoutique(vendeurUid, cached.produits || []);
-      }
-
-      // 2. Chargement direct depuis Cloudflare R2 en priorité
-      try {
-        const r2Data = await chargerBoutiqueDepuisR2(vendeurUid);
-        const finalNom = r2Data.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur";
-        const finalAvatar = r2Data.avatar || (cached && cached.avatar) || "";
-        const finalAvatarKey = r2Data.avatarR2Key || "";
-
-        appliquerEnTeteBoutique(finalNom, finalAvatar, finalAvatarKey);
-        rendreGrilleBoutique(vendeurUid, r2Data.produits);
-        ecrireCacheBoutique(vendeurUid, {
-          nomBoutique: finalNom,
-          avatar: finalAvatar,
-          avatarR2Key: finalAvatarKey,
-          produits: r2Data.produits
-        });
+        rendreGrilleBoutique(vendeurUid, cached.produits);
         return;
-      } catch (r2Err) {
-        console.warn("Chargement direct R2 indisponible, repli Firebase :", r2Err.message || r2Err);
       }
 
-      // 3. Repli profil + Firebase si R2 non trouvé
-      const profilUsers = await chargerProfilVendeurDepuisUsers(vendeurUid);
-      if (profilUsers.nomBoutique || profilUsers.avatar || profilUsers.avatarR2Key) {
-        appliquerEnTeteBoutique(
-          profilUsers.nomBoutique || (cached && cached.nomBoutique) || "Boutique Vendeur",
-          profilUsers.avatar || (cached && cached.avatar) || "",
-          profilUsers.avatarR2Key || ""
-        );
-      }
-
-      const fbData = await chargerBoutiqueDepuisFirebaseSecours(vendeurUid, profilUsers);
-      appliquerEnTeteBoutique(fbData.nomBoutique, fbData.avatar, fbData.avatarR2Key);
-      rendreGrilleBoutique(vendeurUid, fbData.produits);
-      ecrireCacheBoutique(vendeurUid, fbData);
+      // 2. Première visite ou cache expiré (> 15 jours)
+      const initialData = await recupererDonneesFraichesBoutique(vendeurUid, null);
+      appliquerEnTeteBoutique(initialData.nomBoutique, initialData.avatar, initialData.avatarR2Key);
+      rendreGrilleBoutique(vendeurUid, initialData.produits);
+      ecrireCacheBoutique(vendeurUid, initialData);
     }
 
     onAuthStateChanged(auth, (user) => {
