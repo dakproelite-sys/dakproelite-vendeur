@@ -312,7 +312,7 @@
                 <span id="sousTotalArticles" class="font-bold">0 FCFA</span>
               </div>
               <div class="flex items-center justify-between text-slate-300">
-                <span><span data-i18n="shippingFeeLabel">Frais de transport</span> (<span id="detailTarifKg">selon poids</span>) :</span>
+                <span><span data-i18n="shippingFeeLabel">Frais de transport</span> (<span id="detailTarifKg" data-i18n="byWeight">selon poids</span>) :</span>
                 <span id="fraisTransportCalcul" class="font-bold text-sky-400">0 FCFA</span>
               </div>
               <div class="flex items-center justify-between text-slate-300">
@@ -327,32 +327,32 @@
             </div>
           </div>
 
-          <!-- Formulaire Client (accessible librement pendant la navigation ; redirige vers connexion acheteur au clic sur Payer si non connecté) -->
+          <!-- Formulaire Client -->
           <div id="formulaireLivraison" class="space-y-4 pt-2 border-t border-slate-800">
             <div class="flex items-center justify-between">
               <span data-i18n="deliveryInfoTitle" class="text-xs font-bold uppercase text-slate-300 tracking-wider">Informations de livraison</span>
             </div>
             <div>
               <label data-i18n="fullNameLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Nom et Prénom *</label>
-              <input type="text" id="clientNom" placeholder="Ex: Jean Marc" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+              <input type="text" id="clientNom" data-i18n-placeholder="phFullName" placeholder="Ex: Jean Marc" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
             </div>
             <div>
               <label data-i18n="phoneLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Numéro Téléphone (MoMo / WhatsApp) *</label>
-              <input type="tel" id="clientTelephone" placeholder="Ex: +229 01 00 00 00" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+              <input type="tel" id="clientTelephone" data-i18n-placeholder="phPhone" placeholder="Ex: +229 01 00 00 00" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label data-i18n="countryLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Pays *</label>
-                <input type="text" id="clientPays" value="Bénin" oninput="calculerTotal()" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+                <input type="text" id="clientPays" data-i18n-value="defaultCountry" value="Bénin" oninput="calculerTotal()" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
               </div>
               <div>
                 <label data-i18n="cityLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Ville *</label>
-                <input type="text" id="clientVille" placeholder="Cotonou" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+                <input type="text" id="clientVille" data-i18n-placeholder="phCity" placeholder="Cotonou" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
               </div>
             </div>
             <div>
               <label data-i18n="addressLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Adresse complète *</label>
-              <input type="text" id="clientAdresse" placeholder="Quartier, Maison..." class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+              <input type="text" id="clientAdresse" data-i18n-placeholder="phAddress" placeholder="Quartier, Maison..." class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
             </div>
           </div>
 
@@ -468,7 +468,7 @@
       </div>
     </div>
 
-    <div class="footer-bottom-bar">
+    <div class="footer-bottom-bar" data-i18n="copyrightText">
       © 2026 DAKPROÉLITE. Tous droits réservés.
     </div>
   </footer>
@@ -477,7 +477,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, fetchSignInMethodsForEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
@@ -492,6 +492,14 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+
+    // URL officielle de la plateforme acheteur DAKPROÉLITE
+    const ACHETEUR_BASE_URL = "https://marketplace.acheteur.dakproelite.com";
+    const BUYER_LOGIN_PATH = "connexion-acheteur.html";
+    const BUYER_REGISTER_PATH = "inscription-acheteur.html";
+    const PENDING_CHECKOUT_KEY = "dakpro_pending_buyer_checkout";
+    const BUYER_REGISTERED_FLAG_KEY = "dakpro_acheteur_inscrit";
+    const BUYER_PROFILE_KEY = "dakpro_acheteur_profile";
 
     const FEDAPAY_CONFIG = {
       publicKey: "pk_live_DUGntocyIWTtfHBOvFpPtq54",
@@ -510,6 +518,7 @@
 
     const API_CACHE_TTL_MS = 15 * 60 * 1000;
 
+    // Note : "DAKPROÉLITE" et les URLs de plateforme sont conservés tels quels dans toutes les langues.
     const translations = {
       fr: {
         name: "Français",
@@ -526,6 +535,9 @@
         availableStock: "Disponible",
         outOfStock: "Rupture de stock",
         inStockCount: "{n} en stock",
+        modelDefault: "Modèle {n}",
+        standardModel: "Modèle Standard",
+        defaultColor: "Couleur modèle",
         orderConditions: "Conditions de commande",
         resourcesTitle: "Ressources & Documents Associés",
         resourcesNotice: "Ce produit inclut un accès à des supports PDF / Cours exclusifs après validation.",
@@ -553,10 +565,15 @@
         completeTotalLabel: "Total Complet :",
         deliveryInfoTitle: "Informations de livraison",
         fullNameLabel: "Nom et Prénom *",
+        phFullName: "Ex: Jean Marc",
         phoneLabel: "Numéro Téléphone (MoMo / WhatsApp) *",
+        phPhone: "Ex: +229 01 00 00 00",
         countryLabel: "Pays *",
+        defaultCountry: "Bénin",
         cityLabel: "Ville *",
+        phCity: "Cotonou",
         addressLabel: "Adresse complète *",
+        phAddress: "Quartier, Maison...",
         paymentMethodsText: "Moyens de paiement acceptés via FedaPay (Mobile Money & Cartes Bancaires)",
         payOnlineBtn: "Payer en ligne (MoMo / Carte - FedaPay)",
         officialAnnouncement: "⚡ Annonce Officielle",
@@ -571,7 +588,11 @@
         earnMoney: "Gagner",
         ambassadorProgram: "Ambassadeur",
         becomeSeller: "🛍️ Vendeur",
-        loginRequiredRedirect: "Connectez-vous ou inscrivez-vous comme acheteur pour finaliser le paiement."
+        copyrightText: "© 2026 DAKPROÉLITE. Tous droits réservés.",
+        redirectToBuyerLogin: "Compte acheteur détecté : redirection vers la plateforme acheteur (connexion)...",
+        redirectToBuyerRegister: "Nouvel acheteur : redirection vers la plateforme acheteur (inscription)...",
+        fillRequiredFields: "Veuillez remplir tous les champs obligatoires de livraison.",
+        fedapayUnavailable: "Le module de paiement FedaPay n'est pas disponible."
       },
       en: {
         name: "English",
@@ -588,6 +609,9 @@
         availableStock: "Available",
         outOfStock: "Out of stock",
         inStockCount: "{n} in stock",
+        modelDefault: "Model {n}",
+        standardModel: "Standard Model",
+        defaultColor: "Model color",
         orderConditions: "Order conditions",
         resourcesTitle: "Associated Resources & Documents",
         resourcesNotice: "This product includes access to exclusive PDF / Course materials after confirmation.",
@@ -615,10 +639,15 @@
         completeTotalLabel: "Complete Total:",
         deliveryInfoTitle: "Delivery information",
         fullNameLabel: "Full Name *",
+        phFullName: "Ex: John Doe",
         phoneLabel: "Phone Number (MoMo / WhatsApp) *",
+        phPhone: "Ex: +229 01 00 00 00",
         countryLabel: "Country *",
+        defaultCountry: "Benin",
         cityLabel: "City *",
+        phCity: "Cotonou",
         addressLabel: "Full address *",
+        phAddress: "District, House...",
         paymentMethodsText: "Payment methods accepted via FedaPay (Mobile Money & Bank Cards)",
         payOnlineBtn: "Pay online (MoMo / Card - FedaPay)",
         officialAnnouncement: "⚡ Official Announcement",
@@ -633,7 +662,11 @@
         earnMoney: "Earn",
         ambassadorProgram: "Ambassador",
         becomeSeller: "🛍️ Seller",
-        loginRequiredRedirect: "Please sign in or register as a buyer to complete payment."
+        copyrightText: "© 2026 DAKPROÉLITE. All rights reserved.",
+        redirectToBuyerLogin: "Buyer account found: redirecting to buyer platform (sign-in)...",
+        redirectToBuyerRegister: "New buyer: redirecting to buyer platform (registration)...",
+        fillRequiredFields: "Please fill in all required delivery fields.",
+        fedapayUnavailable: "FedaPay payment module is unavailable."
       },
       es: {
         name: "Español",
@@ -650,6 +683,9 @@
         availableStock: "Disponible",
         outOfStock: "Agotado",
         inStockCount: "{n} en stock",
+        modelDefault: "Modelo {n}",
+        standardModel: "Modelo Estándar",
+        defaultColor: "Color del modelo",
         orderConditions: "Condiciones de pedido",
         resourcesTitle: "Recursos y Documentos Asociados",
         resourcesNotice: "Este producto incluye acceso a materiales PDF / Cursos exclusivos tras la validación.",
@@ -677,10 +713,15 @@
         completeTotalLabel: "Total Completo:",
         deliveryInfoTitle: "Información de entrega",
         fullNameLabel: "Nombre y Apellido *",
+        phFullName: "Ej: Juan Pérez",
         phoneLabel: "Número de Teléfono (MoMo / WhatsApp) *",
+        phPhone: "Ej: +229 01 00 00 00",
         countryLabel: "País *",
+        defaultCountry: "Benín",
         cityLabel: "Ciudad *",
+        phCity: "Cotonou",
         addressLabel: "Dirección completa *",
+        phAddress: "Barrio, Casa...",
         paymentMethodsText: "Métodos de pago aceptados vía FedaPay (Mobile Money y Tarjetas Bancarias)",
         payOnlineBtn: "Pagar en línea (MoMo / Tarjeta - FedaPay)",
         officialAnnouncement: "⚡ Anuncio Oficial",
@@ -695,7 +736,11 @@
         earnMoney: "Ganar",
         ambassadorProgram: "Embajador",
         becomeSeller: "🛍️ Vendedor",
-        loginRequiredRedirect: "Inicia sesión o regístrate como comprador para completar el pago."
+        copyrightText: "© 2026 DAKPROÉLITE. Todos los derechos reservados.",
+        redirectToBuyerLogin: "Cuenta de comprador detectada: redirigiendo a la plataforma comprador (inicio de sesión)...",
+        redirectToBuyerRegister: "Nuevo comprador: redirigiendo a la plataforma comprador (registro)...",
+        fillRequiredFields: "Por favor completa todos los campos obligatorios de entrega.",
+        fedapayUnavailable: "El módulo de pago FedaPay no está disponible."
       },
       zh: {
         name: "中文",
@@ -711,7 +756,10 @@
         unitWeightLabel: "单件重量：",
         availableStock: "有货",
         outOfStock: "缺货",
-        inStockCount: "库存 {n} 件",
+        inStockCount: "{n} 件",
+        modelDefault: "款式 {n}",
+        standardModel: "标准款式",
+        defaultColor: "商品颜色",
         orderConditions: "订购条件",
         resourcesTitle: "相关资料与文档",
         resourcesNotice: "确认后可获取专属 PDF / 课程资料。",
@@ -739,10 +787,15 @@
         completeTotalLabel: "订单总额：",
         deliveryInfoTitle: "收货信息",
         fullNameLabel: "姓名 *",
+        phFullName: "例如：张三",
         phoneLabel: "联系电话（MoMo / WhatsApp）*",
+        phPhone: "例如：+229 01 00 00 00",
         countryLabel: "国家 *",
+        defaultCountry: "贝宁",
         cityLabel: "城市 *",
+        phCity: "科托努",
         addressLabel: "详细地址 *",
+        phAddress: "街区、门牌号...",
         paymentMethodsText: "通过 FedaPay 支持的支付方式（移动支付与银行卡）",
         payOnlineBtn: "在线支付（MoMo / 银行卡 - FedaPay）",
         officialAnnouncement: "⚡ 官方公告",
@@ -757,7 +810,11 @@
         earnMoney: "推广赚佣",
         ambassadorProgram: "大使计划",
         becomeSeller: "🛍️ 成为卖家",
-        loginRequiredRedirect: "请先登录或注册买家账号以完成支付。"
+        copyrightText: "© 2026 DAKPROÉLITE. 保留所有权利。",
+        redirectToBuyerLogin: "检测到买家账号：正在跳转至买家平台（登录）...",
+        redirectToBuyerRegister: "新买家：正在跳转至买家平台（注册）...",
+        fillRequiredFields: "请填写所有必填的收货信息。",
+        fedapayUnavailable: "FedaPay 支付组件不可用。"
       },
       bn: {
         name: "বাংলা",
@@ -773,7 +830,10 @@
         unitWeightLabel: "একক ওজন:",
         availableStock: "উপলব্ধ",
         outOfStock: "স্টক শেষ",
-        inStockCount: "{n} টি স্টকে আছে",
+        inStockCount: "{n} টি",
+        modelDefault: "মডেল {n}",
+        standardModel: "স্ট্যান্ডার্ড মডেল",
+        defaultColor: "মডেল রঙ",
         orderConditions: "অর্ডারের শর্তাবলী",
         resourcesTitle: "সম্পর্কিত রিসোর্স ও ডকুমেন্ট",
         resourcesNotice: "যাচাইয়ের পর এক্সক্লুসিভ PDF / কোর্স উপকরণ পাবেন।",
@@ -801,10 +861,15 @@
         completeTotalLabel: "সর্বমোট:",
         deliveryInfoTitle: "ডেলিভারির তথ্য",
         fullNameLabel: "পূর্ণ নাম *",
+        phFullName: "যেমন: রাহিম খান",
         phoneLabel: "ফোন নম্বর (MoMo / WhatsApp) *",
+        phPhone: "যেমন: +229 01 00 00 00",
         countryLabel: "দেশ *",
+        defaultCountry: "বেনিন",
         cityLabel: "শহর *",
+        phCity: "কোটোনু",
         addressLabel: "সম্পূর্ণ ঠিকানা *",
+        phAddress: "এলাকা, বাড়ি...",
         paymentMethodsText: "FedaPay এর মাধ্যমে গৃহীত পেমেন্ট মাধ্যম (মোবাইল মানি ও ব্যাংক কার্ড)",
         payOnlineBtn: "অনলাইনে পেমেন্ট করুন (MoMo / কার্ড - FedaPay)",
         officialAnnouncement: "⚡ অফিসিয়াল ঘোষণা",
@@ -819,7 +884,11 @@
         earnMoney: "আয় করুন",
         ambassadorProgram: "অ্যাম্বাসেডর",
         becomeSeller: "🛍️ বিক্রেতা",
-        loginRequiredRedirect: "পেমেন্ট সম্পন্ন করতে ক্রেতা হিসেবে লগইন বা সাইন আপ করুন।"
+        copyrightText: "© 2026 DAKPROÉLITE. সর্বস্বত্ব সংরক্ষিত।",
+        redirectToBuyerLogin: "ক্রেতা অ্যাকাউন্ট পাওয়া গেছে: ক্রেতা প্ল্যাটফর্মে (লগইন) পাঠানো হচ্ছে...",
+        redirectToBuyerRegister: "নতুন ক্রেতা: ক্রেতা প্ল্যাটফর্মে (রেজিস্ট্রেশন) পাঠানো হচ্ছে...",
+        fillRequiredFields: "অনুগ্রহ করে ডেলিভারির সকল প্রয়োজনীয় তথ্য পূরণ করুন।",
+        fedapayUnavailable: "FedaPay পেমেন্ট মডিউল উপলব্ধ নয়।"
       },
       yo: {
         name: "Yorùbá",
@@ -835,7 +904,10 @@
         unitWeightLabel: "Ìwọ̀n ọjà kan:",
         availableStock: "Wà ní àrọ́wọ́tó",
         outOfStock: "Ìṣúra ti tán",
-        inStockCount: "{n} wà ní àrọ́wọ́tó",
+        inStockCount: "{n}",
+        modelDefault: "Àpẹẹrẹ {n}",
+        standardModel: "Àpẹẹrẹ déédéé",
+        defaultColor: "Àwọ̀ àpẹẹrẹ",
         orderConditions: "Àwọn àdéhùn ìbèèrè",
         resourcesTitle: "Àwọn Ìwé àti Ìrànwọ́",
         resourcesNotice: "Ọjà yìí ní àǹfààní sí àwọn ìwé PDF / ẹ̀kọ́ lẹ́yìn ìjẹ́rìí.",
@@ -863,10 +935,15 @@
         completeTotalLabel: "Àpapọ̀ Gbogbo:",
         deliveryInfoTitle: "Ìfitónilétí ìfijiṣẹ́",
         fullNameLabel: "Orúkọ kíkún *",
+        phFullName: "Àpẹẹrẹ: Adeola Musa",
         phoneLabel: "Nọ́mbà fóònù (MoMo / WhatsApp) *",
+        phPhone: "Àpẹẹrẹ: +229 01 00 00 00",
         countryLabel: "Orílẹ̀-èdè *",
+        defaultCountry: "Bẹ̀ìnì",
         cityLabel: "Ìlú *",
+        phCity: "Cotonou",
         addressLabel: "Àdírẹ́sì kíkún *",
+        phAddress: "Àdúgbò, Ilé...",
         paymentMethodsText: "Àwọn ọ̀nà ìsanwó tí a gbà nípasẹ̀ FedaPay (Mobile Money & Káàdì)",
         payOnlineBtn: "Sanwó lórí ayélujára (MoMo / Káàdì - FedaPay)",
         officialAnnouncement: "⚡ Ìkéde Òṣìṣẹ́",
@@ -881,7 +958,11 @@
         earnMoney: "Jèrè Owó",
         ambassadorProgram: "Aṣojú",
         becomeSeller: "🛍️ Olùtajà",
-        loginRequiredRedirect: "Jọ̀wọ́ wọlé tàbí forúkọ sílẹ̀ gẹ́gẹ́ bí olùrà láti parí ìsanwó."
+        copyrightText: "© 2026 DAKPROÉLITE. Gbogbo ẹ̀tọ́ wà ní ìpamọ́.",
+        redirectToBuyerLogin: "A rí àkọ́ǹtì olùrà: a ń darí yín sí pẹpẹ olùrà (ìwọlé)...",
+        redirectToBuyerRegister: "Olùrà tuntun: a ń darí yín sí pẹpẹ olùrà (ìforúkọsílẹ̀)...",
+        fillRequiredFields: "Jọ̀wọ́ fọwọ́ sí gbogbo ààyè ìfijiṣẹ́ tí a nílò.",
+        fedapayUnavailable: "Ètò ìsanwó FedaPay kò sí níbẹ̀."
       },
       fon: {
         name: "Fɔ̀ngbè",
@@ -897,7 +978,10 @@
         unitWeightLabel: "Kpikpe nǔ ɖokpo tɔn:",
         availableStock: "Ɖò fí",
         outOfStock: "Vɔ́ ɖò fí",
-        inStockCount: "{n} ɖò fí",
+        inStockCount: "{n}",
+        modelDefault: "Wuntun {n}",
+        standardModel: "Wuntun ɖokpo ɔ́",
+        defaultColor: "Àwɔ̀ nǔ ɔ́ tɔn",
         orderConditions: "Nǔ e nɔ́ zɔ́n bɔ́ è nɔ́ byɔ́ nǔ",
         resourcesTitle: "Wema & Nǔ Gɔ́ Ná",
         resourcesNotice: "Nǔ élɔ́ nɔ́ ná wema PDF / Kplɔ́n nǔ lɛ́ɛ ɖò gudo tɔn.",
@@ -925,10 +1009,15 @@
         completeTotalLabel: "Akuɛ Bǐ:",
         deliveryInfoTitle: "Nǔ e è nɔ́ zɔ́n nǔ dó é",
         fullNameLabel: "Nyikɔ bǐ *",
+        phFullName: "Kpɔ́ndéwú: Kɔ́si Dɔ́su",
         phoneLabel: "Alɔkpa (MoMo / WhatsApp) *",
+        phPhone: "Kpɔ́ndéwú: +229 01 00 00 00",
         countryLabel: "Tò *",
+        defaultCountry: "Bɛnɛɛ",
         cityLabel: "Tokpɔn *",
+        phCity: "Kutɔnu",
         addressLabel: "Fí e è nɔ́ nɔ̀ é *",
+        phAddress: "Slɔ́, Xɔ...",
         paymentMethodsText: "Ali e nu è nɔ́ gbɔn bo nɔ́ sɔ́ akuɛ ɖò FedaPay jí é",
         payOnlineBtn: "Sɔ́ akuɛ ɖò ɛntɛnɛti jí (MoMo / Carte - FedaPay)",
         officialAnnouncement: "⚡ Gbeɖéɖé",
@@ -943,7 +1032,11 @@
         earnMoney: "Ba Akuɛ",
         ambassadorProgram: "Ambassadeur",
         becomeSeller: "🛍️ Zɔ̌watɔ́",
-        loginRequiredRedirect: "Bí ɖò akɔntá towe mɛ ǎbí sɔ́ nyikɔ dó mɔ́tɔ́-xɔ́tɔ́ ɖò fí cobo sɔ́ akuɛ."
+        copyrightText: "© 2026 DAKPROÉLITE. Acɛ bǐ ɖò kpɔ́.",
+        redirectToBuyerLogin: "Akɔntá xɔ́tɔ́ ɖò fí: è ɖò yìyì wɛ ɖò xɔ́tɔ́ sín tɛnmɛ (byɔ́ mɛ)...",
+        redirectToBuyerRegister: "Xɔ́tɔ́ yɔyɔ́: è ɖò yìyì wɛ ɖò xɔ́tɔ́ sín tɛnmɛ (nyikɔ sísɔ́)...",
+        fillRequiredFields: "Kɛ́nklɛ́n bo gɔ́ nǔ e è byɔ́ ɖò fí e nǔ nɔ́ yì é bǐ.",
+        fedapayUnavailable: "FedaPay sín nǔzɔ́wa akuɛ sɔ́ tɔn ɖò fí ǎ."
       }
     };
 
@@ -1026,12 +1119,144 @@
     window.parrainAffilie = "aucun";
     window.paiementDejaEffectue = false;
     let paymentModalOpening = false;
+    let autoResumeHandled = false;
+
+    function construireUrlAcheteur(pageFilename, redirectUrl) {
+      const base = (ACHETEUR_BASE_URL || "https://marketplace.acheteur.dakproelite.com").replace(/\/+$/, "");
+      const cleanPage = String(pageFilename || BUYER_LOGIN_PATH).replace(/^\/+/, "");
+      const target = encodeURIComponent(redirectUrl || window.location.href);
+      return `${base}/${cleanPage}?role=acheteur&type=acheteur&redirect=${target}`;
+    }
+
+    function sauvegarderEtatAvantRedirectionAcheteur(clientData) {
+      const state = {
+        produitId: window.produitIdCourant || "",
+        produit: window.produitCourant || null,
+        varianteSelectionnee: window.varianteSelectionnee || null,
+        panierVariantes: window.panierVariantes || [],
+        quantitePanierCount: window.quantitePanierCount || 1,
+        client: clientData || {
+          nom: document.getElementById('clientNom')?.value?.trim() || "",
+          tel: document.getElementById('clientTelephone')?.value?.trim() || "",
+          pays: document.getElementById('clientPays')?.value?.trim() || tr('defaultCountry'),
+          ville: document.getElementById('clientVille')?.value?.trim() || "",
+          adresse: document.getElementById('clientAdresse')?.value?.trim() || ""
+        },
+        returnUrl: window.location.href,
+        autoPayOnReturn: true,
+        ts: Date.now()
+      };
+      try { sessionStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function lireEtatEnAttente() {
+      for (const store of [sessionStorage, localStorage]) {
+        try {
+          const raw = store.getItem(PENDING_CHECKOUT_KEY);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts) < 24 * 60 * 60 * 1000) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function effacerEtatEnAttente() {
+      try { sessionStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
+      try { localStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
+    }
+
+    function restaurerEtatSiDisponible() {
+      const pending = lireEtatEnAttente();
+      if (!pending) return false;
+
+      if (pending.produit && !window.produitCourant) {
+        window.produitCourant = pending.produit;
+        if (pending.produitId) window.produitIdCourant = pending.produitId;
+        afficherDonneesProduit(window.produitCourant);
+      }
+
+      if (Array.isArray(pending.panierVariantes) && pending.panierVariantes.length > 0) {
+        window.panierVariantes = pending.panierVariantes;
+        rendrePanierVariantes();
+        rafraichirStyleCartesVariantes();
+      }
+
+      if (pending.quantitePanierCount && pending.quantitePanierCount > 0) {
+        window.quantitePanierCount = pending.quantitePanierCount;
+        const qteEl = document.getElementById('quantitePanier');
+        if (qteEl) qteEl.innerText = String(window.quantitePanierCount);
+      }
+
+      if (pending.client) {
+        if (pending.client.nom && !document.getElementById('clientNom').value) document.getElementById('clientNom').value = pending.client.nom;
+        if (pending.client.tel && !document.getElementById('clientTelephone').value) document.getElementById('clientTelephone').value = pending.client.tel;
+        if (pending.client.pays) document.getElementById('clientPays').value = pending.client.pays;
+        if (pending.client.ville && !document.getElementById('clientVille').value) document.getElementById('clientVille').value = pending.client.ville;
+        if (pending.client.adresse && !document.getElementById('clientAdresse').value) document.getElementById('clientAdresse').value = pending.client.adresse;
+      }
+
+      calculerTotal();
+      return Boolean(pending.autoPayOnReturn);
+    }
+
+    // Vérifie si l'acheteur est déjà inscrit (localStorage, Realtime Database ou Firebase Auth)
+    async function verifierAcheteurDejaInscrit(clientData) {
+      try {
+        if (localStorage.getItem(BUYER_REGISTERED_FLAG_KEY) === "true" || localStorage.getItem(BUYER_PROFILE_KEY)) {
+          return true;
+        }
+      } catch (e) {}
+
+      const telClean = String(clientData?.tel || "").replace(/[^0-9]/g, "");
+      if (telClean.length >= 6) {
+        try {
+          const snap = await get(ref(db, `acheteurs/${telClean}`));
+          if (snap.exists()) return true;
+        } catch (e) {}
+      }
+
+      const emailCandidate = clientData?.email || (telClean ? `${telClean}@acheteur.dakproelite.com` : "");
+      if (emailCandidate) {
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, emailCandidate);
+          if (Array.isArray(methods) && methods.length > 0) {
+            return true;
+          }
+        } catch (e) {}
+      }
+
+      return false;
+    }
+
+    // Oriente vers connexion acheteur s'il est déjà inscrit, sinon vers inscription acheteur sur la plateforme acheteur
+    async function gererRedirectionAcheteurAuPaiement(clientData) {
+      sauvegarderEtatAvantRedirectionAcheteur(clientData);
+      const dejaInscrit = await verifierAcheteurDejaInscrit(clientData);
+
+      if (dejaInscrit) {
+        afficherToast(tr('redirectToBuyerLogin'));
+        const loginUrl = construireUrlAcheteur(BUYER_LOGIN_PATH, window.location.href);
+        window.location.replace(loginUrl);
+      } else {
+        afficherToast(tr('redirectToBuyerRegister'));
+        const registerUrl = construireUrlAcheteur(BUYER_REGISTER_PATH, window.location.href);
+        window.location.replace(registerUrl);
+      }
+    }
 
     function mettreAJourEtatConnexionUI(user) {
       const badge = document.getElementById('statutConnexionBadge');
       const connected = Boolean(user && user.uid);
       window.estConnecte = connected;
       window.currentUserUID = connected ? user.uid : null;
+
+      if (connected) {
+        try { localStorage.setItem(BUYER_REGISTERED_FLAG_KEY, "true"); } catch (e) {}
+      }
 
       if (badge) {
         if (connected) {
@@ -1046,28 +1271,17 @@
 
     onAuthStateChanged(auth, (user) => {
       mettreAJourEtatConnexionUI(user);
+      if (user && user.uid && !autoResumeHandled) {
+        autoResumeHandled = true;
+        const shouldAutoPay = restaurerEtatSiDisponible();
+        if (shouldAutoPay && !window.paiementDejaEffectue) {
+          effacerEtatEnAttente();
+          setTimeout(() => {
+            window.procederPaiementFedaPay();
+          }, 400);
+        }
+      }
     });
-
-    // Redirection vers connexion / inscription ACHETEUR uniquement au moment du paiement
-    function redirigerVersConnexionAcheteur() {
-      const returnUrl = encodeURIComponent(window.location.href);
-      afficherToast(tr('loginRequiredRedirect'));
-      setTimeout(() => {
-        window.location.href = `connexion.html?role=acheteur&type=acheteur&redirect=${returnUrl}`;
-      }, 500);
-    }
-
-    function verifierAcheteurConnectePourPaiement() {
-      if (auth.currentUser && auth.currentUser.uid) {
-        mettreAJourEtatConnexionUI(auth.currentUser);
-        return true;
-      }
-      if (window.estConnecte && window.currentUserUID) {
-        return true;
-      }
-      redirigerVersConnexionAcheteur();
-      return false;
-    }
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", (event) => {
@@ -1142,7 +1356,7 @@
       if (explicitColor && String(explicitColor).trim()) {
         return { couleurExacte: String(explicitColor).trim(), couleurHex: '#d4af37' };
       }
-      return { couleurExacte: 'Couleur modèle', couleurHex: '#d4af37' };
+      return { couleurExacte: tr('defaultColor'), couleurHex: '#d4af37' };
     }
 
     function extraireVariantes(p) {
@@ -1165,7 +1379,7 @@
           const col = detecterCouleurExacte(p.nom || p.title || '', '');
           list.push({
             id: `var_${idx}`,
-            nom: `Modèle ${idx + 1}`,
+            nom: tr('modelDefault', { n: idx + 1 }),
             description: '',
             couleurExacte: col.couleurExacte,
             couleurHex: col.couleurHex,
@@ -1192,8 +1406,8 @@
           if (!nomAffiche && (explicitColor || explicitSize)) {
             nomAffiche = [explicitColor, explicitSize].filter(Boolean).join(' - ');
           }
-          if (!nomAffiche) {
-            nomAffiche = `Modèle ${idx + 1}`;
+          if (!nomAffiche || /^modèle\s*\d+$/i.test(nomAffiche)) {
+            nomAffiche = tr('modelDefault', { n: idx + 1 });
           }
 
           const colInfo = detecterCouleurExacte(`${nomAffiche} ${v.variantKey || ''}`, explicitColor);
@@ -1221,7 +1435,7 @@
           const col = detecterCouleurExacte(p.nom || p.title || '', '');
           list.push({
             id: `img_var_${idx}`,
-            nom: `Modèle ${idx + 1}`,
+            nom: tr('modelDefault', { n: idx + 1 }),
             description: '',
             couleurExacte: col.couleurExacte,
             couleurHex: col.couleurHex,
@@ -1239,7 +1453,7 @@
         const col = detecterCouleurExacte(p.nom || p.title || '', p.couleur || p.color || '');
         list.push({
           id: 'var_default',
-          nom: p.variantName || 'Modèle Standard',
+          nom: p.variantName || tr('standardModel'),
           description: '',
           couleurExacte: col.couleurExacte,
           couleurHex: col.couleurHex,
@@ -1420,8 +1634,8 @@
 
         lignes = [{
           id: window.varianteSelectionnee?.id || 'default',
-          nom: window.varianteSelectionnee?.nom || 'Standard',
-          couleurExacte: window.varianteSelectionnee?.couleurExacte || 'Standard',
+          nom: window.varianteSelectionnee?.nom || tr('standardModel'),
+          couleurExacte: window.varianteSelectionnee?.couleurExacte || tr('standardModel'),
           couleurHex: window.varianteSelectionnee?.couleurHex || '#d4af37',
           sku: window.varianteSelectionnee?.sku || p.sku || '',
           prix: unitaire,
@@ -1469,11 +1683,12 @@
     };
 
     function viderPanier() {
+      const devise = window.produitCourant?.devise || "FCFA";
       window.panierVariantes = [];
       window.quantitePanierCount = 0;
       document.getElementById('blocArticlesPanier')?.classList.add('hidden');
       document.getElementById('quantitePanier').innerText = "0";
-      document.getElementById('montantTotalCalcul').innerText = "0 FCFA";
+      document.getElementById('montantTotalCalcul').innerText = `0 ${devise}`;
       document.getElementById('blocQuantitePanier')?.classList.add('hidden');
       document.getElementById('formulaireLivraison')?.classList.add('hidden');
       document.getElementById('zoneBoutonsActions')?.classList.add('hidden');
@@ -1483,19 +1698,20 @@
       const timestamp = Date.now();
       const txKey = transactionId || ("TX-" + Math.floor(10000000 + Math.random() * 90000000));
       const p = window.produitCourant || {};
+      const devise = p.devise || "FCFA";
       const prodId = window.produitIdCourant || "PROD-DEFAULT";
       const totalMontant = calculDetails.total;
       const uid = auth.currentUser?.uid || window.currentUserUID;
 
       const couleursChoisies = calculDetails.articles.map(a => `${a.couleurExacte} (${a.nom} x${a.quantite})`).join(', ');
-      const couleurPrincipaleExacte = calculDetails.articles[0]?.couleurExacte || window.varianteSelectionnee?.couleurExacte || 'Standard';
+      const couleurPrincipaleExacte = calculDetails.articles[0]?.couleurExacte || window.varianteSelectionnee?.couleurExacte || tr('standardModel');
 
       const payloadTransaction = {
         client: clientData,
         parrain: window.parrainAffilie || p.parrain || p.vendeurUid || "aucun",
         vendeurUid: p.vendeurUid || p.createdBy || "system",
         vendeurNom: p.vendeurNom || p.auteur || "DAKPROÉLITE",
-        variante: window.varianteSelectionnee ? window.varianteSelectionnee.nom : "Standard",
+        variante: window.varianteSelectionnee ? window.varianteSelectionnee.nom : tr('standardModel'),
         couleurChoisie: couleurPrincipaleExacte,
         couleursToutesVariantes: couleursChoisies,
         articlesCommandes: calculDetails.articles,
@@ -1507,7 +1723,7 @@
         poidsGr: calculDetails.poidsGr,
         poidsKg: calculDetails.poidsKg,
         produitId: prodId,
-        produitNom: getTranslatedField(p, 'nom') || "Produit DAKPROÉLITE",
+        produitNom: getTranslatedField(p, 'nom') || tr('defaultProductTitle'),
         quantite: calculDetails.articles.reduce((s, a) => s + a.quantite, 0) || 1,
         statut: "Succès",
         statutCouleur: "vert",
@@ -1525,7 +1741,7 @@
         if (uid) {
           await set(push(ref(db, `notifications_utilisateurs/${uid}`)), {
             titre: tr('paymentConfirmedTitle'),
-            message: `${getTranslatedField(p, 'nom') || 'Produit'} — ${couleursChoisies} — ${totalMontant.toLocaleString('fr-FR')} FCFA`,
+            message: `${getTranslatedField(p, 'nom') || tr('defaultProductTitle')} — ${couleursChoisies} — ${totalMontant.toLocaleString('fr-FR')} ${devise}`,
             couleurChoisie: couleurPrincipaleExacte,
             date: new Date().toISOString(),
             timestamp: timestamp,
@@ -1537,7 +1753,7 @@
 
         await set(push(ref(db, "messages_support")), {
           titre: "Nouvelle Commande Validée",
-          message: `Client: ${clientData.nom} (${clientData.tel}) - Produit: ${getTranslatedField(p, 'nom')} - Couleur(s): ${couleursChoisies} - Total: ${totalMontant} FCFA`,
+          message: `Client: ${clientData.nom} (${clientData.tel}) - Produit: ${getTranslatedField(p, 'nom')} - Couleur(s): ${couleursChoisies} - Total: ${totalMontant} ${devise}`,
           client: clientData,
           couleurChoisie: couleurPrincipaleExacte,
           transactionId: txKey,
@@ -1771,7 +1987,7 @@
       const skuVal = v?.sku || p.sku || '';
       const varDesc = String(v?.description || '').trim();
 
-      document.getElementById('detailVarNom').innerText = v ? `${v.nom} (${v.couleurExacte})` : 'Standard';
+      document.getElementById('detailVarNom').innerText = v ? `${v.nom} (${v.couleurExacte})` : tr('standardModel');
       const dot = document.getElementById('detailVarColorDot');
       if (dot && v?.couleurHex) dot.style.background = v.couleurHex;
 
@@ -1997,31 +2213,35 @@
       const adresse = document.getElementById('clientAdresse').value.trim();
 
       if (!nom || !tel || !pays || !ville || !adresse) {
-        afficherToast("!");
+        afficherToast(tr('fillRequiredFields'));
         return null;
       }
       return { nom, tel, pays, ville, adresse };
     }
 
-    window.procederPaiementFedaPay = function() {
+    window.procederPaiementFedaPay = async function() {
       if (paymentModalOpening) return;
-
-      // Redirige vers connexion / inscription acheteur uniquement lorsque l'utilisateur clique sur Payer sans être connecté
-      if (!verifierAcheteurConnectePourPaiement()) {
-        return;
-      }
 
       const client = validerFormulaire();
       if (!client) return;
 
+      // Vérifie si l'acheteur est connecté ; sinon vérifie s'il est inscrit pour diriger vers connexion ou inscription acheteur
+      const isConnected = Boolean((auth.currentUser && auth.currentUser.uid) || (window.estConnecte && window.currentUserUID));
+      if (!isConnected) {
+        await gererRedirectionAcheteurAuPaiement(client);
+        return;
+      }
+
+      effacerEtatEnAttente();
+
       if (typeof FedaPay === 'undefined') {
-        afficherToast("FedaPay");
+        afficherToast(tr('fedapayUnavailable'));
         return;
       }
 
       const publicKey = String(FEDAPAY_CONFIG.publicKey || "").trim();
       if (!publicKey) {
-        afficherToast("FedaPay");
+        afficherToast(tr('fedapayUnavailable'));
         return;
       }
 
@@ -2050,7 +2270,7 @@
           locale: FEDAPAY_CONFIG.locale,
           transaction: {
             amount: totalMontant,
-            description: `DAKPROÉLITE - ${getTranslatedField(p, 'nom') || 'Produit'} [${couleursResume}] (${calculDetails.poidsKg.toFixed(2)} kg)`
+            description: `DAKPROÉLITE - ${getTranslatedField(p, 'nom') || tr('defaultProductTitle')} [${couleursResume}] (${calculDetails.poidsKg.toFixed(2)} kg)`
           },
           currency: {
             iso: FEDAPAY_CONFIG.currencyIso
@@ -2103,11 +2323,13 @@
 
     function appliquerTraductionPage(lang) {
       if (!translations[lang]) return;
+      const prevLang = currentLang;
       currentLang = lang;
       try {
         localStorage.setItem("dakpro_lang", lang);
       } catch (e) {}
 
+      document.documentElement.lang = lang;
       document.title = tr('pageTitle');
       const label = document.getElementById('currentLangLabel');
       if (label) label.innerText = translations[lang].name;
@@ -2118,6 +2340,21 @@
           el.textContent = translations[lang][key];
         }
       });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (translations[lang] && translations[lang][key]) {
+          el.setAttribute("placeholder", translations[lang][key]);
+        }
+      });
+
+      const paysInput = document.getElementById('clientPays');
+      if (paysInput) {
+        const prevDefaultPays = translations[prevLang]?.defaultCountry;
+        if (!paysInput.value.trim() || paysInput.value.trim() === prevDefaultPays) {
+          paysInput.value = tr('defaultCountry');
+        }
+      }
 
       mettreAJourEtatConnexionUI(auth.currentUser || (window.estConnecte ? { uid: window.currentUserUID } : null));
 
@@ -2159,10 +2396,11 @@
       });
     });
 
-    function initialiserPage() {
+    async function initialiserPage() {
       appliquerTraductionPage(currentLang);
       verifierLogoApp();
-      chargerProduitDynamique();
+      await chargerProduitDynamique();
+      restaurerEtatSiDisponible();
       chargerAnnonceFooter();
     }
 
