@@ -55,7 +55,6 @@
       border-radius: 9999px;
     }
 
-    /* FOOTER EXACT DE L'INDEX */
     .app-footer{
       margin-top:20px;background:#131921;
       border-top:2px solid var(--gold);color:#ddd;font-size:11px;
@@ -217,7 +216,7 @@
             <p id="detailVarDescription" class="hidden text-[11px] text-slate-400 pt-1.5 border-t border-slate-800/80 leading-relaxed"></p>
           </div>
 
-          <!-- Informations complémentaires disponibles (MOQ / Paliers retournés par l'API si présents) -->
+          <!-- Informations complémentaires disponibles -->
           <div id="blocInfosGrossiste" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-[#d4af37]/25 text-xs text-slate-300 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span data-i18n="orderConditions" class="text-[11px] font-bold uppercase tracking-wider text-[#d4af37]">Conditions de commande</span>
@@ -244,7 +243,7 @@
         </div>
       </div>
 
-      <!-- Détails, Carrousel Variantes agrandi sous la Description & Formulaire -->
+      <!-- Détails, Carrousel Variantes & Formulaire -->
       <div class="lg:col-span-5 space-y-6">
         <div class="glass-card rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-6">
           <div class="space-y-3 border-b border-slate-800 pb-5">
@@ -265,7 +264,7 @@
             <div id="produitDescription" data-i18n="defaultOfferDesc" class="text-xs sm:text-sm text-slate-400 leading-relaxed whitespace-pre-line">Article importé de haute qualité, disponible en plusieurs coloris et tailles.</div>
           </div>
 
-          <!-- CARROUSEL HORIZONTAL DES VARIANTES AGRANDI ET ORGANISÉ -->
+          <!-- CARROUSEL HORIZONTAL DES VARIANTES -->
           <div id="sectionVariantes" class="pt-3 border-t border-slate-800 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -322,7 +321,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-              <span data-i18n="completeTotalLabel" class="text-xs font-bold text-slate-300">Total Complet :</span>
+              <span data-i18n="completeTotalLabel">Total Complet :</span>
               <span id="montantTotalCalcul" class="text-base font-black text-[#d4af37]">0 FCFA</span>
             </div>
           </div>
@@ -412,7 +411,7 @@
     </div>
   </main>
 
-  <!-- 8. ANNONCES & FOOTER EXACT DE L'INDEX -->
+  <!-- ANNONCES & FOOTER -->
   <footer class="app-footer">
     <section class="footer-announcement">
       <span class="footer-announcement-badge">DAKPROÉLITE • INFO</span>
@@ -473,7 +472,7 @@
     </div>
   </footer>
 
-  <!-- Module Firebase v10, Traduction Multilingue & Synchronisation Database -->
+  <!-- Module Firebase v10, Traduction Multilingue & Redirection Acheteur -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -486,17 +485,17 @@
       projectId: "dakproelite",
       storageBucket: "dakproelite.firebasestorage.app",
       messagingSenderId: "580591769206",
-      appId: "1:580591769206:web:4f67f8aadbf3d051087157"
+      appId: "1:580591769206:web:859724d4b2dbf904087157"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
 
-    // URL officielle de la plateforme acheteur DAKPROÉLITE
+    // URL officielle de la plateforme acheteur DAKPROÉLITE + noms exacts des pages fournies
     const ACHETEUR_BASE_URL = "https://marketplace.acheteur.dakproelite.com";
-    const BUYER_LOGIN_PATH = "connexion-acheteur.html";
-    const BUYER_REGISTER_PATH = "inscription-acheteur.html";
+    const BUYER_LOGIN_PATH = "connexion.html";
+    const BUYER_REGISTER_PATH = "inscription.html";
     const PENDING_CHECKOUT_KEY = "dakpro_pending_buyer_checkout";
     const BUYER_REGISTERED_FLAG_KEY = "dakpro_acheteur_inscrit";
     const BUYER_PROFILE_KEY = "dakpro_acheteur_profile";
@@ -518,7 +517,6 @@
 
     const API_CACHE_TTL_MS = 15 * 60 * 1000;
 
-    // Note : "DAKPROÉLITE" et les URLs de plateforme sont conservés tels quels dans toutes les langues.
     const translations = {
       fr: {
         name: "Français",
@@ -589,8 +587,8 @@
         ambassadorProgram: "Ambassadeur",
         becomeSeller: "🛍️ Vendeur",
         copyrightText: "© 2026 DAKPROÉLITE. Tous droits réservés.",
-        redirectToBuyerLogin: "Compte acheteur détecté : redirection vers la plateforme acheteur (connexion)...",
-        redirectToBuyerRegister: "Nouvel acheteur : redirection vers la plateforme acheteur (inscription)...",
+        redirectToBuyerLogin: "Compte acheteur détecté : redirection vers la connexion acheteur...",
+        redirectToBuyerRegister: "Nouvel acheteur : redirection vers l'inscription acheteur...",
         fillRequiredFields: "Veuillez remplir tous les champs obligatoires de livraison.",
         fedapayUnavailable: "Le module de paiement FedaPay n'est pas disponible."
       },
@@ -663,8 +661,8 @@
         ambassadorProgram: "Ambassador",
         becomeSeller: "🛍️ Seller",
         copyrightText: "© 2026 DAKPROÉLITE. All rights reserved.",
-        redirectToBuyerLogin: "Buyer account found: redirecting to buyer platform (sign-in)...",
-        redirectToBuyerRegister: "New buyer: redirecting to buyer platform (registration)...",
+        redirectToBuyerLogin: "Buyer account found: redirecting to buyer sign-in...",
+        redirectToBuyerRegister: "New buyer: redirecting to buyer registration...",
         fillRequiredFields: "Please fill in all required delivery fields.",
         fedapayUnavailable: "FedaPay payment module is unavailable."
       },
@@ -737,8 +735,8 @@
         ambassadorProgram: "Embajador",
         becomeSeller: "🛍️ Vendedor",
         copyrightText: "© 2026 DAKPROÉLITE. Todos los derechos reservados.",
-        redirectToBuyerLogin: "Cuenta de comprador detectada: redirigiendo a la plataforma comprador (inicio de sesión)...",
-        redirectToBuyerRegister: "Nuevo comprador: redirigiendo a la plataforma comprador (registro)...",
+        redirectToBuyerLogin: "Cuenta de comprador detectada: redirigiendo a inicio de sesión...",
+        redirectToBuyerRegister: "Nuevo comprador: redirigiendo a registro de comprador...",
         fillRequiredFields: "Por favor completa todos los campos obligatorios de entrega.",
         fedapayUnavailable: "El módulo de pago FedaPay no está disponible."
       },
@@ -811,8 +809,8 @@
         ambassadorProgram: "大使计划",
         becomeSeller: "🛍️ 成为卖家",
         copyrightText: "© 2026 DAKPROÉLITE. 保留所有权利。",
-        redirectToBuyerLogin: "检测到买家账号：正在跳转至买家平台（登录）...",
-        redirectToBuyerRegister: "新买家：正在跳转至买家平台（注册）...",
+        redirectToBuyerLogin: "检测到买家账号：正在跳转至买家登录...",
+        redirectToBuyerRegister: "新买家：正在跳转至买家注册...",
         fillRequiredFields: "请填写所有必填的收货信息。",
         fedapayUnavailable: "FedaPay 支付组件不可用。"
       },
@@ -885,8 +883,8 @@
         ambassadorProgram: "অ্যাম্বাসেডর",
         becomeSeller: "🛍️ বিক্রেতা",
         copyrightText: "© 2026 DAKPROÉLITE. সর্বস্বত্ব সংরক্ষিত।",
-        redirectToBuyerLogin: "ক্রেতা অ্যাকাউন্ট পাওয়া গেছে: ক্রেতা প্ল্যাটফর্মে (লগইন) পাঠানো হচ্ছে...",
-        redirectToBuyerRegister: "নতুন ক্রেতা: ক্রেতা প্ল্যাটফর্মে (রেজিস্ট্রেশন) পাঠানো হচ্ছে...",
+        redirectToBuyerLogin: "ক্রেতা অ্যাকাউন্ট পাওয়া গেছে: ক্রেতা লগইনে পাঠানো হচ্ছে...",
+        redirectToBuyerRegister: "নতুন ক্রেতা: ক্রেতা রেজিস্ট্রেশনে পাঠানো হচ্ছে...",
         fillRequiredFields: "অনুগ্রহ করে ডেলিভারির সকল প্রয়োজনীয় তথ্য পূরণ করুন।",
         fedapayUnavailable: "FedaPay পেমেন্ট মডিউল উপলব্ধ নয়।"
       },
@@ -959,8 +957,8 @@
         ambassadorProgram: "Aṣojú",
         becomeSeller: "🛍️ Olùtajà",
         copyrightText: "© 2026 DAKPROÉLITE. Gbogbo ẹ̀tọ́ wà ní ìpamọ́.",
-        redirectToBuyerLogin: "A rí àkọ́ǹtì olùrà: a ń darí yín sí pẹpẹ olùrà (ìwọlé)...",
-        redirectToBuyerRegister: "Olùrà tuntun: a ń darí yín sí pẹpẹ olùrà (ìforúkọsílẹ̀)...",
+        redirectToBuyerLogin: "A rí àkọ́ǹtì olùrà: a ń darí yín sí ìwọlé olùrà...",
+        redirectToBuyerRegister: "Olùrà tuntun: a ń darí yín sí ìforúkọsílẹ̀ olùrà...",
         fillRequiredFields: "Jọ̀wọ́ fọwọ́ sí gbogbo ààyè ìfijiṣẹ́ tí a nílò.",
         fedapayUnavailable: "Ètò ìsanwó FedaPay kò sí níbẹ̀."
       },
@@ -1203,7 +1201,6 @@
       return Boolean(pending.autoPayOnReturn);
     }
 
-    // Vérifie si l'acheteur est déjà inscrit (localStorage, Realtime Database ou Firebase Auth)
     async function verifierAcheteurDejaInscrit(clientData) {
       try {
         if (localStorage.getItem(BUYER_REGISTERED_FLAG_KEY) === "true" || localStorage.getItem(BUYER_PROFILE_KEY)) {
@@ -1232,7 +1229,6 @@
       return false;
     }
 
-    // Oriente vers connexion acheteur s'il est déjà inscrit, sinon vers inscription acheteur sur la plateforme acheteur
     async function gererRedirectionAcheteurAuPaiement(clientData) {
       sauvegarderEtatAvantRedirectionAcheteur(clientData);
       const dejaInscrit = await verifierAcheteurDejaInscrit(clientData);
@@ -1240,11 +1236,11 @@
       if (dejaInscrit) {
         afficherToast(tr('redirectToBuyerLogin'));
         const loginUrl = construireUrlAcheteur(BUYER_LOGIN_PATH, window.location.href);
-        window.location.replace(loginUrl);
+        window.location.assign(loginUrl);
       } else {
         afficherToast(tr('redirectToBuyerRegister'));
         const registerUrl = construireUrlAcheteur(BUYER_REGISTER_PATH, window.location.href);
-        window.location.replace(registerUrl);
+        window.location.assign(registerUrl);
       }
     }
 
@@ -2225,7 +2221,6 @@
       const client = validerFormulaire();
       if (!client) return;
 
-      // Vérifie si l'acheteur est connecté ; sinon vérifie s'il est inscrit pour diriger vers connexion ou inscription acheteur
       const isConnected = Boolean((auth.currentUser && auth.currentUser.uid) || (window.estConnecte && window.currentUserUID));
       if (!isConnected) {
         await gererRedirectionAcheteurAuPaiement(client);
