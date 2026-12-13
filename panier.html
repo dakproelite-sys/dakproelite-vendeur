@@ -1,478 +1,2470 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr" class="h-full bg-slate-950">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="pageTitle">DAKPROÉLITE - Détails du Produit</title>
 
-<meta name="theme-color" content="#d4af37">
-<meta name="application-name" content="DAKPRO ÉLITE">
-<meta name="apple-mobile-web-app-title" content="DAKPRO ÉLITE">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<title>Mon Panier | DAKPRO ÉLITE</title>
+  <!-- SDK FedaPay Checkout -->
+  <script src="https://cdn.fedapay.com/checkout.js?v=1.1.7"></script>
 
-<link rel="icon" type="image/png" href="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-:root {
-  --gold: #d4af37;
-  --black: #050505;
-  --soft-dark: #12161f;
-  --card: #1a2230;
-  --green: #22c55e;
-  --red: #ef4444;
-  --white: #fff;
-  --gray: #aaa;
-  --border: rgba(212, 175, 55, 0.3);
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  min-height: 100vh;
-  background: var(--black);
-  color: var(--white);
-  font-family: 'Poppins', sans-serif;
-  display: flex;
-  flex-direction: column;
-}
-
-/* HEADER */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background: linear-gradient(to bottom, #131921, #050505);
-  border-bottom: 2px solid var(--gold);
-}
-
-.header-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gold);
-}
-
-.btn-back {
-  color: #fff;
-  text-decoration: none;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-}
-
-/* CONTAINER */
-.container {
-  flex: 1;
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.cart-items-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.cart-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.cart-item-img {
-  width: 70px;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 8px;
-  background: #080b10;
-  flex-shrink: 0;
-}
-
-.cart-item-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.cart-item-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cart-item-price {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--gold);
-}
-
-.qty-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btn-qty {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid var(--gold);
-  background: transparent;
-  color: var(--gold);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-qty:active {
-  background: var(--gold);
-  color: #000;
-}
-
-.qty-val {
-  font-size: 14px;
-  font-weight: 600;
-  min-width: 20px;
-  text-align: center;
-}
-
-.btn-remove {
-  background: transparent;
-  border: none;
-  color: var(--red);
-  font-size: 20px;
-  cursor: pointer;
-  padding: 6px;
-  margin-left: 8px;
-}
-
-.cart-summary {
-  background: var(--soft-dark);
-  border: 1px solid var(--gold);
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.summary-row.total {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--gold);
-  border-top: 1px dashed var(--border);
-  padding-top: 12px;
-  margin-bottom: 20px;
-}
-
-.actions-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.btn-checkout {
-  width: 100%;
-  padding: 14px;
-  background: var(--green);
-  color: #000;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-  transition: 0.3s;
-}
-
-.btn-checkout:hover {
-  background: #16a34a;
-}
-
-.btn-clear {
-  width: 100%;
-  padding: 12px;
-  background: transparent;
-  color: var(--red);
-  border: 1px solid var(--red);
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 50px 20px;
-  color: var(--gray);
-}
-
-.empty-state h3 {
-  margin-bottom: 10px;
-  color: #fff;
-}
-
-.btn-home {
-  display: inline-block;
-  margin-top: 15px;
-  padding: 10px 20px;
-  background: var(--gold);
-  color: #000;
-  font-weight: 700;
-  border-radius: 8px;
-  text-decoration: none;
-  cursor: pointer;
-}
-</style>
-</head>
-
-<body>
-
-<header class="header">
-  <a href="index.html" class="btn-back" id="btnBackHome">⬅️ Boutique</a>
-  <h1 class="header-title">🛒 Votre Panier</h1>
-  <div style="width: 60px;"></div>
-</header>
-
-<main class="container">
-  <!-- LISTE DES ARTICLES -->
-  <div id="cartList" class="cart-items-list">
-    <div class="empty-state">Chargement du panier DAKPRO ÉLITE...</div>
-  </div>
-
-  <!-- RÉSUMÉ DU PANIER -->
-  <div id="cartSummary" class="cart-summary" style="display: none;">
-    <div class="summary-row">
-      <span>Nombre d'articles :</span>
-      <span id="totalItemsCount">0</span>
-    </div>
-    <div class="summary-row total">
-      <span>Total à payer :</span>
-      <span id="grandTotal">0 FCFA</span>
-    </div>
-
-    <div class="actions-group">
-      <button type="button" class="btn-checkout" id="btnGoToPayment">💳 Passer au paiement</button>
-      <button type="button" class="btn-clear" id="btnClearCart">🗑️ Vider le panier</button>
-    </div>
-  </div>
-</main>
-
-<!-- SCRIPT PANIER & REALTIME DATABASE -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
-  authDomain: "dakproelite.firebaseapp.com",
-  databaseURL: "https://dakproelite-default-rtdb.firebaseio.com",
-  projectId: "dakproelite",
-  storageBucket: "dakproelite.firebasestorage.app",
-  messagingSenderId: "580591769206",
-  appId: "1:580591769206:web:4f67f8aadbf3d051087157"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const auth = getAuth(app);
-
-let currentUser = null;
-
-// Vérification de la connexion de l'utilisateur
-onAuthStateChanged(auth, user => {
-  if (!user) {
-    document.getElementById("cartList").innerHTML = `
-      <div class="empty-state">
-        <h3>Vous n'êtes pas connecté</h3>
-        <p>Veuillez vous connecter pour voir votre panier DAKPRO ÉLITE.</p>
-        <a href="javascript:void(0)" onclick="redirigerVers('profil-acheteur')" class="btn-home">Se connecter</a>
-      </div>`;
-    document.getElementById("cartSummary").style.display = "none";
-    return;
-  }
-
-  currentUser = user;
-  ecouterPanier(user.uid);
-});
-
-// Navigation sécurisée pour éviter les pages blanches sur Vercel/Netlify
-window.redirigerVers = function(moduleOuPage) {
-  if (typeof window.chargerModule === 'function') {
-    window.chargerModule(moduleOuPage);
-  } else {
-    window.location.href = moduleOuPage.endsWith('.html') ? moduleOuPage : moduleOuPage + '.html';
-  }
-};
-
-document.getElementById("btnBackHome")?.addEventListener("click", (e) => {
-  e.preventDefault();
-  window.redirigerVers('index');
-});
-
-// Écoute en temps réel des modifications dans Realtime Database
-function ecouterPanier(uid) {
-  const cartRef = ref(db, `users/${uid}/panier`);
-
-  onValue(cartRef, snapshot => {
-    const data = snapshot.val();
-    const cartList = document.getElementById("cartList");
-    const cartSummary = document.getElementById("cartSummary");
-
-    if (!data || typeof data !== "object" || Object.keys(data).length === 0) {
-      cartList.innerHTML = `
-        <div class="empty-state">
-          <h3>Votre panier est vide 🛒</h3>
-          <p>Découvrez nos offres sur la boutique DAKPRO ÉLITE !</p>
-          <a href="javascript:void(0)" onclick="redirigerVers('index')" class="btn-home">Explorer la boutique</a>
-        </div>`;
-      cartSummary.style.display = "none";
-      return;
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-deep: #9e7b1f;
+      --black: #050505;
+      --dpe-gold: #d4af37;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dpe-gold-text { color: #d4af37; }
+    .dpe-gold-border { border-color: #d4af37; }
+    .dpe-gold-btn {
+      background: linear-gradient(135deg, #d4af37, #b89222);
+      color: #050505;
+    }
+    .dpe-gold-btn:hover {
+      background: linear-gradient(135deg, #e2c158, #c79f2b);
+    }
+    .dpe-carousel-scroll {
+      display: flex;
+      gap: 0.85rem;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding-bottom: 0.6rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dpe-carousel-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .dpe-carousel-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 9999px;
+    }
+    .dpe-carousel-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.55);
+      border-radius: 9999px;
     }
 
-    let itemsHTML = "";
-    let totalArticles = 0;
-    let grandTotal = 0;
-    let mainCurrency = "FCFA";
+    /* FOOTER EXACT DE L'INDEX */
+    .app-footer{
+      margin-top:20px;background:#131921;
+      border-top:2px solid var(--gold);color:#ddd;font-size:11px;
+    }
+    .footer-announcement{
+      padding:16px 18px;text-align:center;
+      background:linear-gradient(180deg,#161c26,#0e1218);
+      border-bottom:1px solid rgba(212,175,55,.28);
+      max-width:920px;margin:0 auto;
+    }
+    .footer-announcement-badge{
+      display:inline-block;
+      padding:2px 10px;
+      margin-bottom:6px;
+      border-radius:999px;
+      border:1px solid rgba(212,175,55,.45);
+      background:rgba(212,175,55,.1);
+      color:var(--gold-light);
+      font-size:9px;
+      font-weight:700;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .footer-announcement h4{
+      color:var(--gold);
+      margin-bottom:6px;
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.02em;
+    }
+    .footer-announcement p{
+      color:#e2e8f0;
+      font-size:11px;
+      line-height:1.55;
+      max-width:720px;
+      margin:0 auto;
+    }
+    .footer-links-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);
+      gap:10px;width:100%;max-width:1000px;
+      margin:auto;padding:15px;
+    }
+    .footer-column h5{
+      color:var(--gold);font-size:11px;margin-bottom:8px;
+      text-transform:uppercase;
+    }
+    .footer-column ul{list-style:none}
+    .footer-column li{margin-bottom:6px}
+    .footer-column a{color:#aaa;text-decoration:none}
+    .footer-column a:hover{color:var(--gold-light)}
 
-    Object.entries(data).forEach(([productId, item]) => {
-      const qty = parseInt(item.quantite || 1, 10);
-      const price = parseFloat(item.prixUnitaire || item.prix || 0);
-      const itemTotal = qty * price;
-      const currency = item.devise || "FCFA";
-      mainCurrency = currency;
+    .footer-language-container{
+      display:flex;justify-content:center;align-items:center;
+      padding:12px;background:rgba(0,0,0,.5);
+      border-top:1px solid #222;border-bottom:1px solid #222;
+    }
+    .lang-dropdown-wrapper{position:relative;display:inline-block}
+    .lang-main-btn{
+      background:#1a222d;border:1px solid var(--gold);
+      color:#fff;padding:6px 12px;border-radius:16px;
+      font-size:11px;cursor:pointer;
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .lang-menu{
+      display:none;position:absolute;bottom:100%;left:50%;
+      transform:translateX(-50%);margin-bottom:6px;
+      background:#12161f;border:1px solid var(--gold);
+      border-radius:8px;overflow:hidden;z-index:100;
+      min-width:150px;max-height:240px;overflow-y:auto;
+    }
+    .lang-menu.show{display:block}
+    .lang-option{
+      width:100%;padding:8px 12px;background:transparent;
+      border:none;color:#fff;text-align:left;font-size:11px;
+      cursor:pointer;
+    }
+    .lang-option:hover{background:var(--gold);color:#000}
+    .footer-bottom-bar{
+      padding:12px;background:#000;text-align:center;
+      color:#777;font-size:9px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-full flex flex-col antialiased selection:bg-[#d4af37] selection:text-slate-950">
 
-      totalArticles += qty;
-      grandTotal += itemTotal;
+  <!-- En-tête Principal -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="relative w-11 h-11 rounded-full border-2 border-[#d4af37] bg-slate-900 flex items-center justify-center overflow-hidden">
+          <img id="logoApp" src="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png" alt="Logo DAKPROÉLITE" class="w-full h-full object-cover" onload="this.classList.remove('hidden'); const fb=document.getElementById('logoFallback'); if(fb) fb.classList.add('hidden');" onerror="const fb=document.getElementById('logoFallback'); if(fb) fb.classList.remove('hidden'); this.classList.add('hidden');">
+          <div id="logoFallback" class="hidden font-black text-[#d4af37] text-lg">DE</div>
+        </a>
+        <div>
+          <span class="text-base font-extrabold text-white block leading-none">DAKPROÉLITE</span>
+          <span data-i18n="officialShop" class="text-[10px] font-bold text-[#d4af37] uppercase tracking-wider">Boutique Officielle</span>
+        </div>
+      </div>
 
-      const imgUrl = item.image || "https://via.placeholder.com/70";
+      <div class="flex items-center gap-2">
+        <span id="statutConnexionBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+          Invité
+        </span>
+        <a href="index.html" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all flex items-center space-x-1 border border-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span data-i18n="catalogBtn">Catalogue</span>
+        </a>
+      </div>
+    </div>
+  </header>
 
-      itemsHTML += `
-        <div class="cart-item" data-id="${productId}">
-          <img src="${imgUrl}" alt="${item.nom || 'Produit'}" class="cart-item-img" onerror="this.src='https://via.placeholder.com/70'">
-          <div class="cart-item-info">
-            <div class="cart-item-title">${item.nom || 'Produit DAKPRO ÉLITE'}</div>
-            <div class="cart-item-price">${price.toLocaleString('fr-FR')} ${currency}</div>
-            <div class="qty-controls">
-              <button class="btn-qty btn-minus" data-id="${productId}" data-qty="${qty}" data-price="${price}">-</button>
-              <span class="qty-val">${qty}</span>
-              <button class="btn-qty btn-plus" data-id="${productId}" data-qty="${qty}" data-price="${price}">+</button>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3.5 rounded-2xl shadow-2xl border border-[#d4af37]/50 flex items-center space-x-3 transition-all duration-200">
+      <div class="w-7 h-7 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/30 flex items-center justify-center text-[#d4af37] flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <span id="toastMessage">Notification</span>
+    </div>
+
+    <!-- Bannière Succès Paiement -->
+    <div id="bannerPaiementSucces" class="hidden mb-6 p-4 bg-emerald-500/15 border border-emerald-500/40 rounded-2xl flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div>
+          <h4 data-i18n="paymentConfirmedTitle" class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Paiement Confirmé !</h4>
+          <p id="bannerPaiementDetails" data-i18n="paymentConfirmedDesc" class="text-[11px] text-slate-200">Merci pour votre achat. Votre commande et les couleurs choisies ont été enregistrées avec succès.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille produit -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Visuel / Média Produit -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="glass-card rounded-3xl p-4 sm:p-6 border border-slate-800 shadow-2xl space-y-4">
+          <div id="mediaContainer" class="relative rounded-2xl bg-slate-900 border border-slate-800/80 overflow-hidden flex items-center justify-center min-h-[260px] max-h-[600px] h-auto w-full">
+            <div id="loaderMedia" class="hidden"></div>
+            <img id="produitImageBg" src="" alt="" class="absolute inset-0 w-full h-full object-cover filter blur-xl opacity-30 pointer-events-none hidden">
+            <img id="produitImage" src="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png" alt="Photo Produit" class="relative z-1 w-full h-auto max-h-[550px] object-contain rounded-xl transition-opacity duration-150" decoding="async">
+            <video id="produitVideo" src="" class="relative z-1 w-full h-auto max-h-[550px] object-contain rounded-xl hidden" controls autoplay loop muted></video>
+          </div>
+
+          <!-- Bandeau récapitulatif détaillé de la variante active sous l'image -->
+          <div id="detailsVarianteSelectionnee" class="p-4 rounded-2xl bg-slate-900/95 border border-slate-800 text-xs text-slate-300 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="detailVarColorDot" class="w-3.5 h-3.5 rounded-full border border-white/30 inline-block bg-slate-600"></span>
+                <span><strong data-i18n="variantLabel">Variante / Couleur :</strong> <span id="detailVarNom" class="text-white font-bold">Standard</span></span>
+              </div>
+              <span><strong data-i18n="stockLabel">Stock :</strong> <span id="detailVarStock" class="text-emerald-400 font-bold">Disponible</span></span>
+              <span><strong data-i18n="unitWeightLabel">Poids unitaire :</strong> <span id="detailVarPoids" class="text-[#d4af37] font-bold">0 g (0.00 kg)</span></span>
+              <span id="detailVarSkuWrap" class="hidden"><strong>SKU :</strong> <span id="detailVarSku" class="text-slate-400"></span></span>
+            </div>
+            <p id="detailVarDescription" class="hidden text-[11px] text-slate-400 pt-1.5 border-t border-slate-800/80 leading-relaxed"></p>
+          </div>
+
+          <!-- Informations complémentaires disponibles (MOQ / Paliers retournés par l'API si présents) -->
+          <div id="blocInfosGrossiste" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-[#d4af37]/25 text-xs text-slate-300 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span data-i18n="orderConditions" class="text-[11px] font-bold uppercase tracking-wider text-[#d4af37]">Conditions de commande</span>
+              <span id="infoMoqBadge" class="hidden text-[11px] font-bold text-amber-300"></span>
+            </div>
+            <div id="listePaliersApi" class="flex flex-wrap gap-2 text-[11px] text-slate-300"></div>
+          </div>
+
+          <div id="sectionRessources" class="hidden bg-slate-900/90 rounded-2xl p-4 border border-[#d4af37]/25 space-y-2">
+            <h4 data-i18n="resourcesTitle" class="text-xs font-bold uppercase tracking-wider text-[#d4af37] flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Ressources &amp; Documents Associés
+            </h4>
+            <p id="ressourceNotice" data-i18n="resourcesNotice" class="text-[11px] text-slate-400">Ce produit inclut un accès à des supports PDF / Cours exclusifs après validation.</p>
+            <a id="lienRessource" href="#" target="_blank" rel="noopener noreferrer" data-i18n="previewResource" class="inline-flex items-center space-x-2 text-xs font-bold text-[#d4af37] hover:underline pt-1 hidden">
+              <span>Consulter l'aperçu du document/cours</span>
+            </a>
+            <div id="zoneTelechargementApresPaiement" class="hidden pt-2">
+              <a id="btnTelechargerDocument" href="#" download target="_blank" rel="noopener noreferrer" data-i18n="downloadResource" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center space-x-2 transition-all">
+                <span>Accéder aux ressources complètes</span>
+              </a>
             </div>
           </div>
-          <button class="btn-remove" data-id="${productId}">🗑️</button>
         </div>
-      `;
-    });
+      </div>
 
-    cartList.innerHTML = itemsHTML;
-    document.getElementById("totalItemsCount").textContent = totalArticles;
-    document.getElementById("grandTotal").textContent = `${grandTotal.toLocaleString('fr-FR')} ${mainCurrency}`;
-    cartSummary.style.display = "block";
+      <!-- Détails, Carrousel Variantes agrandi sous la Description & Formulaire -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="glass-card rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-6">
+          <div class="space-y-3 border-b border-slate-800 pb-5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="badgeCategorie" data-i18n="officialOffer" class="text-[10px] font-black uppercase tracking-wider text-[#d4af37] bg-[#d4af37]/10 border border-[#d4af37]/25 px-3 py-1 rounded-full inline-block">Offre Officielle</span>
+              <span id="badgeStockGlobal" data-i18n="inStockBadge" class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">En stock</span>
+            </div>
+            <h1 id="produitNom" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Article DAKPROÉLITE</h1>
+            <div class="flex items-baseline gap-3 pt-1">
+              <span id="prixPromo" class="text-2xl font-black text-[#d4af37]">0 FCFA</span>
+              <span id="prixNormal" class="text-sm font-semibold text-slate-500 line-through hidden">0 FCFA</span>
+            </div>
+          </div>
 
-    attacherEvenements(uid);
-  });
-}
+          <!-- Description de l'offre -->
+          <div class="space-y-2">
+            <h3 data-i18n="offerDescriptionTitle" class="text-xs font-bold uppercase text-slate-300 tracking-wider">Description de l'offre</h3>
+            <div id="produitDescription" data-i18n="defaultOfferDesc" class="text-xs sm:text-sm text-slate-400 leading-relaxed whitespace-pre-line">Article importé de haute qualité, disponible en plusieurs coloris et tailles.</div>
+          </div>
 
-// Attachement des événements de mise à jour / suppression
-function attacherEvenements(uid) {
-  document.querySelectorAll(".btn-plus").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.id;
-      const newQty = parseInt(btn.dataset.qty, 10) + 1;
-      const unitPrice = parseFloat(btn.dataset.price);
+          <!-- CARROUSEL HORIZONTAL DES VARIANTES AGRANDI ET ORGANISÉ -->
+          <div id="sectionVariantes" class="pt-3 border-t border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 data-i18n="variantsTitle" class="text-xs font-bold uppercase tracking-wider text-[#d4af37]">Variantes &amp; Couleurs (Aperçu clair)</h4>
+                <p data-i18n="variantsHint" class="text-[10px] text-slate-400">Cliquez sur une variante pour voir son aperçu net ou ajoutez-la au panier</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="deplacerCarrouselVariantes(-240)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#d4af37] font-bold text-xs flex items-center justify-center border border-slate-700" title="Défiler à gauche">‹</button>
+                <button type="button" onclick="deplacerCarrouselVariantes(240)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#d4af37] font-bold text-xs flex items-center justify-center border border-slate-700" title="Défiler à droite">›</button>
+              </div>
+            </div>
 
-      update(ref(db, `users/${uid}/panier/${id}`), {
-        quantite: newQty,
-        total: parseFloat((newQty * unitPrice).toFixed(2)),
-        updatedAt: Date.now()
+            <div id="listeVariantes" class="dpe-carousel-scroll"></div>
+          </div>
+
+          <!-- Récapitulatif du Panier -->
+          <div id="blocArticlesPanier" class="hidden p-3.5 bg-emerald-950/30 rounded-2xl border border-emerald-500/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span data-i18n="selectedCartTitle" class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Panier sélectionné</span>
+              <span id="compteurArticlesPanier" class="text-[11px] font-bold text-emerald-300">1 article</span>
+            </div>
+            <div id="listeArticlesPanier" class="space-y-2"></div>
+          </div>
+
+          <!-- Bloc Quantité + Transport & Douane -->
+          <div id="blocQuantitePanier" class="p-4 bg-slate-900/80 rounded-2xl border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span data-i18n="qtyActiveVariant" class="text-xs font-bold text-slate-300">Quantité (variante active) :</span>
+              <div class="flex items-center space-x-3 bg-slate-950 border border-slate-700 rounded-xl p-1">
+                <button type="button" onclick="modifierQuantite(-1)" class="w-8 h-8 rounded-lg bg-slate-800 text-[#d4af37] font-extrabold">-</button>
+                <span id="quantitePanier" class="text-sm font-extrabold text-white px-2">1</span>
+                <button type="button" onclick="modifierQuantite(1)" class="w-8 h-8 rounded-lg bg-slate-800 text-[#d4af37] font-extrabold">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+              <span data-i18n="totalExactWeight">Poids total exact :</span>
+              <span id="poidsTotalCalcul" class="font-bold text-slate-200">0 g (0.00 kg)</span>
+            </div>
+
+            <div class="space-y-1.5 pt-2 border-t border-slate-800 text-xs">
+              <div class="flex items-center justify-between text-slate-300">
+                <span data-i18n="itemsSubtotal">Sous-total articles :</span>
+                <span id="sousTotalArticles" class="font-bold">0 FCFA</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-300">
+                <span><span data-i18n="shippingFeeLabel">Frais de transport</span> (<span id="detailTarifKg">selon poids</span>) :</span>
+                <span id="fraisTransportCalcul" class="font-bold text-sky-400">0 FCFA</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-300">
+                <span data-i18n="customsFeeLabel">Douane / Dédouanement :</span>
+                <span id="fraisDouaneCalcul" class="font-bold text-amber-300">0 FCFA</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <span data-i18n="completeTotalLabel" class="text-xs font-bold text-slate-300">Total Complet :</span>
+              <span id="montantTotalCalcul" class="text-base font-black text-[#d4af37]">0 FCFA</span>
+            </div>
+          </div>
+
+          <!-- Formulaire Client -->
+          <div id="formulaireLivraison" class="space-y-4 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between">
+              <span data-i18n="deliveryInfoTitle" class="text-xs font-bold uppercase text-slate-300 tracking-wider">Informations de livraison</span>
+            </div>
+            <div>
+              <label data-i18n="fullNameLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Nom et Prénom *</label>
+              <input type="text" id="clientNom" data-i18n-placeholder="phFullName" placeholder="Ex: Jean Marc" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label data-i18n="phoneLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Numéro Téléphone (MoMo / WhatsApp) *</label>
+              <input type="tel" id="clientTelephone" data-i18n-placeholder="phPhone" placeholder="Ex: +229 01 00 00 00" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label data-i18n="countryLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Pays *</label>
+                <input type="text" id="clientPays" value="Bénin" oninput="calculerTotal()" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+              </div>
+              <div>
+                <label data-i18n="cityLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Ville *</label>
+                <input type="text" id="clientVille" data-i18n-placeholder="phCity" placeholder="Cotonou" class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label data-i18n="addressLabel" class="block text-[11px] font-bold text-slate-400 mb-1">Adresse complète *</label>
+              <input type="text" id="clientAdresse" data-i18n-placeholder="phAddress" placeholder="Quartier, Maison..." class="w-full bg-slate-900 border border-slate-700 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Logos des moyens de paiement acceptés -->
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div data-i18n="paymentMethodsText" class="text-[10px] font-bold text-slate-300 text-center">
+              Moyens de paiement acceptés via FedaPay (Mobile Money &amp; Cartes Bancaires)
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <div class="bg-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center border border-slate-200" title="Visa">
+                <span class="text-[9px] font-black italic text-[#1A1F71] leading-none">VISA</span>
+              </div>
+              <div class="bg-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center border border-slate-200" title="Mastercard">
+                <svg width="20" height="12" viewBox="0 0 32 20" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11" cy="10" r="8" fill="#EB001B"/>
+                  <circle cx="21" cy="10" r="8" fill="#F79E1B" fill-opacity="0.85"/>
+                </svg>
+                <span class="text-[7px] font-extrabold text-slate-900 leading-none mt-0.5">Mastercard</span>
+              </div>
+              <div class="bg-[#FFCC00] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="MTN Mobile Money">
+                <span class="text-[8px] font-black text-[#004F71] leading-none">MTN MoMo</span>
+              </div>
+              <div class="bg-[#0066B3] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Moov Money">
+                <span class="text-[8px] font-black text-white leading-none">Moov Money</span>
+              </div>
+              <div class="bg-[#00A859] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Celtiis Cash">
+                <span class="text-[8px] font-black text-white leading-none">Celtiis</span>
+              </div>
+              <div class="bg-[#FF7900] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Orange Money">
+                <span class="text-[8px] font-black text-white leading-none">Orange</span>
+              </div>
+              <div class="bg-[#1DC4FF] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Wave">
+                <span class="text-[8px] font-black text-[#002B5B] leading-none">Wave</span>
+              </div>
+              <div class="bg-[#FFF200] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Mixx by Yas">
+                <span class="text-[8px] font-black text-slate-900 leading-none">Mixx Yas</span>
+              </div>
+              <div class="bg-[#8B0000] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="Coris Money">
+                <span class="text-[8px] font-black text-[#FFD700] leading-none">Coris</span>
+              </div>
+              <div class="bg-[#0EA5E9] rounded-lg py-1.5 px-1 flex flex-col items-center justify-center" title="FedaPay">
+                <span class="text-[8px] font-black text-white leading-none">FedaPay</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bouton Paiement FedaPay -->
+          <div id="zoneBoutonsActions" class="space-y-3 pt-2">
+            <button type="button" id="btnPayFedaPay" onclick="procederPaiementFedaPay()" class="w-full py-3.5 dpe-gold-btn font-black text-xs sm:text-sm rounded-xl shadow-xl shadow-[#d4af37]/20 active:scale-95 transition-all flex items-center justify-center space-x-2">
+              <span data-i18n="payOnlineBtn">Payer en ligne (MoMo / Carte - FedaPay)</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 8. ANNONCES & FOOTER EXACT DE L'INDEX -->
+  <footer class="app-footer">
+    <section class="footer-announcement">
+      <span class="footer-announcement-badge">DAKPROÉLITE • INFO</span>
+      <h4 id="fayaBuzzTitle" data-i18n="officialAnnouncement">
+        ⚡ Annonce Officielle
+      </h4>
+      <p id="fayaBuzzText" data-i18n="welcomeText">
+        Bienvenue sur DAKPROÉLITE, votre plateforme internationale de référence !
+      </p>
+    </section>
+
+    <div class="footer-links-grid">
+      <div class="footer-column">
+        <h5 data-i18n="navAndHelp">Aide</h5>
+        <ul>
+          <li><a href="support-rapide.html" data-i18n="quickSupport">Support</a></li>
+          <li><a href="aide.html" data-i18n="helpCenter">Aide</a></li>
+          <li><a href="profil-acheteur.html" data-i18n="myAccount">Compte</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h5 data-i18n="rulesAndLegal">Légal</h5>
+        <ul>
+          <li><a href="reglement-interieur.html" data-i18n="internalRules">Règlement</a></li>
+          <li><a href="politique-confidentialite.html" data-i18n="privacyPolicy">Confidentialité</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h5 data-i18n="earnMoney">Gagner</h5>
+        <ul>
+          <li><a href="programme-ambassadeur.html" data-i18n="ambassadorProgram">Ambassadeur</a></li>
+          <li><a href="https://vendeur.dakproelite.com" class="seller-link" data-i18n="becomeSeller">🛍️ Vendeur</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-language-container">
+      <div class="lang-dropdown-wrapper">
+        <button type="button" class="lang-main-btn" id="langMainBtn">
+          🌐 <span id="currentLangLabel">Français</span> ▾
+        </button>
+        <div class="lang-menu" id="langMenu">
+          <button type="button" class="lang-option" data-lang="fr">🇫🇷 Français</button>
+          <button type="button" class="lang-option" data-lang="en">🇬🇧 English</button>
+          <button type="button" class="lang-option" data-lang="es">🇪🇸 Español</button>
+          <button type="button" class="lang-option" data-lang="zh">🇨🇳 中文</button>
+          <button type="button" class="lang-option" data-lang="bn">🇧🇩 বাংলা</button>
+          <button type="button" class="lang-option" data-lang="yo">🇳🇬 Yorùbá</button>
+          <button type="button" class="lang-option" data-lang="fon">🇧🇯 Fɔ̀ngbè</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      © 2026 DAKPROÉLITE. Tous droits réservés.
+    </div>
+  </footer>
+
+  <!-- Module Firebase v10, Traduction Multilingue & Synchronisation Database -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getAuth, onAuthStateChanged, fetchSignInMethodsForEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
+      authDomain: "dakproelite.firebaseapp.com",
+      databaseURL: "https://dakproelite-default-rtdb.firebaseio.com",
+      projectId: "dakproelite",
+      storageBucket: "dakproelite.firebasestorage.app",
+      messagingSenderId: "580591769206",
+      appId: "1:580591769206:web:4f67f8aadbf3d051087157"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const ACHETEUR_BASE_URL = "https://marketplace.acheteur.dakproelite.com";
+    const BUYER_LOGIN_PATH = "connexion-acheteur.html";
+    const BUYER_REGISTER_PATH = "inscription-acheteur.html";
+    const PENDING_CHECKOUT_KEY = "dakpro_pending_buyer_checkout";
+    const BUYER_REGISTERED_FLAG_KEY = "dakpro_acheteur_inscrit";
+    const BUYER_PROFILE_KEY = "dakpro_acheteur_profile";
+
+    const FEDAPAY_CONFIG = {
+      publicKey: "pk_live_DUGntocyIWTtfHBOvFpPtq54",
+      environment: "live",
+      currencyIso: "XOF",
+      locale: "fr",
+      phoneCountry: "bj"
+    };
+
+    const LOGISTICS_CONFIG = {
+      minShippingFee: 2500,
+      ratePerKgAir: 8500,
+      customsDutyPercent: 15,
+      customsHandlingPerKg: 1000
+    };
+
+    const API_CACHE_TTL_MS = 15 * 60 * 1000;
+
+    const translations = {
+      fr: {
+        name: "Français",
+        pageTitle: "DAKPROÉLITE - Détails du Produit",
+        officialShop: "Boutique Officielle",
+        catalogBtn: "Catalogue",
+        guestBadge: "Invité",
+        connectedBadge: "Connecté",
+        paymentConfirmedTitle: "Paiement Confirmé !",
+        paymentConfirmedDesc: "Merci pour votre achat. Votre commande et les couleurs choisies ont été enregistrées avec succès.",
+        variantLabel: "Variante / Couleur :",
+        stockLabel: "Stock :",
+        unitWeightLabel: "Poids unitaire :",
+        availableStock: "Disponible",
+        outOfStock: "Rupture de stock",
+        inStockCount: "{n} en stock",
+        variantModelDefault: "Variante {n}",
+        colorModelDefault: "Couleur modèle",
+        orderConditions: "Conditions de commande",
+        resourcesTitle: "Ressources & Documents Associés",
+        resourcesNotice: "Ce produit inclut un accès à des supports PDF / Cours exclusifs après validation.",
+        previewResource: "Consulter l'aperçu du document/cours",
+        downloadResource: "Accéder aux ressources complètes",
+        officialOffer: "Offre Officielle",
+        inStockBadge: "En stock",
+        defaultProductTitle: "Article DAKPROÉLITE",
+        offerDescriptionTitle: "Description de l'offre",
+        defaultOfferDesc: "Article importé de haute qualité, disponible en plusieurs coloris et tailles.",
+        variantsTitle: "Variantes & Couleurs (Aperçu clair)",
+        variantsHint: "Cliquez sur une variante pour voir son aperçu net ou ajoutez-la au panier",
+        addToCart: "+ Ajouter au panier",
+        addedToCart: "✓ Ajouté (vert)",
+        paidValidated: "✓ Payé & Validé",
+        selectedCartTitle: "Panier sélectionné",
+        itemSingular: "article",
+        itemPlural: "articles",
+        qtyActiveVariant: "Quantité (variante active) :",
+        totalExactWeight: "Poids total exact :",
+        itemsSubtotal: "Sous-total articles :",
+        shippingFeeLabel: "Frais de transport",
+        byWeight: "selon poids",
+        customsFeeLabel: "Douane / Dédouanement :",
+        completeTotalLabel: "Total Complet :",
+        deliveryInfoTitle: "Informations de livraison",
+        fullNameLabel: "Nom et Prénom *",
+        phFullName: "Ex: Jean Marc",
+        phoneLabel: "Numéro Téléphone (MoMo / WhatsApp) *",
+        phPhone: "Ex: +229 01 00 00 00",
+        countryLabel: "Pays *",
+        cityLabel: "Ville *",
+        phCity: "Cotonou",
+        addressLabel: "Adresse complète *",
+        phAddress: "Quartier, Maison...",
+        paymentMethodsText: "Moyens de paiement acceptés via FedaPay (Mobile Money & Cartes Bancaires)",
+        payOnlineBtn: "Payer en ligne (MoMo / Carte - FedaPay)",
+        officialAnnouncement: "⚡ Annonce Officielle",
+        welcomeText: "Bienvenue sur DAKPROÉLITE, votre plateforme internationale de référence !",
+        navAndHelp: "Aide",
+        quickSupport: "Support",
+        helpCenter: "Centre d'aide",
+        myAccount: "Mon Compte",
+        rulesAndLegal: "Légal",
+        internalRules: "Règlement",
+        privacyPolicy: "Confidentialité",
+        earnMoney: "Gagner",
+        ambassadorProgram: "Ambassadeur",
+        becomeSeller: "🛍️ Vendeur",
+        redirectToBuyerLogin: "Compte acheteur détecté : redirection vers la connexion acheteur...",
+        redirectToBuyerRegister: "Nouvel acheteur : redirection vers l'inscription acheteur..."
+      },
+      en: {
+        name: "English",
+        pageTitle: "DAKPROÉLITE - Product Details",
+        officialShop: "Official Store",
+        catalogBtn: "Catalog",
+        guestBadge: "Guest",
+        connectedBadge: "Connected",
+        paymentConfirmedTitle: "Payment Confirmed!",
+        paymentConfirmedDesc: "Thank you for your purchase. Your order and selected colors have been recorded successfully.",
+        variantLabel: "Variant / Color:",
+        stockLabel: "Stock:",
+        unitWeightLabel: "Unit weight:",
+        availableStock: "Available",
+        outOfStock: "Out of stock",
+        inStockCount: "{n} in stock",
+        variantModelDefault: "Variant {n}",
+        colorModelDefault: "Model color",
+        orderConditions: "Order conditions",
+        resourcesTitle: "Associated Resources & Documents",
+        resourcesNotice: "This product includes access to exclusive PDF / Course materials after confirmation.",
+        previewResource: "View document/course preview",
+        downloadResource: "Access full resources",
+        officialOffer: "Official Offer",
+        inStockBadge: "In stock",
+        defaultProductTitle: "DAKPROÉLITE Item",
+        offerDescriptionTitle: "Offer Description",
+        defaultOfferDesc: "High-quality imported item, available in multiple colors and sizes.",
+        variantsTitle: "Variants & Colors (Clear Preview)",
+        variantsHint: "Click a variant to view its clear preview or add it to your cart",
+        addToCart: "+ Add to cart",
+        addedToCart: "✓ Added (green)",
+        paidValidated: "✓ Paid & Confirmed",
+        selectedCartTitle: "Selected cart",
+        itemSingular: "item",
+        itemPlural: "items",
+        qtyActiveVariant: "Quantity (active variant):",
+        totalExactWeight: "Exact total weight:",
+        itemsSubtotal: "Items subtotal:",
+        shippingFeeLabel: "Shipping fee",
+        byWeight: "by weight",
+        customsFeeLabel: "Customs / Clearance:",
+        completeTotalLabel: "Complete Total:",
+        deliveryInfoTitle: "Delivery information",
+        fullNameLabel: "Full Name *",
+        phFullName: "Ex: John Doe",
+        phoneLabel: "Phone Number (MoMo / WhatsApp) *",
+        phPhone: "Ex: +229 01 00 00 00",
+        countryLabel: "Country *",
+        cityLabel: "City *",
+        phCity: "Cotonou",
+        addressLabel: "Full address *",
+        phAddress: "District, House...",
+        paymentMethodsText: "Payment methods accepted via FedaPay (Mobile Money & Bank Cards)",
+        payOnlineBtn: "Pay online (MoMo / Card - FedaPay)",
+        officialAnnouncement: "⚡ Official Announcement",
+        welcomeText: "Welcome to DAKPROÉLITE, your international reference marketplace!",
+        navAndHelp: "Help",
+        quickSupport: "Support",
+        helpCenter: "Help Center",
+        myAccount: "My Account",
+        rulesAndLegal: "Legal",
+        internalRules: "Rules",
+        privacyPolicy: "Privacy Policy",
+        earnMoney: "Earn",
+        ambassadorProgram: "Ambassador",
+        becomeSeller: "🛍️ Seller",
+        redirectToBuyerLogin: "Buyer account found: redirecting to buyer sign-in...",
+        redirectToBuyerRegister: "New buyer: redirecting to buyer registration..."
+      },
+      es: {
+        name: "Español",
+        pageTitle: "DAKPROÉLITE - Detalles del Producto",
+        officialShop: "Tienda Oficial",
+        catalogBtn: "Catálogo",
+        guestBadge: "Invitado",
+        connectedBadge: "Conectado",
+        paymentConfirmedTitle: "¡Pago Confirmado!",
+        paymentConfirmedDesc: "Gracias por tu compra. Tu pedido y los colores elegidos se han registrado con éxito.",
+        variantLabel: "Variante / Color:",
+        stockLabel: "Stock:",
+        unitWeightLabel: "Peso unitario:",
+        availableStock: "Disponible",
+        outOfStock: "Agotado",
+        inStockCount: "{n} en stock",
+        variantModelDefault: "Variante {n}",
+        colorModelDefault: "Color del modelo",
+        orderConditions: "Condiciones de pedido",
+        resourcesTitle: "Recursos y Documentos Asociados",
+        resourcesNotice: "Este producto incluye acceso a materiales PDF / Cursos exclusivos tras la validación.",
+        previewResource: "Ver vista previa del documento/curso",
+        downloadResource: "Acceder a los recursos completos",
+        officialOffer: "Oferta Oficial",
+        inStockBadge: "En stock",
+        defaultProductTitle: "Artículo DAKPROÉLITE",
+        offerDescriptionTitle: "Descripción de la oferta",
+        defaultOfferDesc: "Artículo importado de alta calidad, disponible en varios colores y tallas.",
+        variantsTitle: "Variantes y Colores (Vista clara)",
+        variantsHint: "Haz clic en una variante para ver su vista previa o agrégala al carrito",
+        addToCart: "+ Añadir al carrito",
+        addedToCart: "✓ Añadido (verde)",
+        paidValidated: "✓ Pagado y Validado",
+        selectedCartTitle: "Carrito seleccionado",
+        itemSingular: "artículo",
+        itemPlural: "artículos",
+        qtyActiveVariant: "Cantidad (variante activa):",
+        totalExactWeight: "Peso total exacto:",
+        itemsSubtotal: "Subtotal de artículos:",
+        shippingFeeLabel: "Gastos de envío",
+        byWeight: "según peso",
+        customsFeeLabel: "Aduana / Despacho:",
+        completeTotalLabel: "Total Completo:",
+        deliveryInfoTitle: "Información de entrega",
+        fullNameLabel: "Nombre y Apellido *",
+        phFullName: "Ej: Juan Pérez",
+        phoneLabel: "Número de Teléfono (MoMo / WhatsApp) *",
+        phPhone: "Ej: +229 01 00 00 00",
+        countryLabel: "País *",
+        cityLabel: "Ciudad *",
+        phCity: "Cotonou",
+        addressLabel: "Dirección completa *",
+        phAddress: "Barrio, Casa...",
+        paymentMethodsText: "Métodos de pago aceptados vía FedaPay (Mobile Money y Tarjetas Bancarias)",
+        payOnlineBtn: "Pagar en línea (MoMo / Tarjeta - FedaPay)",
+        officialAnnouncement: "⚡ Anuncio Oficial",
+        welcomeText: "¡Bienvenido a DAKPROÉLITE, tu plataforma internacional de referencia!",
+        navAndHelp: "Ayuda",
+        quickSupport: "Soporte",
+        helpCenter: "Centro de Ayuda",
+        myAccount: "Mi Cuenta",
+        rulesAndLegal: "Legal",
+        internalRules: "Reglamento",
+        privacyPolicy: "Privacidad",
+        earnMoney: "Ganar",
+        ambassadorProgram: "Embajador",
+        becomeSeller: "🛍️ Vendedor",
+        redirectToBuyerLogin: "Cuenta de comprador detectada: redirigiendo a iniciar sesión...",
+        redirectToBuyerRegister: "Nuevo comprador: redirigiendo al registro de comprador..."
+      },
+      zh: {
+        name: "中文",
+        pageTitle: "DAKPROÉLITE - 商品详情",
+        officialShop: "官方商店",
+        catalogBtn: "商品目录",
+        guestBadge: "访客",
+        connectedBadge: "已登录",
+        paymentConfirmedTitle: "支付已确认！",
+        paymentConfirmedDesc: "感谢您的购买。您的订单和所选颜色已成功记录。",
+        variantLabel: "款式 / 颜色：",
+        stockLabel: "库存：",
+        unitWeightLabel: "单件重量：",
+        availableStock: "有货",
+        outOfStock: "缺货",
+        inStockCount: "{n} 件",
+        variantModelDefault: "款式 {n}",
+        colorModelDefault: "商品颜色",
+        orderConditions: "订购条件",
+        resourcesTitle: "相关资料与文档",
+        resourcesNotice: "确认后可获取专属 PDF / 课程资料。",
+        previewResource: "查看文档/课程预览",
+        downloadResource: "获取完整资料",
+        officialOffer: "官方优惠",
+        inStockBadge: "现货",
+        defaultProductTitle: "DAKPROÉLITE 商品",
+        offerDescriptionTitle: "商品描述",
+        defaultOfferDesc: "高品质进口商品，提供多种颜色和尺码。",
+        variantsTitle: "款式与颜色（清晰预览）",
+        variantsHint: "点击款式查看清晰预览或加入购物车",
+        addToCart: "+ 加入购物车",
+        addedToCart: "✓ 已加入（绿色）",
+        paidValidated: "✓ 已支付并确认",
+        selectedCartTitle: "已选购物车",
+        itemSingular: "件商品",
+        itemPlural: "件商品",
+        qtyActiveVariant: "数量（当前款式）：",
+        totalExactWeight: "精确总重量：",
+        itemsSubtotal: "商品小计：",
+        shippingFeeLabel: "运费",
+        byWeight: "按重量",
+        customsFeeLabel: "关税 / 清关费：",
+        completeTotalLabel: "订单总额：",
+        deliveryInfoTitle: "收货信息",
+        fullNameLabel: "姓名 *",
+        phFullName: "例如：张三",
+        phoneLabel: "联系电话（MoMo / WhatsApp）*",
+        phPhone: "例如：+229 01 00 00 00",
+        countryLabel: "国家 *",
+        cityLabel: "城市 *",
+        phCity: "科托努",
+        addressLabel: "详细地址 *",
+        phAddress: "街区、门牌号...",
+        paymentMethodsText: "通过 FedaPay 支持的支付方式（移动支付与银行卡）",
+        payOnlineBtn: "在线支付（MoMo / 银行卡 - FedaPay）",
+        officialAnnouncement: "⚡ 官方公告",
+        welcomeText: "欢迎来到 DAKPROÉLITE 国际精选商城！",
+        navAndHelp: "帮助",
+        quickSupport: "客服支持",
+        helpCenter: "帮助中心",
+        myAccount: "我的账户",
+        rulesAndLegal: "法律条款",
+        internalRules: "平台规则",
+        privacyPolicy: "隐私政策",
+        earnMoney: "推广赚佣",
+        ambassadorProgram: "大使计划",
+        becomeSeller: "🛍️ 成为卖家",
+        redirectToBuyerLogin: "检测到买家账号：正在跳转至买家登录...",
+        redirectToBuyerRegister: "新买家：正在跳转至买家注册..."
+      },
+      bn: {
+        name: "বাংলা",
+        pageTitle: "DAKPROÉLITE - পণ্যের বিবরণ",
+        officialShop: "অফিসিয়াল শপ",
+        catalogBtn: "ক্যাটালগ",
+        guestBadge: "অতিথি",
+        connectedBadge: "সংযুক্ত",
+        paymentConfirmedTitle: "পেমেন্ট নিশ্চিত হয়েছে!",
+        paymentConfirmedDesc: "আপনার কেনাকাটার জন্য ধন্যবাদ। আপনার অর্ডার এবং নির্বাচিত রঙ সফলভাবে সংরক্ষিত হয়েছে।",
+        variantLabel: "ভ্যারিয়েন্ট / রঙ:",
+        stockLabel: "স্টক:",
+        unitWeightLabel: "একক ওজন:",
+        availableStock: "উপলব্ধ",
+        outOfStock: "স্টক শেষ",
+        inStockCount: "{n} টি",
+        variantModelDefault: "ভ্যারিয়েন্ট {n}",
+        colorModelDefault: "মডেল রঙ",
+        orderConditions: "অর্ডারের শর্তাবলী",
+        resourcesTitle: "সম্পর্কিত রিসোর্স ও ডকুমেন্ট",
+        resourcesNotice: "যাচাইয়ের পর এক্সক্লুসিভ PDF / কোর্স উপকরণ পাবেন।",
+        previewResource: "ডকুমেন্ট/কোর্স প্রিভিউ দেখুন",
+        downloadResource: "সম্পূর্ণ রিসোর্স দেখুন",
+        officialOffer: "অফিসিয়াল অফার",
+        inStockBadge: "স্টকে আছে",
+        defaultProductTitle: "DAKPROÉLITE পণ্য",
+        offerDescriptionTitle: "অফারের বিবরণ",
+        defaultOfferDesc: "উচ্চ মানের আমদানিকৃত পণ্য, বিভিন্ন রঙ ও সাইজে উপলব্ধ।",
+        variantsTitle: "ভ্যারিয়েন্ট ও রঙ (পরিষ্কার প্রিভিউ)",
+        variantsHint: "পরিষ্কার প্রিভিউ দেখতে ভ্যারিয়েন্টে ক্লিক করুন বা কার্টে যোগ করুন",
+        addToCart: "+ কার্টে যোগ করুন",
+        addedToCart: "✓ যোগ হয়েছে (সবুজ)",
+        paidValidated: "✓ পেমেন্ট সম্পন্ন",
+        selectedCartTitle: "নির্বাচিত কার্ট",
+        itemSingular: "টি পণ্য",
+        itemPlural: "টি পণ্য",
+        qtyActiveVariant: "পরিমাণ (সক্রিয় ভ্যারিয়েন্ট):",
+        totalExactWeight: "মোট সঠিক ওজন:",
+        itemsSubtotal: "পণ্যের সাবটোটাল:",
+        shippingFeeLabel: "পরিবহন খরচ",
+        byWeight: "ওজন অনুযায়ী",
+        customsFeeLabel: "কাস্টমস / ক্লিয়ারেন্স:",
+        completeTotalLabel: "সর্বমোট:",
+        deliveryInfoTitle: "ডেলিভারির তথ্য",
+        fullNameLabel: "পূর্ণ নাম *",
+        phFullName: "যেমন: রাহিম খান",
+        phoneLabel: "ফোন নম্বর (MoMo / WhatsApp) *",
+        phPhone: "যেমন: +229 01 00 00 00",
+        countryLabel: "দেশ *",
+        cityLabel: "শহর *",
+        phCity: "কোটোনু",
+        addressLabel: "সম্পূর্ণ ঠিকানা *",
+        phAddress: "এলাকা, বাড়ি...",
+        paymentMethodsText: "FedaPay এর মাধ্যমে গৃহীত পেমেন্ট মাধ্যম (মোবাইল মানি ও ব্যাংক কার্ড)",
+        payOnlineBtn: "অনলাইনে পেমেন্ট করুন (MoMo / কার্ড - FedaPay)",
+        officialAnnouncement: "⚡ অফিসিয়াল ঘোষণা",
+        welcomeText: "DAKPROÉLITE-এ আপনাকে স্বাগতম!",
+        navAndHelp: "সহায়তা",
+        quickSupport: "সাপোর্ট",
+        helpCenter: "সহায়তা কেন্দ্র",
+        myAccount: "আমার অ্যাকাউন্ট",
+        rulesAndLegal: "আইনগত",
+        internalRules: "নিয়মাবলী",
+        privacyPolicy: "গোপনীয়তা নীতি",
+        earnMoney: "আয় করুন",
+        ambassadorProgram: "অ্যাম্বাসেডর",
+        becomeSeller: "🛍️ বিক্রেতা",
+        redirectToBuyerLogin: "ক্রেতা অ্যাকাউন্ট পাওয়া গেছে: ক্রেতা লগইনে পাঠানো হচ্ছে...",
+        redirectToBuyerRegister: "নতুন ক্রেতা: ক্রেতা রেজিস্ট্রেশনে পাঠানো হচ্ছে..."
+      },
+      yo: {
+        name: "Yorùbá",
+        pageTitle: "DAKPROÉLITE - Àlàyé Ọjà",
+        officialShop: "Ilé-ìtajà Òṣìṣẹ́",
+        catalogBtn: "Àkójọ Ọjà",
+        guestBadge: "Àlejò",
+        connectedBadge: "Ó ti wọlé",
+        paymentConfirmedTitle: "Ìsanwó Ti Dájú!",
+        paymentConfirmedDesc: "A dúpẹ́ fún rírà yín. A ti fi àṣẹ àti àwọ̀ tí ẹ yàn sílẹ̀ dáadáa.",
+        variantLabel: "Àṣàyàn / Àwọ̀:",
+        stockLabel: "Ìṣúra:",
+        unitWeightLabel: "Ìwọ̀n ọjà kan:",
+        availableStock: "Wà ní àrọ́wọ́tó",
+        outOfStock: "Ìṣúra ti tán",
+        inStockCount: "{n}",
+        variantModelDefault: "Àṣàyàn {n}",
+        colorModelDefault: "Àwọ̀ àpẹẹrẹ",
+        orderConditions: "Àwọn àdéhùn ìbèèrè",
+        resourcesTitle: "Àwọn Ìwé àti Ìrànwọ́",
+        resourcesNotice: "Ọjà yìí ní àǹfààní sí àwọn ìwé PDF / ẹ̀kọ́ lẹ́yìn ìjẹ́rìí.",
+        previewResource: "Wo àyẹ̀wò ìwé/ẹ̀kọ́",
+        downloadResource: "Wọlé sí gbogbo ìrànwọ́",
+        officialOffer: "Ìfilọ̀ Òṣìṣẹ́",
+        inStockBadge: "Wà ní àrọ́wọ́tó",
+        defaultProductTitle: "Ọjà DAKPROÉLITE",
+        offerDescriptionTitle: "Àpèjúwe Ìfilọ̀",
+        defaultOfferDesc: "Ọjà tó dára gidi tí a kó wọlé, ó wà ní oríṣiríṣi àwọ̀ àti ìwọ̀n.",
+        variantsTitle: "Àwọn Àṣàyàn & Àwọ̀",
+        variantsHint: "Tẹ àṣàyàn kan láti rí àwòrán rẹ̀ tàbí fi sínú àpò",
+        addToCart: "+ Fi sínú àpò",
+        addedToCart: "✓ A ti fi kún un",
+        paidValidated: "✓ Ó ti sanwó",
+        selectedCartTitle: "Àpò tí a yàn",
+        itemSingular: "ọjà",
+        itemPlural: "àwọn ọjà",
+        qtyActiveVariant: "Iye (àṣàyàn lọ́wọ́lọ́wọ́):",
+        totalExactWeight: "Àpapọ̀ ìwọ̀n gidi:",
+        itemsSubtotal: "Àpapọ̀ ìye àwọn ọjà:",
+        shippingFeeLabel: "Owó ìrìn-àjò",
+        byWeight: "ní ìbámu pẹ̀lú ìwọ̀n",
+        customsFeeLabel: "Owó àṣà / Ìgbàlà:",
+        completeTotalLabel: "Àpapọ̀ Gbogbo:",
+        deliveryInfoTitle: "Ìfitónilétí ìfijiṣẹ́",
+        fullNameLabel: "Orúkọ kíkún *",
+        phFullName: "Àpẹẹrẹ: Adeola Musa",
+        phoneLabel: "Nọ́mbà fóònù (MoMo / WhatsApp) *",
+        phPhone: "Àpẹẹrẹ: +229 01 00 00 00",
+        countryLabel: "Orílẹ̀-èdè *",
+        cityLabel: "Ìlú *",
+        phCity: "Cotonou",
+        addressLabel: "Àdírẹ́sì kíkún *",
+        phAddress: "Àdúgbò, Ilé...",
+        paymentMethodsText: "Àwọn ọ̀nà ìsanwó tí a gbà nípasẹ̀ FedaPay (Mobile Money & Káàdì)",
+        payOnlineBtn: "Sanwó lórí ayélujára (MoMo / Káàdì - FedaPay)",
+        officialAnnouncement: "⚡ Ìkéde Òṣìṣẹ́",
+        welcomeText: "Kaabọ̀ sí DAKPROÉLITE!",
+        navAndHelp: "Ìrànwọ́",
+        quickSupport: "Ìrànwọ́ kíákíá",
+        helpCenter: "Ilé-iṣẹ́ Ìrànwọ́",
+        myAccount: "Àkọ́ǹtì mi",
+        rulesAndLegal: "Òfin",
+        internalRules: "Àwọn Òfin",
+        privacyPolicy: "Ìṣirò Àṣírí",
+        earnMoney: "Jèrè Owó",
+        ambassadorProgram: "Aṣojú",
+        becomeSeller: "🛍️ Olùtajà",
+        redirectToBuyerLogin: "A rí àkọ́ǹtì olùrà: a ń darí yín sí ìwọlé olùrà...",
+        redirectToBuyerRegister: "Olùrà tuntun: a ń darí yín sí ìforúkọsílẹ̀ olùrà..."
+      },
+      fon: {
+        name: "Fɔ̀ngbè",
+        pageTitle: "DAKPROÉLITE - Nǔ ɖòkpó ɖòkpó sín mɛ",
+        officialShop: "Nǔsɛ́n-xɔ Ɖaxó",
+        catalogBtn: "Nǔ lɛ bǐ",
+        guestBadge: "Jonɔ",
+        connectedBadge: "Bí ɖò mɛ",
+        paymentConfirmedTitle: "Akuɛ Sɔ́ Sɔ́ Ɖó!",
+        paymentConfirmedDesc: "A kú ɖò nǔ e a xɔ́ ɔ́ jí. Nǔ e a byɔ́ ɔ́ kpo wuntun lɛ́ɛ kpo ɖò fí.",
+        variantLabel: "Wuntun / Àwɔ̀:",
+        stockLabel: "Nǔ e ɖò fí:",
+        unitWeightLabel: "Kpikpe nǔ ɖokpo tɔn:",
+        availableStock: "Ɖò fí",
+        outOfStock: "Vɔ́ ɖò fí",
+        inStockCount: "{n}",
+        variantModelDefault: "Wuntun {n}",
+        colorModelDefault: "Àwɔ̀ nǔ ɔ́ tɔn",
+        orderConditions: "Nǔ e nɔ́ zɔ́n bɔ́ è nɔ́ byɔ́ nǔ",
+        resourcesTitle: "Wema & Nǔ Gɔ́ Ná",
+        resourcesNotice: "Nǔ élɔ́ nɔ́ ná wema PDF / Kplɔ́n nǔ lɛ́ɛ ɖò gudo tɔn.",
+        previewResource: "Kpɔ́n wema/kplɔ́n nǔ ɔ́",
+        downloadResource: "Yì wema lɛ́ɛ bǐ jí",
+        officialOffer: "Nǔ Ɖaxó",
+        inStockBadge: "Ɖò fí",
+        defaultProductTitle: "Nǔ DAKPROÉLITE",
+        offerDescriptionTitle: "Tinmɛ nǔ ɔ́ tɔn",
+        defaultOfferDesc: "Nǔ ɖagbe e è hɛn wá é, é ɖò àwɔ̀ vovo lɛ́ɛ mɛ.",
+        variantsTitle: "Wuntun & Àwɔ̀ Lɛ́ɛ",
+        variantsHint: "Zín wuntun ɖokpo bo kpɔ́n ǎbí bɛ́ dó akɔ̀ mɛ",
+        addToCart: "+ Bɛ́ dó akɔ̀ mɛ",
+        addedToCart: "✓ Bɛ́ dó akɔ̀ mɛ",
+        paidValidated: "✓ Akuɛ sɔ́",
+        selectedCartTitle: "Akɔ̀ e è sɔ́ é",
+        itemSingular: "nǔ",
+        itemPlural: "nǔ lɛ́ɛ",
+        qtyActiveVariant: "Nǔ e è byɔ́ é:",
+        totalExactWeight: "Kpikpe bǐ:",
+        itemsSubtotal: "Akuɛ nǔ lɛ́ɛ tɔn:",
+        shippingFeeLabel: "Akuɛ nǔ zɔ̌n tɔn",
+        byWeight: "ɖò kpikpe jí",
+        customsFeeLabel: "Akuɛ tɔ́xó:",
+        completeTotalLabel: "Akuɛ Bǐ:",
+        deliveryInfoTitle: "Nǔ e è nɔ́ zɔ́n nǔ dó é",
+        fullNameLabel: "Nyikɔ bǐ *",
+        phFullName: "Kpɔ́ndéwú: Kɔ́si Dɔ́su",
+        phoneLabel: "Alɔkpa (MoMo / WhatsApp) *",
+        phPhone: "Kpɔ́ndéwú: +229 01 00 00 00",
+        countryLabel: "Tò *",
+        cityLabel: "Tokpɔn *",
+        phCity: "Kutɔnu",
+        addressLabel: "Fí e è nɔ́ nɔ̀ é *",
+        phAddress: "Slɔ́, Xɔ...",
+        paymentMethodsText: "Ali e nu è nɔ́ gbɔn bo nɔ́ sɔ́ akuɛ ɖò FedaPay jí é",
+        payOnlineBtn: "Sɔ́ akuɛ ɖò ɛntɛnɛti jí (MoMo / Carte - FedaPay)",
+        officialAnnouncement: "⚡ Gbeɖéɖé",
+        welcomeText: "Wɛkɛ ɖò DAKPROÉLITE!",
+        navAndHelp: "Alɔgɔ",
+        quickSupport: "Alɔgɔ",
+        helpCenter: "Alɔgɔ Tɛnmɛ",
+        myAccount: "Akɔntá",
+        rulesAndLegal: "Sɛ́n",
+        internalRules: "Sɛ́n Xó",
+        privacyPolicy: "Nǔ Gudo",
+        earnMoney: "Ba Akuɛ",
+        ambassadorProgram: "Ambassadeur",
+        becomeSeller: "🛍️ Zɔ̌watɔ́",
+        redirectToBuyerLogin: "Akɔntá mɔ́tɔ́-xɔ́tɔ́ ɖò fí: è ɖò yìyì wɛ ɖò mɔ́tɔ́-xɔ́tɔ́ jí...",
+        redirectToBuyerRegister: "Mɔ́tɔ́-xɔ́tɔ́ yɔyɔ́: è ɖò yìyì wɛ ɖò nyikɔ sísɔ́ mɔ́tɔ́-xɔ́tɔ́ tɔn jí..."
+      }
+    };
+
+    const CATEGORY_TRANSLATIONS = {
+      fr: {
+        "talons, sandales & escarpins": "Talons, Sandales & Escarpins",
+        "chaussures": "Chaussures",
+        "vêtements": "Vêtements",
+        "vetements": "Vêtements",
+        "accessoires": "Accessoires",
+        "électronique": "Électronique",
+        "electronique": "Électronique"
+      },
+      en: {
+        "talons, sandales & escarpins": "Heels, Sandals & Pumps",
+        "chaussures": "Shoes",
+        "vêtements": "Clothing",
+        "vetements": "Clothing",
+        "accessoires": "Accessories",
+        "électronique": "Electronics",
+        "electronique": "Electronics"
+      },
+      es: {
+        "talons, sandales & escarpins": "Tacones, Sandalias y Zapatos",
+        "chaussures": "Calzado",
+        "vêtements": "Ropa",
+        "vetements": "Ropa",
+        "accessoires": "Accesorios",
+        "électronique": "Electrónica",
+        "electronique": "Electrónica"
+      },
+      zh: {
+        "talons, sandales & escarpins": "高跟鞋、凉鞋与女鞋",
+        "chaussures": "鞋履",
+        "vêtements": "服装",
+        "vetements": "服装",
+        "accessoires": "配饰",
+        "électronique": "电子产品",
+        "electronique": "电子产品"
+      },
+      bn: {
+        "talons, sandales & escarpins": "হিল, স্যান্ডেল ও জুতা",
+        "chaussures": "জুতা",
+        "vêtements": "পোশাক",
+        "vetements": "পোশাক",
+        "accessoires": "অ্যাক্সেসরিজ",
+        "électronique": "ইলেকট্রনিক্স",
+        "electronique": "ইলেকট্রনিক্স"
+      },
+      yo: {
+        "talons, sandales & escarpins": "Bàtà Gíga & Sándálì",
+        "chaussures": "Bàtà",
+        "vêtements": "Aṣọ",
+        "vetements": "Aṣọ",
+        "accessoires": "Àwọn ohun èlò",
+        "électronique": "Ẹ̀rọ itanna",
+        "electronique": "Ẹ̀rọ itanna"
+      },
+      fon: {
+        "talons, sandales & escarpins": "Afɔkpa & Nǔsɛ́n",
+        "chaussures": "Afɔkpa",
+        "vêtements": "Avɔ",
+        "vetements": "Avɔ",
+        "accessoires": "Nǔ gɔ́ ná",
+        "électronique": "Nǔ ɛlɛkitɔniki",
+        "electronique": "Nǔ ɛlɛkitɔniki"
+      }
+    };
+
+    function traduireCategorie(catRaw) {
+      const clean = String(catRaw || "").trim();
+      if (!clean) return "";
+      const mapLang = CATEGORY_TRANSLATIONS[currentLang];
+      const lower = clean.toLowerCase();
+      if (mapLang && mapLang[lower]) {
+        return mapLang[lower];
+      }
+      return clean;
+    }
+
+    function traduireNomVarianteAuto(nomRaw, index = 0) {
+      const str = String(nomRaw || "").trim();
+      const matchVar = str.match(/^(?:variante|variant|modèle|modele|款式|ভ্যারিয়েন্ট|àṣàyàn|wuntun)\s*(\d+)$/i);
+      if (matchVar) {
+        return tr('variantModelDefault', { n: matchVar[1] });
+      }
+      if (!str || /^modèle\s*\d+$/i.test(str)) {
+        return tr('variantModelDefault', { n: index + 1 });
+      }
+      return str;
+    }
+
+    let currentLang = "fr";
+    try {
+      currentLang = localStorage.getItem("dakpro_lang") || "fr";
+      if (!translations[currentLang]) currentLang = "fr";
+    } catch (e) {
+      currentLang = "fr";
+    }
+
+    function tr(key, params = {}) {
+      const dict = translations[currentLang] || translations.fr;
+      let str = dict[key] ?? translations.fr[key] ?? key;
+      Object.entries(params).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, String(v));
       });
-      
-      // Duplication sur la branche gs/cart pour maintenir la synchronisation globale
-      update(ref(db, `users/${uid}/gs/cart/${id}`), {
-        quantite: newQty,
-        qty: newQty
-      });
-    });
-  });
+      return str;
+    }
 
-  document.querySelectorAll(".btn-minus").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.id;
-      const currentQty = parseInt(btn.dataset.qty, 10);
-      const unitPrice = parseFloat(btn.dataset.price);
+    function getTranslatedField(obj, field) {
+      if (!obj || typeof obj !== "object") return "";
+      const localized = obj[`${field}_${currentLang}`];
+      if (localized && String(localized).trim()) return String(localized).trim();
+      if (field === "nom") return obj.nom || obj.title || obj.name || "";
+      if (field === "description") return obj.description || obj.desc || obj.productDesc || "";
+      return obj[field] || "";
+    }
 
-      if (currentQty > 1) {
-        const newQty = currentQty - 1;
-        update(ref(db, `users/${uid}/panier/${id}`), {
-          quantite: newQty,
-          total: parseFloat((newQty * unitPrice).toFixed(2)),
-          updatedAt: Date.now()
-        });
-        update(ref(db, `users/${uid}/gs/cart/${id}`), {
-          quantite: newQty,
-          qty: newQty
-        });
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function verifierLogoApp() {
+      const logo = document.getElementById('logoApp');
+      const fb = document.getElementById('logoFallback');
+      if (!logo) return;
+      if (logo.complete) {
+        if (logo.naturalWidth > 0) {
+          logo.classList.remove('hidden');
+          if (fb) fb.classList.add('hidden');
+        } else {
+          logo.classList.add('hidden');
+          if (fb) fb.classList.remove('hidden');
+        }
+      }
+    }
+
+    const COLOR_MAP = [
+      { keys: ['black', 'noir', 'noire', 'blk'], label: 'Noir', hex: '#111827' },
+      { keys: ['white', 'blanc', 'blanche', 'wht', 'ivory', 'ivoire'], label: 'Blanc', hex: '#f8fafc' },
+      { keys: ['red', 'rouge', 'wine', 'burgundy', 'bordeaux'], label: 'Rouge', hex: '#dc2626' },
+      { keys: ['blue', 'bleu', 'navy', 'marine', 'sky', 'cyan'], label: 'Bleu', hex: '#2563eb' },
+      { keys: ['green', 'vert', 'verte', 'olive', 'army', 'khaki', 'kaki'], label: 'Vert', hex: '#16a34a' },
+      { keys: ['yellow', 'jaune', 'gold', 'or', 'doré'], label: 'Jaune / Doré', hex: '#eab308' },
+      { keys: ['orange', 'coral', 'corail', 'apricot', 'abricot'], label: 'Orange', hex: '#ea580c' },
+      { keys: ['pink', 'rose', 'blush'], label: 'Rose', hex: '#ec4899' },
+      { keys: ['purple', 'violet', 'violette', 'lavender', 'lilac'], label: 'Violet', hex: '#9333ea' },
+      { keys: ['brown', 'marron', 'coffee', 'café', 'chocolate', 'camel', 'tan', 'beige', 'sand', 'sable'], label: 'Marron / Beige', hex: '#92400e' },
+      { keys: ['grey', 'gray', 'gris', 'grise', 'silver', 'argent'], label: 'Gris', hex: '#6b7280' }
+    ];
+
+    window.produitCourant = null;
+    window.variantesCourantes = [];
+    window.varianteSelectionnee = null;
+    window.panierVariantes = [];
+    window.quantitePanierCount = 1;
+    window.produitIdCourant = null;
+    window.currentUserUID = null;
+    window.estConnecte = false;
+    window.parrainAffilie = "aucun";
+    window.paiementDejaEffectue = false;
+    let paymentModalOpening = false;
+    let autoResumeHandled = false;
+
+    function construireUrlAcheteur(pageFilename, redirectUrl) {
+      const base = ACHETEUR_BASE_URL.replace(/\/+$/, "");
+      const target = encodeURIComponent(redirectUrl);
+      return `${base}/${pageFilename}?role=acheteur&type=acheteur&redirect=${target}`;
+    }
+
+    function sauvegarderEtatAvantRedirectionAcheteur(clientData) {
+      const state = {
+        produitId: window.produitIdCourant || "",
+        produit: window.produitCourant || null,
+        varianteSelectionnee: window.varianteSelectionnee || null,
+        panierVariantes: window.panierVariantes || [],
+        quantitePanierCount: window.quantitePanierCount || 1,
+        client: clientData || {
+          nom: document.getElementById('clientNom')?.value?.trim() || "",
+          tel: document.getElementById('clientTelephone')?.value?.trim() || "",
+          pays: document.getElementById('clientPays')?.value?.trim() || "Bénin",
+          ville: document.getElementById('clientVille')?.value?.trim() || "",
+          adresse: document.getElementById('clientAdresse')?.value?.trim() || ""
+        },
+        returnUrl: window.location.href,
+        autoPayOnReturn: true,
+        ts: Date.now()
+      };
+      try { sessionStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function lireEtatEnAttente() {
+      for (const store of [sessionStorage, localStorage]) {
+        try {
+          const raw = store.getItem(PENDING_CHECKOUT_KEY);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts) < 24 * 60 * 60 * 1000) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function effacerEtatEnAttente() {
+      try { sessionStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
+      try { localStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
+    }
+
+    function restaurerEtatSiDisponible() {
+      const pending = lireEtatEnAttente();
+      if (!pending) return false;
+
+      if (pending.produit && !window.produitCourant) {
+        window.produitCourant = pending.produit;
+        if (pending.produitId) window.produitIdCourant = pending.produitId;
+        afficherDonneesProduit(window.produitCourant);
+      }
+
+      if (Array.isArray(pending.panierVariantes) && pending.panierVariantes.length > 0) {
+        window.panierVariantes = pending.panierVariantes;
+        rendrePanierVariantes();
+        rafraichirStyleCartesVariantes();
+      }
+
+      if (pending.quantitePanierCount && pending.quantitePanierCount > 0) {
+        window.quantitePanierCount = pending.quantitePanierCount;
+        const qteEl = document.getElementById('quantitePanier');
+        if (qteEl) qteEl.innerText = String(window.quantitePanierCount);
+      }
+
+      if (pending.client) {
+        if (pending.client.nom && !document.getElementById('clientNom').value) document.getElementById('clientNom').value = pending.client.nom;
+        if (pending.client.tel && !document.getElementById('clientTelephone').value) document.getElementById('clientTelephone').value = pending.client.tel;
+        if (pending.client.pays) document.getElementById('clientPays').value = pending.client.pays;
+        if (pending.client.ville && !document.getElementById('clientVille').value) document.getElementById('clientVille').value = pending.client.ville;
+        if (pending.client.adresse && !document.getElementById('clientAdresse').value) document.getElementById('clientAdresse').value = pending.client.adresse;
+      }
+
+      calculerTotal();
+      return Boolean(pending.autoPayOnReturn);
+    }
+
+    async function verifierAcheteurDejaInscrit(clientData) {
+      try {
+        if (localStorage.getItem(BUYER_REGISTERED_FLAG_KEY) === "true" || localStorage.getItem(BUYER_PROFILE_KEY)) {
+          return true;
+        }
+      } catch (e) {}
+
+      const telClean = String(clientData?.tel || "").replace(/[^0-9]/g, "");
+      if (telClean.length >= 6) {
+        try {
+          const snap = await get(ref(db, `acheteurs/${telClean}`));
+          if (snap.exists()) return true;
+        } catch (e) {}
+      }
+
+      const emailCandidate = clientData?.email || (telClean ? `${telClean}@acheteur.dakproelite.com` : "");
+      if (emailCandidate) {
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, emailCandidate);
+          if (Array.isArray(methods) && methods.length > 0) {
+            return true;
+          }
+        } catch (e) {}
+      }
+
+      return false;
+    }
+
+    async function gererRedirectionAcheteurAuPaiement(clientData) {
+      sauvegarderEtatAvantRedirectionAcheteur(clientData);
+      const dejaInscrit = await verifierAcheteurDejaInscrit(clientData);
+
+      if (dejaInscrit) {
+        afficherToast(tr('redirectToBuyerLogin'));
+        const loginUrl = construireUrlAcheteur(BUYER_LOGIN_PATH, window.location.href);
+        setTimeout(() => {
+          window.location.href = loginUrl;
+        }, 450);
       } else {
-        remove(ref(db, `users/${uid}/panier/${id}`));
-        remove(ref(db, `users/${uid}/gs/cart/${id}`));
+        afficherToast(tr('redirectToBuyerRegister'));
+        const registerUrl = construireUrlAcheteur(BUYER_REGISTER_PATH, window.location.href);
+        setTimeout(() => {
+          window.location.href = registerUrl;
+        }, 450);
+      }
+    }
+
+    function mettreAJourEtatConnexionUI(user) {
+      const badge = document.getElementById('statutConnexionBadge');
+      const connected = Boolean(user && user.uid);
+      window.estConnecte = connected;
+      window.currentUserUID = connected ? user.uid : null;
+
+      if (connected) {
+        try { localStorage.setItem(BUYER_REGISTERED_FLAG_KEY, "true"); } catch (e) {}
+      }
+
+      if (badge) {
+        if (connected) {
+          badge.innerText = tr('connectedBadge');
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        } else {
+          badge.innerText = tr('guestBadge');
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
+        }
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      mettreAJourEtatConnexionUI(user);
+      if (user && user.uid && !autoResumeHandled) {
+        autoResumeHandled = true;
+        const shouldAutoPay = restaurerEtatSiDisponible();
+        if (shouldAutoPay && !window.paiementDejaEffectue) {
+          effacerEtatEnAttente();
+          setTimeout(() => {
+            window.procederPaiementFedaPay();
+          }, 400);
+        }
       }
     });
-  });
 
-  document.querySelectorAll(".btn-remove").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.id;
-      remove(ref(db, `users/${uid}/panier/${id}`));
-      remove(ref(db, `users/${uid}/gs/cart/${id}`));
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "CACHE_UPDATED") {
+          try {
+            localStorage.removeItem("dakpro_cached_products");
+          } catch (e) {}
+        }
+      });
+    }
+
+    function afficherToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      if (!toast || !msgEl) return;
+      msgEl.innerText = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._dpeToastTimer);
+      window._dpeToastTimer = setTimeout(() => { toast.classList.add('hidden'); }, 3200);
+    }
+
+    window.deplacerCarrouselVariantes = function(offset) {
+      const el = document.getElementById('listeVariantes');
+      if (el) el.scrollBy({ left: offset, behavior: 'smooth' });
+    };
+
+    function parserPoidsEnGrammes(rawWeight) {
+      if (rawWeight === null || rawWeight === undefined || rawWeight === '') return 0;
+      if (typeof rawWeight === 'number' && !isNaN(rawWeight)) {
+        if (rawWeight > 0 && rawWeight < 10 && !Number.isInteger(rawWeight)) {
+          return Math.round(rawWeight * 1000);
+        }
+        return rawWeight > 0 ? Math.round(rawWeight) : 0;
+      }
+      const str = String(rawWeight).trim().toLowerCase().replace(',', '.');
+      const isKg = /kg/.test(str);
+      const matches = str.match(/(\d+(?:\.\d+)?)/g);
+      if (!matches || matches.length === 0) return 0;
+      const val = matches.length > 1
+        ? (parseFloat(matches[0]) + parseFloat(matches[1])) / 2
+        : parseFloat(matches[0]);
+      if (isNaN(val) || val <= 0) return 0;
+      if (isKg || (val < 10 && !Number.isInteger(val))) {
+        return Math.round(val * 1000);
+      }
+      return Math.round(val);
+    }
+
+    function estimerPoidsSecuriteGrammes(p) {
+      const cat = `${p.categorie || ''} ${p.nom || p.title || ''}`.toLowerCase();
+      if (/chaussure|shoe|sneaker|boot|sandal|sac|bag/.test(cat)) return 650;
+      if (/robe|dress|veste|jacket|manteau|coat|pantalon|jean/.test(cat)) return 420;
+      if (/t-shirt|shirt|polo|haut|top|blouse|chemise/.test(cat)) return 220;
+      if (/montre|watch|bijou|jewelry|lunette|glass|coque|case/.test(cat)) return 120;
+      if (/appareil|electromenager|machine|blender/.test(cat)) return 1500;
+      return 250;
+    }
+
+    function detecterCouleurExacte(texte, explicitColor) {
+      const source = `${explicitColor || ''} ${texte || ''}`.toLowerCase();
+      for (const item of COLOR_MAP) {
+        for (const k of item.keys) {
+          const regex = new RegExp(`\\b${k}\\b`, 'i');
+          if (regex.test(source)) {
+            return {
+              couleurExacte: explicitColor ? String(explicitColor).trim() : item.label,
+              couleurHex: item.hex
+            };
+          }
+        }
+      }
+      if (explicitColor && String(explicitColor).trim()) {
+        return { couleurExacte: String(explicitColor).trim(), couleurHex: '#d4af37' };
+      }
+      return { couleurExacte: tr('colorModelDefault'), couleurHex: '#d4af37' };
+    }
+
+    function extraireVariantes(p) {
+      const source = p.variantes || p.variants || p.variantList || p.skus || p.stanProducts || [];
+      const list = [];
+      const entries = Array.isArray(source) ? source : (source && typeof source === 'object' ? Object.values(source) : []);
+      const mainImg = p.image || p.imageUrl || p.bigImage || p.photo || p.img || '';
+      const fallbackPrix = Number(p.prixPromo) || Number(p.prix) || Number(p.sellPrice) || Number(p.prixNormal) || 0;
+
+      const rawGlobalWeight = p.poids ?? p.weight ?? p.productWeight ?? p.packingWeight ?? p.skuWeight ?? p.grossWeight ?? p.netWeight ?? 0;
+      let fallbackPoids = parserPoidsEnGrammes(rawGlobalWeight);
+      if (fallbackPoids <= 0) {
+        fallbackPoids = estimerPoidsSecuriteGrammes(p);
+      }
+
+      const fallbackStock = p.stock ?? p.quantiteStock ?? p.inventory ?? p.warehouseInventoryNum ?? p.qte ?? null;
+
+      entries.forEach((v, idx) => {
+        if (typeof v === 'string' && v.trim()) {
+          const col = detecterCouleurExacte(p.nom || p.title || '', '');
+          const nomTraduit = traduireNomVarianteAuto('', idx);
+          list.push({
+            id: `var_${idx}`,
+            nom: nomTraduit,
+            description: '',
+            couleurExacte: nomTraduit,
+            couleurHex: col.couleurHex,
+            taille: '',
+            sku: p.sku || p.productSku || '',
+            image: v.trim(),
+            prix: fallbackPrix,
+            poidsGr: fallbackPoids,
+            stock: fallbackStock
+          });
+        } else if (v && typeof v === 'object') {
+          const img = v.image || v.imageUrl || v.url || v.img || v.variantImage || v.bigImage || mainImg || '';
+          const prixVar = Number(v.prixPromo ?? v.prix ?? v.price ?? v.variantSellPrice ?? v.sellPrice ?? fallbackPrix) || 0;
+          const rawVarWeight = v.poids ?? v.weight ?? v.variantWeight ?? v.packingWeight ?? v.skuWeight ?? v.productWeight ?? 0;
+          const poidsVar = parserPoidsEnGrammes(rawVarWeight) || fallbackPoids;
+          const stockVar = v.stock ?? v.quantiteStock ?? v.inventory ?? v.warehouseInventoryNum ?? v.qte ?? fallbackStock;
+
+          const explicitColor = v.couleur || v.color || v.variantColor || '';
+          const explicitSize = v.taille || v.size || v.variantSize || '';
+          const rawLabel = getTranslatedField(v, 'nom') || v.variantNameEn || v.variantName || v.variantKey || v.variantProperty || '';
+          const varDesc = String(getTranslatedField(v, 'description') || v.details || v.note || '').trim();
+
+          let nomAffiche = traduireNomVarianteAuto(rawLabel, idx);
+          if (!rawLabel && (explicitColor || explicitSize)) {
+            nomAffiche = [explicitColor, explicitSize].filter(Boolean).join(' - ');
+          }
+
+          const colInfo = detecterCouleurExacte(`${rawLabel} ${v.variantKey || ''}`, explicitColor);
+          const couleurFinale = explicitColor ? String(explicitColor).trim() : nomAffiche;
+
+          list.push({
+            id: v.vid || v.id || `var_${idx}`,
+            nom: nomAffiche,
+            description: varDesc,
+            couleurExacte: couleurFinale,
+            couleurHex: colInfo.couleurHex,
+            taille: explicitSize,
+            sku: v.sku || v.variantSku || p.sku || p.productSku || '',
+            image: img,
+            prix: prixVar,
+            poidsGr: poidsVar,
+            stock: stockVar
+          });
+        }
+      });
+
+      const extraImgs = Array.isArray(p.allImages) ? p.allImages : (Array.isArray(p.variantsList) ? p.variantsList : []);
+      if (list.length === 0 && extraImgs.length > 0) {
+        extraImgs.forEach((imgUrl, idx) => {
+          if (!imgUrl) return;
+          const col = detecterCouleurExacte(p.nom || p.title || '', '');
+          const nomTraduit = traduireNomVarianteAuto('', idx);
+          list.push({
+            id: `img_var_${idx}`,
+            nom: nomTraduit,
+            description: '',
+            couleurExacte: nomTraduit,
+            couleurHex: col.couleurHex,
+            taille: '',
+            sku: p.sku || p.productSku || '',
+            image: imgUrl,
+            prix: fallbackPrix,
+            poidsGr: fallbackPoids,
+            stock: fallbackStock
+          });
+        });
+      }
+
+      if (list.length === 0 && mainImg) {
+        const col = detecterCouleurExacte(p.nom || p.title || '', p.couleur || p.color || '');
+        const nomStd = traduireNomVarianteAuto(p.variantName || '', 0);
+        list.push({
+          id: 'var_default',
+          nom: nomStd,
+          description: '',
+          couleurExacte: col.couleurExacte,
+          couleurHex: col.couleurHex,
+          taille: '',
+          sku: p.sku || p.productSku || '',
+          image: mainImg,
+          prix: fallbackPrix,
+          poidsGr: fallbackPoids,
+          stock: fallbackStock
+        });
+      }
+      return list;
+    }
+
+    function formaterStock(stockVal) {
+      if (stockVal === null || stockVal === undefined || stockVal === '') {
+        return { texte: tr('availableStock'), estEpuise: false, maxQte: null };
+      }
+      const num = Number(stockVal);
+      if (!isNaN(num)) {
+        if (num <= 0) return { texte: tr('outOfStock'), estEpuise: true, maxQte: 0 };
+        return { texte: tr('inStockCount', { n: num }), estEpuise: false, maxQte: num };
+      }
+      const str = String(stockVal).trim();
+      const matchNum = str.match(/(\d+)/);
+      if (/rupture|out|épuisé|indisponible/i.test(str) || Number(str) === 0) {
+        return { texte: tr('outOfStock'), estEpuise: true, maxQte: 0 };
+      }
+      if (matchNum) {
+        return { texte: tr('inStockCount', { n: Number(matchNum[1]) }), estEpuise: false, maxQte: Number(matchNum[1]) };
+      }
+      return { texte: str, estEpuise: false, maxQte: null };
+    }
+
+    function calculerPoidsChargeableKg(p, poidsTotalGr, totalItemsCount) {
+      const longueur = Number(p.longueur || p.length || p.packLength || 0) || 0;
+      const largeur = Number(p.largeur || p.width || p.packWidth || 0) || 0;
+      const hauteur = Number(p.hauteur || p.height || p.packHeight || 0) || 0;
+
+      const poidsVolumetriqueKg = (longueur > 0 && largeur > 0 && hauteur > 0)
+        ? ((longueur * largeur * hauteur) / 5000) * totalItemsCount
+        : 0;
+
+      const poidsReelKg = poidsTotalGr / 1000;
+      const poidsFacturableKg = Math.max(poidsReelKg, poidsVolumetriqueKg);
+      return { poidsNetGr: poidsTotalGr, poidsReelKg, poidsFacturableKg };
+    }
+
+    function rendrePanierVariantes() {
+      const bloc = document.getElementById('blocArticlesPanier');
+      const liste = document.getElementById('listeArticlesPanier');
+      const compteur = document.getElementById('compteurArticlesPanier');
+      if (!bloc || !liste) return;
+
+      if (window.panierVariantes.length === 0) {
+        bloc.classList.add('hidden');
+        return;
+      }
+
+      bloc.classList.remove('hidden');
+      const totalQte = window.panierVariantes.reduce((acc, item) => acc + item.quantite, 0);
+      const unitLabel = totalQte > 1 ? tr('itemPlural') : tr('itemSingular');
+      compteur.innerText = `${totalQte} ${unitLabel}`;
+
+      const devise = window.produitCourant?.devise || 'FCFA';
+      liste.innerHTML = window.panierVariantes.map((item, idx) => {
+        const nomAffiche = traduireNomVarianteAuto(item.nom, idx);
+        const coulAffiche = traduireNomVarianteAuto(item.couleurExacte, idx);
+        return `
+        <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-emerald-500/40 rounded-xl px-3 py-2 text-[11px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-3 h-3 rounded-full border border-white/40 flex-shrink-0" style="background:${escapeAttr(item.couleurHex)};"></span>
+            <div class="truncate">
+              <span class="font-bold text-emerald-300">${escapeHtml(nomAffiche)}</span>
+              <span class="text-slate-400 block text-[10px]">${escapeHtml(coulAffiche)} • ${escapeHtml(item.poidsGr * item.quantite)} g</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="font-bold text-white">x${escapeHtml(item.quantite)}</span>
+            <span class="font-extrabold text-[#d4af37]">${escapeHtml((item.prix * item.quantite).toLocaleString('fr-FR'))} ${escapeHtml(devise)}</span>
+            <button type="button" onclick="window.retirerDuPanier(${idx})" class="text-rose-400 hover:text-rose-300 font-black px-1.5" title="Retirer">✕</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    window.retirerDuPanier = function(idx) {
+      window.panierVariantes.splice(idx, 1);
+      rendrePanierVariantes();
+      rafraichirStyleCartesVariantes();
+      calculerTotal();
+    };
+
+    window.ajouterVarianteAuPanier = function(index, event) {
+      if (event) event.stopPropagation();
+      const v = window.variantesCourantes[index];
+      if (!v) return;
+
+      const stockInfo = formaterStock(v.stock);
+      if (stockInfo.estEpuise) {
+        afficherToast(tr('outOfStock'));
+        return;
+      }
+
+      selectionnerVariante(index, false);
+
+      const existant = window.panierVariantes.find(item => item.id === v.id && item.nom === v.nom);
+      if (existant) {
+        if (stockInfo.maxQte !== null && existant.quantite + 1 > stockInfo.maxQte) {
+          afficherToast(`${stockInfo.maxQte}`);
+          return;
+        }
+        existant.quantite += 1;
+        window.quantitePanierCount = existant.quantite;
+      } else {
+        window.panierVariantes.push({
+          id: v.id,
+          nom: v.nom,
+          couleurExacte: v.couleurExacte,
+          couleurHex: v.couleurHex,
+          sku: v.sku,
+          image: v.image,
+          prix: v.prix,
+          poidsGr: v.poidsGr,
+          quantite: 1
+        });
+        window.quantitePanierCount = 1;
+      }
+
+      document.getElementById('quantitePanier').innerText = window.quantitePanierCount;
+      rendrePanierVariantes();
+      rafraichirStyleCartesVariantes();
+      calculerTotal();
+      afficherToast(`${v.nom} (${v.couleurExacte})`);
+    };
+
+    window.modifierQuantite = function(delta) {
+      const v = window.varianteSelectionnee;
+      const stockInfo = formaterStock(v ? v.stock : window.produitCourant?.stock);
+      if (stockInfo.estEpuise) {
+        afficherToast(tr('outOfStock'));
+        return;
+      }
+
+      let prochaineQte = window.quantitePanierCount + delta;
+      if (prochaineQte < 1) prochaineQte = 1;
+      if (stockInfo.maxQte !== null && prochaineQte > stockInfo.maxQte) {
+        prochaineQte = stockInfo.maxQte;
+      }
+
+      window.quantitePanierCount = prochaineQte;
+      document.getElementById('quantitePanier').innerText = window.quantitePanierCount;
+
+      if (v && window.panierVariantes.length > 0) {
+        const itemPanier = window.panierVariantes.find(it => it.id === v.id && it.nom === v.nom);
+        if (itemPanier) {
+          itemPanier.quantite = prochaineQte;
+          rendrePanierVariantes();
+        }
+      }
+
+      calculerTotal();
+    };
+
+    window.calculerTotal = function() {
+      if (!window.produitCourant) {
+        return { unitaire: 0, sousTotal: 0, transport: 0, douane: 0, total: 0, poidsKg: 0, poidsGr: 0, articles: [] };
+      }
+      const p = window.produitCourant;
+      const devise = p.devise || "FCFA";
+
+      let lignes = [];
+      if (window.panierVariantes.length > 0) {
+        lignes = window.panierVariantes.map(item => ({
+          ...item,
+          poidsGr: item.poidsGr > 0 ? item.poidsGr : estimerPoidsSecuriteGrammes(p)
+        }));
+      } else {
+        const qty = window.quantitePanierCount || 1;
+        const basePrixProduit = Number(p.prixPromo) || Number(p.prix) || Number(p.prixNormal) || 0;
+        const unitaire = (window.varianteSelectionnee && Number(window.varianteSelectionnee.prix) > 0)
+          ? Number(window.varianteSelectionnee.prix)
+          : basePrixProduit;
+        const poidsUnit = (window.varianteSelectionnee && Number(window.varianteSelectionnee.poidsGr) > 0)
+          ? Number(window.varianteSelectionnee.poidsGr)
+          : (parserPoidsEnGrammes(p.poids ?? p.weight ?? p.productWeight ?? p.packingWeight) || estimerPoidsSecuriteGrammes(p));
+
+        lignes = [{
+          id: window.varianteSelectionnee?.id || 'default',
+          nom: window.varianteSelectionnee?.nom || tr('variantModelDefault', { n: 1 }),
+          couleurExacte: window.varianteSelectionnee?.couleurExacte || tr('colorModelDefault'),
+          couleurHex: window.varianteSelectionnee?.couleurHex || '#d4af37',
+          sku: window.varianteSelectionnee?.sku || p.sku || '',
+          prix: unitaire,
+          poidsGr: poidsUnit,
+          quantite: qty
+        }];
+      }
+
+      const sousTotal = lignes.reduce((sum, l) => sum + (l.prix * l.quantite), 0);
+      const poidsTotalGr = lignes.reduce((sum, l) => sum + (l.poidsGr * l.quantite), 0);
+      const totalArticles = lignes.reduce((sum, l) => sum + l.quantite, 0);
+
+      const { poidsNetGr, poidsReelKg, poidsFacturableKg } = calculerPoidsChargeableKg(p, poidsTotalGr, totalArticles);
+
+      const transport = Number(p.fraisTransport ?? p.shippingPrice ?? 0) > 0
+        ? (Number(p.fraisTransport ?? p.shippingPrice) * totalArticles)
+        : Math.max(LOGISTICS_CONFIG.minShippingFee, Math.round(poidsFacturableKg * LOGISTICS_CONFIG.ratePerKgAir));
+
+      const douane = Number(p.fraisDouane ?? p.customsFee ?? 0) > 0
+        ? (Number(p.fraisDouane ?? p.customsFee) * totalArticles)
+        : Math.round((sousTotal * (LOGISTICS_CONFIG.customsDutyPercent / 100)) + (poidsFacturableKg * LOGISTICS_CONFIG.customsHandlingPerKg));
+
+      const total = sousTotal + transport + douane;
+
+      const prixAffiche = window.varianteSelectionnee?.prix || lignes[0]?.prix || 0;
+      document.getElementById('prixPromo').innerText = `${prixAffiche.toLocaleString('fr-FR')} ${devise}`;
+
+      document.getElementById('poidsTotalCalcul').innerText = `${Math.round(poidsNetGr).toLocaleString('fr-FR')} g (${poidsReelKg.toFixed(2)} kg)`;
+      document.getElementById('detailTarifKg').innerText = `${poidsFacturableKg.toFixed(2)} kg`;
+      document.getElementById('sousTotalArticles').innerText = `${sousTotal.toLocaleString('fr-FR')} ${devise}`;
+      document.getElementById('fraisTransportCalcul').innerText = `${transport.toLocaleString('fr-FR')} ${devise}`;
+      document.getElementById('fraisDouaneCalcul').innerText = `${douane.toLocaleString('fr-FR')} ${devise}`;
+      document.getElementById('montantTotalCalcul').innerText = `${total.toLocaleString('fr-FR')} ${devise}`;
+
+      return {
+        unitaire: prixAffiche,
+        sousTotal,
+        transport,
+        douane,
+        total,
+        poidsKg: poidsReelKg,
+        poidsGr: poidsNetGr,
+        articles: lignes
+      };
+    };
+
+    function viderPanier() {
+      window.panierVariantes = [];
+      window.quantitePanierCount = 0;
+      document.getElementById('blocArticlesPanier')?.classList.add('hidden');
+      document.getElementById('quantitePanier').innerText = "0";
+      document.getElementById('montantTotalCalcul').innerText = "0 FCFA";
+      document.getElementById('blocQuantitePanier')?.classList.add('hidden');
+      document.getElementById('formulaireLivraison')?.classList.add('hidden');
+      document.getElementById('zoneBoutonsActions')?.classList.add('hidden');
+    }
+
+    async function enregistrerPaiementEtNotifications(clientData, transactionId, calculDetails) {
+      const timestamp = Date.now();
+      const txKey = transactionId || ("TX-" + Math.floor(10000000 + Math.random() * 90000000));
+      const p = window.produitCourant || {};
+      const prodId = window.produitIdCourant || "PROD-DEFAULT";
+      const totalMontant = calculDetails.total;
+      const uid = auth.currentUser?.uid || window.currentUserUID;
+
+      const couleursChoisies = calculDetails.articles.map(a => `${a.couleurExacte} (${a.nom} x${a.quantite})`).join(', ');
+      const couleurPrincipaleExacte = calculDetails.articles[0]?.couleurExacte || window.varianteSelectionnee?.couleurExacte || tr('colorModelDefault');
+
+      const payloadTransaction = {
+        client: clientData,
+        parrain: window.parrainAffilie || p.parrain || p.vendeurUid || "aucun",
+        vendeurUid: p.vendeurUid || p.createdBy || "system",
+        vendeurNom: p.vendeurNom || p.auteur || "DAKPROÉLITE",
+        variante: window.varianteSelectionnee ? window.varianteSelectionnee.nom : tr('variantModelDefault', { n: 1 }),
+        couleurChoisie: couleurPrincipaleExacte,
+        couleursToutesVariantes: couleursChoisies,
+        articlesCommandes: calculDetails.articles,
+        varianteSku: window.varianteSelectionnee ? window.varianteSelectionnee.sku : (p.sku || ""),
+        prixUnitaire: calculDetails.unitaire,
+        sousTotalArticles: calculDetails.sousTotal,
+        fraisTransport: calculDetails.transport,
+        fraisDouane: calculDetails.douane,
+        poidsGr: calculDetails.poidsGr,
+        poidsKg: calculDetails.poidsKg,
+        produitId: prodId,
+        produitNom: getTranslatedField(p, 'nom') || tr('defaultProductTitle'),
+        quantite: calculDetails.articles.reduce((s, a) => s + a.quantite, 0) || 1,
+        statut: "Succès",
+        statutCouleur: "vert",
+        gateway: "FedaPay",
+        timestamp: timestamp,
+        total: String(totalMontant),
+        uid: uid
+      };
+
+      try {
+        await set(ref(db, `transactions/${txKey}`), payloadTransaction);
+        await set(ref(db, `paiement/${txKey}`), payloadTransaction);
+        await set(ref(db, `paiements/${txKey}`), payloadTransaction);
+
+        if (uid) {
+          await set(push(ref(db, `notifications_utilisateurs/${uid}`)), {
+            titre: tr('paymentConfirmedTitle'),
+            message: `${getTranslatedField(p, 'nom') || tr('defaultProductTitle')} — ${couleursChoisies} — ${totalMontant.toLocaleString('fr-FR')} FCFA`,
+            couleurChoisie: couleurPrincipaleExacte,
+            date: new Date().toISOString(),
+            timestamp: timestamp,
+            lu: false,
+            type: "commande_succes",
+            transactionId: txKey
+          });
+        }
+
+        await set(push(ref(db, "messages_support")), {
+          titre: "Nouvelle Commande Validée",
+          message: `Client: ${clientData.nom} (${clientData.tel}) - Produit: ${getTranslatedField(p, 'nom')} - Couleur(s): ${couleursChoisies} - Total: ${totalMontant} FCFA`,
+          client: clientData,
+          couleurChoisie: couleurPrincipaleExacte,
+          transactionId: txKey,
+          timestamp: timestamp,
+          type: "nouvelle_commande"
+        });
+
+        afficherToast(tr('paymentConfirmedTitle'));
+      } catch (err) {
+        console.error("Erreur enregistrement Database :", err);
+      }
+    }
+
+    function trouverProduitTransmisOuCache(produitId) {
+      const storageKeys = [
+        produitId ? `dakpro_product_${produitId}` : null,
+        "dakpro_selected_product"
+      ].filter(Boolean);
+
+      for (const k of storageKeys) {
+        for (const store of [sessionStorage, localStorage]) {
+          try {
+            const raw = store.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (!produitId || String(parsed.id || parsed.produitId || "") === String(produitId) || k === "dakpro_selected_product") {
+                return parsed;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (produitId) {
+        try {
+          const cachedRaw = localStorage.getItem("dakpro_cached_products");
+          if (cachedRaw) {
+            const list = JSON.parse(cachedRaw);
+            if (Array.isArray(list)) {
+              const found = list.find(item => String(item.id) === String(produitId));
+              if (found) return found;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function lireCacheApiDetail(pid) {
+      if (!pid) return null;
+      const cacheKey = `dakpro_api_detail_${pid}`;
+      for (const store of [sessionStorage, localStorage]) {
+        try {
+          const raw = store.getItem(cacheKey);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts) < API_CACHE_TTL_MS && parsed.data) {
+            return parsed.data;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function ecrireCacheApiDetail(pid, data) {
+      if (!pid || !data) return;
+      const cacheKey = `dakpro_api_detail_${pid}`;
+      const payload = JSON.stringify({ ts: Date.now(), data });
+      try { sessionStorage.setItem(cacheKey, payload); } catch (e) {}
+      try { localStorage.setItem(cacheKey, payload); } catch (e) {}
+    }
+
+    function fusionnerDonneesApiDetail(produitBase, rawApi) {
+      const apiData = (rawApi && typeof rawApi === "object")
+        ? (rawApi.data && typeof rawApi.data === "object" ? rawApi.data : rawApi)
+        : {};
+
+      const base = produitBase || {};
+      const prixDakpro = Number(base.prixPromo ?? base.prix ?? base.prixNormal ?? 0) || 0;
+
+      const moqReel = Number(apiData.moq ?? apiData.minOrderQty ?? apiData.minimumOrderQuantity ?? base.moq ?? 0) || 0;
+      const paliersBruts = apiData.tiers || apiData.priceTiers || apiData.wholesalePrices || apiData.ladderPrice || base.paliers || null;
+
+      const apiVariants = apiData.variants || apiData.variantes || apiData.variantList || apiData.skus || [];
+      const mergedVariants = Array.isArray(apiVariants) && apiVariants.length > 0
+        ? apiVariants.map((v, idx) => {
+            const existing = Array.isArray(base.variantes) ? base.variantes[idx] : null;
+            return {
+              ...v,
+              prixPromo: existing && Number(existing.prixPromo ?? existing.prix) > 0
+                ? Number(existing.prixPromo ?? existing.prix)
+                : (prixDakpro > 0 ? prixDakpro : Number(v.prixPromo ?? v.prix ?? v.price ?? 0))
+            };
+          })
+        : (base.variantes || base.variants || []);
+
+      return {
+        ...base,
+        nom: base.nom || base.title || apiData.productNameEn || apiData.productName || apiData.title || apiData.nom || tr('defaultProductTitle'),
+        description: base.description || apiData.description || apiData.productDesc || apiData.desc || tr('defaultOfferDesc'),
+        categorie: base.categorie || base.category || apiData.categoryName || apiData.categorie || '',
+        image: base.image || base.imageUrl || apiData.productImage || apiData.image || apiData.bigImage || '',
+        prixPromo: prixDakpro > 0 ? prixDakpro : (Number(apiData.prixPromo ?? apiData.prix ?? apiData.sellPrice ?? 0) || 0),
+        poids: base.poids ?? base.weight ?? apiData.productWeight ?? apiData.packingWeight ?? apiData.weight ?? '',
+        stock: apiData.stock ?? apiData.inventory ?? apiData.warehouseInventoryNum ?? base.stock ?? null,
+        variantes: mergedVariants,
+        moq: moqReel > 0 ? moqReel : null,
+        paliersApi: paliersBruts
+      };
+    }
+
+    function afficherInfosGrossisteDisponibles(p) {
+      const bloc = document.getElementById('blocInfosGrossiste');
+      const moqBadge = document.getElementById('infoMoqBadge');
+      const paliersEl = document.getElementById('listePaliersApi');
+      if (!bloc || !moqBadge || !paliersEl) return;
+
+      const moq = Number(p?.moq || 0);
+      let paliersListe = [];
+
+      if (Array.isArray(p?.paliersApi)) {
+        paliersListe = p.paliersApi.map((item) => {
+          if (typeof item === "string" || typeof item === "number") return String(item);
+          if (item && typeof item === "object") {
+            const qte = item.minQty ?? item.qty ?? item.quantity ?? item.min ?? "";
+            const prix = item.price ?? item.unitPrice ?? item.amount ?? "";
+            if (qte && prix) return `${qte}+ : ${prix}`;
+            if (prix) return `${prix}`;
+          }
+          return "";
+        }).filter(Boolean);
+      }
+
+      if (moq > 0) {
+        moqBadge.innerText = `MOQ : ${moq}`;
+        moqBadge.classList.remove('hidden');
+      } else {
+        moqBadge.innerText = '';
+        moqBadge.classList.add('hidden');
+      }
+
+      if (paliersListe.length > 0) {
+        paliersEl.innerHTML = paliersListe.map(txt =>
+          `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 font-semibold">${escapeHtml(txt)}</span>`
+        ).join('');
+      } else {
+        paliersEl.innerHTML = '';
+      }
+
+      if (moq > 0 || paliersListe.length > 0) {
+        bloc.classList.remove('hidden');
+      } else {
+        bloc.classList.add('hidden');
+      }
+    }
+
+    async function synchroniserDetailApiSiDisponible(produitBase, produitId) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pid = urlParams.get('pid') || produitBase?.pid || produitBase?.cjPid || produitBase?.productId || produitId;
+      if (!pid) return;
+
+      const cachedApi = lireCacheApiDetail(pid);
+      if (cachedApi) {
+        window.produitCourant = fusionnerDonneesApiDetail(window.produitCourant || produitBase, cachedApi);
+        afficherDonneesProduit(window.produitCourant);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/cj?action=detail&pid=${encodeURIComponent(pid)}`, {
+          headers: { "Accept": "application/json" }
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json) return;
+
+        ecrireCacheApiDetail(pid, json);
+        window.produitCourant = fusionnerDonneesApiDetail(window.produitCourant || produitBase, json);
+        afficherDonneesProduit(window.produitCourant);
+      } catch (e) {}
+    }
+
+    async function chargerProduitDynamique() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const produitId = urlParams.get('id');
+      window.parrainAffilie = urlParams.get('ref') || urlParams.get('aff') || "aucun";
+      window.produitIdCourant = produitId;
+
+      const transmitted = trouverProduitTransmisOuCache(produitId);
+      if (transmitted) {
+        window.produitCourant = transmitted;
+        if (!window.produitIdCourant && transmitted.id) {
+          window.produitIdCourant = String(transmitted.id);
+        }
+        afficherDonneesProduit(window.produitCourant);
+        await synchroniserDetailApiSiDisponible(window.produitCourant, window.produitIdCourant);
+        return;
+      }
+
+      if (!produitId && !transmitted) return;
+      if (!produitId) return;
+
+      try {
+        let snapshot = await get(ref(db, `publications/${produitId}`));
+        if (!snapshot.exists()) {
+          snapshot = await get(ref(db, `vendeur_publications/${produitId}`));
+        }
+
+        if (snapshot.exists()) {
+          const dbProduct = snapshot.val() || {};
+          window.produitCourant = {
+            ...transmitted,
+            ...dbProduct,
+            id: produitId,
+            allImages: dbProduct.allImages || transmitted?.allImages || []
+          };
+          afficherDonneesProduit(window.produitCourant);
+          await synchroniserDetailApiSiDisponible(window.produitCourant, produitId);
+        }
+      } catch (e) {
+        console.error("Erreur de chargement :", e);
+      }
+    }
+
+    function mettreAJourDetailsVariante(v) {
+      const p = window.produitCourant || {};
+      const devise = p.devise || "FCFA";
+      const stockInfo = formaterStock(v ? v.stock : p.stock);
+      const poidsVal = Number(v?.poidsGr || parserPoidsEnGrammes(p.poids ?? p.weight ?? p.productWeight) || estimerPoidsSecuriteGrammes(p)) || 0;
+      const skuVal = v?.sku || p.sku || '';
+      const varDesc = String(v?.description || '').trim();
+
+      const varNomTrad = v ? traduireNomVarianteAuto(v.nom, 0) : tr('variantModelDefault', { n: 1 });
+      const coulTrad = v ? traduireNomVarianteAuto(v.couleurExacte, 0) : tr('colorModelDefault');
+      document.getElementById('detailVarNom').innerText = v ? `${varNomTrad} (${coulTrad})` : varNomTrad;
+      const dot = document.getElementById('detailVarColorDot');
+      if (dot && v?.couleurHex) dot.style.background = v.couleurHex;
+
+      const elStock = document.getElementById('detailVarStock');
+      elStock.innerText = stockInfo.texte;
+      elStock.className = stockInfo.estEpuise ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+
+      const elBadgeGlobal = document.getElementById('badgeStockGlobal');
+      elBadgeGlobal.innerText = stockInfo.texte;
+      elBadgeGlobal.className = stockInfo.estEpuise
+        ? 'text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-full'
+        : 'text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full';
+
+      document.getElementById('detailVarPoids').innerText = `${poidsVal} g (${(poidsVal / 1000).toFixed(2)} kg)`;
+
+      const skuWrap = document.getElementById('detailVarSkuWrap');
+      if (skuVal) {
+        document.getElementById('detailVarSku').innerText = skuVal;
+        skuWrap.classList.remove('hidden');
+      } else {
+        skuWrap.classList.add('hidden');
+      }
+
+      const descEl = document.getElementById('detailVarDescription');
+      if (descEl) {
+        if (varDesc) {
+          descEl.innerText = varDesc;
+          descEl.classList.remove('hidden');
+        } else {
+          descEl.innerText = '';
+          descEl.classList.add('hidden');
+        }
+      }
+
+      if (v && Number(v.prix) > 0) {
+        document.getElementById('prixPromo').innerText = `${Number(v.prix).toLocaleString('fr-FR')} ${devise}`;
+      }
+    }
+
+    function rafraichirStyleCartesVariantes() {
+      document.querySelectorAll('.dpe-var-card').forEach((card, i) => {
+        const v = window.variantesCourantes[i];
+        const dansPanier = v && window.panierVariantes.some(it => it.id === v.id && it.nom === v.nom);
+        const estActive = v && window.varianteSelectionnee && window.varianteSelectionnee.id === v.id && window.varianteSelectionnee.nom === v.nom;
+        const btnAdd = card.querySelector('.dpe-var-add-btn');
+
+        card.classList.remove('border-emerald-500', 'bg-emerald-950/30', 'border-[#d4af37]', 'ring-2', 'ring-[#d4af37]/40', 'border-slate-700');
+
+        if (window.paiementDejaEffectue && (dansPanier || estActive)) {
+          card.classList.add('border-emerald-500', 'bg-emerald-950/40', 'ring-2', 'ring-emerald-500/50');
+          if (btnAdd) {
+            btnAdd.innerText = tr('paidValidated');
+            btnAdd.className = 'dpe-var-add-btn w-full py-1.5 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px]';
+          }
+        } else if (dansPanier) {
+          card.classList.add('border-emerald-500', 'bg-emerald-950/25');
+          if (btnAdd) {
+            btnAdd.innerText = tr('addedToCart');
+            btnAdd.className = 'dpe-var-add-btn w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] transition-all';
+          }
+        } else if (estActive) {
+          card.classList.add('border-[#d4af37]', 'ring-2', 'ring-[#d4af37]/40');
+          if (btnAdd) {
+            btnAdd.innerText = tr('addToCart');
+            btnAdd.className = 'dpe-var-add-btn w-full py-1.5 rounded-lg dpe-gold-btn font-extrabold text-[10px] transition-all';
+          }
+        } else {
+          card.classList.add('border-slate-700');
+          if (btnAdd) {
+            btnAdd.innerText = tr('addToCart');
+            btnAdd.className = 'dpe-var-add-btn w-full py-1.5 rounded-lg dpe-gold-btn font-extrabold text-[10px] transition-all';
+          }
+        }
+      });
+    }
+
+    function selectionnerVariante(index, recalculer = true) {
+      const v = window.variantesCourantes[index];
+      if (!v) return;
+      window.varianteSelectionnee = v;
+
+      const dansPanier = window.panierVariantes.find(it => it.id === v.id && it.nom === v.nom);
+      window.quantitePanierCount = dansPanier ? dansPanier.quantite : 1;
+      const qteEl = document.getElementById('quantitePanier');
+      if (qteEl) qteEl.innerText = String(window.quantitePanierCount);
+
+      const img = document.getElementById('produitImage');
+      const imgBg = document.getElementById('produitImageBg');
+      const video = document.getElementById('produitVideo');
+      if (v.image) {
+        video.classList.add('hidden');
+        img.src = v.image;
+        imgBg.src = v.image;
+        img.classList.remove('hidden');
+        imgBg.classList.remove('hidden');
+      }
+
+      mettreAJourDetailsVariante(v);
+      rafraichirStyleCartesVariantes();
+      if (recalculer) calculerTotal();
+    }
+
+    function afficherDonneesProduit(p) {
+      const titre = getTranslatedField(p, 'nom') || tr('defaultProductTitle');
+      const desc = getTranslatedField(p, 'description') || tr('defaultOfferDesc');
+      document.getElementById('produitNom').innerText = titre;
+      document.getElementById('produitDescription').innerText = desc;
+
+      const cat = getTranslatedField(p, 'categorie') || p.category;
+      if (cat) {
+        document.getElementById('badgeCategorie').innerText = traduireCategorie(cat);
+      }
+
+      const pPromo = Number(p.prixPromo) || Number(p.prix) || 0;
+      const pNormal = Number(p.prixNormal) || (pPromo ? Math.round(pPromo * 1.25) : 0);
+      const devise = p.devise || "FCFA";
+
+      document.getElementById('prixPromo').innerText = `${pPromo.toLocaleString('fr-FR')} ${devise}`;
+
+      if (pNormal > pPromo) {
+        const elPrixNormal = document.getElementById('prixNormal');
+        elPrixNormal.innerText = `${pNormal.toLocaleString('fr-FR')} ${devise}`;
+        elPrixNormal.classList.remove('hidden');
+      }
+
+      afficherInfosGrossisteDisponibles(p);
+
+      window.variantesCourantes = extraireVariantes(p);
+      window.varianteSelectionnee = window.variantesCourantes[0] || null;
+      const varContainer = document.getElementById('listeVariantes');
+      const varSection = document.getElementById('sectionVariantes');
+
+      if (window.variantesCourantes.length > 0) {
+        varSection.classList.remove('hidden');
+        varContainer.innerHTML = window.variantesCourantes.map((v, idx) => {
+          const st = formaterStock(v.stock);
+          const prixTxt = Number(v.prix) > 0 ? `${Number(v.prix).toLocaleString('fr-FR')} ${devise}` : '';
+          const loadingAttr = idx < 3 ? 'eager' : 'lazy';
+          const nomTraduit = traduireNomVarianteAuto(v.nom, idx);
+          const coulTraduite = traduireNomVarianteAuto(v.couleurExacte, idx);
+          return `
+            <div onclick="window.selectDpeVariant(${idx})" class="dpe-var-card flex-shrink-0 w-[192px] rounded-2xl bg-slate-950 border ${idx === 0 ? 'border-[#d4af37] ring-2 ring-[#d4af37]/40' : 'border-slate-700'} p-3 flex flex-col justify-between gap-2.5 cursor-pointer transition-all">
+              <div class="space-y-1.5">
+                <div class="relative w-full h-32 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+                  ${v.image ? `<img src="${escapeAttr(v.image)}" alt="${escapeAttr(nomTraduit)}" class="w-full h-full object-contain p-1" loading="${loadingAttr}" decoding="async">` : ''}
+                  <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-950/90 border border-white/10 text-[9px] font-bold text-white flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full inline-block" style="background:${escapeAttr(v.couleurHex)};"></span>
+                    ${escapeHtml(coulTraduite)}
+                  </span>
+                </div>
+                <div class="text-xs font-extrabold text-white leading-snug line-clamp-2" title="${escapeAttr(nomTraduit)}">${escapeHtml(nomTraduit)}</div>
+                ${v.description ? `<p class="text-[10px] text-slate-400 leading-snug line-clamp-2">${escapeHtml(v.description)}</p>` : ''}
+                <div class="flex items-center justify-between text-[10px] pt-0.5">
+                  <span class="${st.estEpuise ? 'text-rose-400' : 'text-emerald-400'} font-semibold">${escapeHtml(st.texte)}</span>
+                  <span class="text-slate-400 font-medium">${escapeHtml(v.poidsGr)}g</span>
+                </div>
+                ${prixTxt ? `<div class="text-xs font-black text-[#d4af37]">${escapeHtml(prixTxt)}</div>` : ''}
+              </div>
+              <button type="button" onclick="window.ajouterVarianteAuPanier(${idx}, event)" class="dpe-var-add-btn w-full py-2 rounded-lg dpe-gold-btn font-extrabold text-[10px] transition-all">
+                ${escapeHtml(tr('addToCart'))}
+              </button>
+            </div>
+          `;
+        }).join('');
+        mettreAJourDetailsVariante(window.varianteSelectionnee);
+      } else {
+        varSection.classList.add('hidden');
+        mettreAJourDetailsVariante(null);
+      }
+
+      calculerTotal();
+
+      const loader = document.getElementById('loaderMedia');
+      const img = document.getElementById('produitImage');
+      const imgBg = document.getElementById('produitImageBg');
+      const video = document.getElementById('produitVideo');
+
+      const mediaUrl = (window.varianteSelectionnee && window.varianteSelectionnee.image) || p.video || p.image || p.imageUrl || p.img;
+
+      if (p.video && !p.image && !p.imageUrl) {
+        video.src = p.video;
+        video.classList.remove('hidden');
+        img.classList.add('hidden');
+        loader.classList.add('hidden');
+      } else if (mediaUrl) {
+        img.src = mediaUrl;
+        imgBg.src = mediaUrl;
+        img.classList.remove('hidden');
+        imgBg.classList.remove('hidden');
+        loader.classList.add('hidden');
+        img.onerror = () => {
+          img.src = 'https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png';
+          img.classList.remove('hidden');
+        };
+      } else {
+        loader.classList.add('hidden');
+        img.src = 'https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png';
+        img.classList.remove('hidden');
+      }
+
+      if (p.document) {
+        const sectionRessources = document.getElementById('sectionRessources');
+        const lienRessource = document.getElementById('lienRessource');
+        const btnTelecharger = document.getElementById('btnTelechargerDocument');
+        sectionRessources.classList.remove('hidden');
+        lienRessource.href = p.document;
+        btnTelecharger.href = p.document;
+        lienRessource.classList.remove('hidden');
+      }
+    }
+
+    window.selectDpeVariant = (idx) => selectionnerVariante(idx, true);
+
+    function validerFormulaire() {
+      const stockInfo = formaterStock(window.varianteSelectionnee ? window.varianteSelectionnee.stock : window.produitCourant?.stock);
+      if (stockInfo.estEpuise && window.panierVariantes.length === 0) {
+        afficherToast(tr('outOfStock'));
+        return null;
+      }
+
+      const nom = document.getElementById('clientNom').value.trim();
+      const tel = document.getElementById('clientTelephone').value.trim();
+      const pays = document.getElementById('clientPays').value.trim();
+      const ville = document.getElementById('clientVille').value.trim();
+      const adresse = document.getElementById('clientAdresse').value.trim();
+
+      if (!nom || !tel || !pays || !ville || !adresse) {
+        afficherToast("!");
+        return null;
+      }
+      return { nom, tel, pays, ville, adresse };
+    }
+
+    window.procederPaiementFedaPay = async function() {
+      if (paymentModalOpening) return;
+
+      const client = validerFormulaire();
+      if (!client) return;
+
+      const isConnected = Boolean((auth.currentUser && auth.currentUser.uid) || (window.estConnecte && window.currentUserUID));
+      if (!isConnected) {
+        await gererRedirectionAcheteurAuPaiement(client);
+        return;
+      }
+
+      effacerEtatEnAttente();
+
+      if (typeof FedaPay === 'undefined') {
+        afficherToast("FedaPay");
+        return;
+      }
+
+      const publicKey = String(FEDAPAY_CONFIG.publicKey || "").trim();
+      if (!publicKey) {
+        afficherToast("FedaPay");
+        return;
+      }
+
+      const p = window.produitCourant || {};
+      const calculDetails = calculerTotal();
+      const totalMontant = Math.max(100, Math.round(calculDetails.total > 0 ? calculDetails.total : 2000));
+      const couleursResume = calculDetails.articles.map(a => a.couleurExacte).join(', ');
+
+      const splitNom = client.nom.split(/\s+/);
+      const prenom = splitNom[0] || client.nom;
+      const nomFamille = splitNom.slice(1).join(' ') || prenom;
+      const telNettoye = client.tel.replace(/[^0-9]/g, '');
+      const uidActuel = auth.currentUser?.uid || window.currentUserUID;
+      const customerEmail = uidActuel
+        ? `${String(uidActuel).toLowerCase()}@dakproelite.com`
+        : "client@dakproelite.com";
+
+      paymentModalOpening = true;
+      const btnPay = document.getElementById('btnPayFedaPay');
+      if (btnPay) btnPay.disabled = true;
+
+      try {
+        const widget = FedaPay.init({
+          public_key: publicKey,
+          environment: FEDAPAY_CONFIG.environment,
+          locale: FEDAPAY_CONFIG.locale,
+          transaction: {
+            amount: totalMontant,
+            description: `DAKPROÉLITE - ${getTranslatedField(p, 'nom') || tr('defaultProductTitle')} [${couleursResume}] (${calculDetails.poidsKg.toFixed(2)} kg)`
+          },
+          currency: {
+            iso: FEDAPAY_CONFIG.currencyIso
+          },
+          customer: {
+            email: customerEmail,
+            lastname: nomFamille,
+            firstname: prenom,
+            phone_number: {
+              number: telNettoye,
+              country: FEDAPAY_CONFIG.phoneCountry
+            }
+          },
+          onComplete: async function(response) {
+            paymentModalOpening = false;
+            if (btnPay) btnPay.disabled = false;
+
+            if (response && (response.reason === FedaPay.CHECKOUT_COMPLETED || response.transaction?.status === 'approved')) {
+              const txId = response.transaction && response.transaction.id ? `FEDA-${response.transaction.id}` : `TX-${Math.floor(10000000 + Math.random() * 90000000)}`;
+
+              await enregistrerPaiementEtNotifications(client, txId, calculDetails);
+
+              window.paiementDejaEffectue = true;
+              rafraichirStyleCartesVariantes();
+
+              const banner = document.getElementById('bannerPaiementSucces');
+              banner?.classList.remove('hidden');
+              document.getElementById('zoneTelechargementApresPaiement')?.classList.remove('hidden');
+              viderPanier();
+            }
+          }
+        });
+
+        setTimeout(() => {
+          try {
+            widget.open();
+          } catch (openErr) {
+            console.error("Erreur widget.open() :", openErr);
+          } finally {
+            paymentModalOpening = false;
+            if (btnPay) btnPay.disabled = false;
+          }
+        }, 250);
+      } catch (initErr) {
+        console.error("Erreur FedaPay.init :", initErr);
+        paymentModalOpening = false;
+        if (btnPay) btnPay.disabled = false;
+      }
+    };
+
+    function appliquerTraductionPage(lang) {
+      if (!translations[lang]) return;
+      currentLang = lang;
+      try {
+        localStorage.setItem("dakpro_lang", lang);
+      } catch (e) {}
+
+      document.title = tr('pageTitle');
+      const label = document.getElementById('currentLangLabel');
+      if (label) label.innerText = translations[lang].name;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (translations[lang] && translations[lang][key]) {
+          el.setAttribute("placeholder", translations[lang][key]);
+        }
+      });
+
+      mettreAJourEtatConnexionUI(auth.currentUser || (window.estConnecte ? { uid: window.currentUserUID } : null));
+
+      if (window.produitCourant) {
+        afficherDonneesProduit(window.produitCourant);
+        rendrePanierVariantes();
+        rafraichirStyleCartesVariantes();
+      }
+    }
+
+    async function chargerAnnonceFooter() {
+      try {
+        const snap = await get(ref(db, "annonces/faya_buzz"));
+        if (!snap.exists()) return;
+        const data = snap.val() || {};
+        if (data.actif === false) return;
+        const titleEl = document.getElementById("fayaBuzzTitle");
+        const textEl = document.getElementById("fayaBuzzText");
+        const tTitle = data[`titre_${currentLang}`] || data.titre;
+        const tText = data[`texte_${currentLang}`] || data.texte;
+        if (titleEl && tTitle) titleEl.textContent = String(tTitle).trim();
+        if (textEl && tText) textEl.textContent = String(tText).trim();
+      } catch (e) {}
+    }
+
+    document.getElementById("langMainBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("langMenu")?.classList.toggle("show");
     });
-  });
-}
 
-// Vider tout le panier manuellement si demandé
-document.getElementById("btnClearCart")?.addEventListener("click", () => {
-  if (currentUser && confirm("Voulez-vous vraiment vider l'ensemble de votre panier ?")) {
-    remove(ref(db, `users/${currentUser.uid}/panier`));
-    remove(ref(db, `users/${currentUser.uid}/gs/cart`));
-    update(ref(db, `users/${currentUser.uid}/gs`), { total: 0 });
-  }
-});
+    document.addEventListener("click", () => {
+      document.getElementById("langMenu")?.classList.remove("show");
+    });
 
-// Redirection sécurisée vers la section de paiement (SANS vider le panier à ce stade)
-document.getElementById("btnGoToPayment")?.addEventListener("click", () => {
-  // Le panier reste INTTACT dans Firebase pendant la redirection
-  window.redirigerVers('profil-acheteur');
-});
-</script>
+    document.querySelectorAll(".lang-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appliquerTraductionPage(btn.dataset.lang);
+        document.getElementById("langMenu")?.classList.remove("show");
+      });
+    });
+
+    async function initialiserPage() {
+      appliquerTraductionPage(currentLang);
+      verifierLogoApp();
+      await chargerProduitDynamique();
+      restaurerEtatSiDisponible();
+      chargerAnnonceFooter();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initialiserPage);
+    } else {
+      initialiserPage();
+    }
+  </script>
 
 </body>
 </html>
