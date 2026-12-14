@@ -472,11 +472,11 @@
     </div>
   </footer>
 
-  <!-- Module Firebase v10, Traduction Multilingue & Redirection Acheteur -->
+  <!-- Module Firebase v10 & Traduction Multilingue -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-    import { getAuth, onAuthStateChanged, fetchSignInMethodsForEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
@@ -491,14 +491,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
-
-    // URL officielle de la plateforme acheteur DAKPROÉLITE + noms exacts des pages fournies
-    const ACHETEUR_BASE_URL = "https://marketplace.acheteur.dakproelite.com";
-    const BUYER_LOGIN_PATH = "connexion.html";
-    const BUYER_REGISTER_PATH = "inscription.html";
-    const PENDING_CHECKOUT_KEY = "dakpro_pending_buyer_checkout";
-    const BUYER_REGISTERED_FLAG_KEY = "dakpro_acheteur_inscrit";
-    const BUYER_PROFILE_KEY = "dakpro_acheteur_profile";
 
     const FEDAPAY_CONFIG = {
       publicKey: "pk_live_DUGntocyIWTtfHBOvFpPtq54",
@@ -587,8 +579,6 @@
         ambassadorProgram: "Ambassadeur",
         becomeSeller: "🛍️ Vendeur",
         copyrightText: "© 2026 DAKPROÉLITE. Tous droits réservés.",
-        redirectToBuyerLogin: "Compte acheteur détecté : redirection vers la connexion acheteur...",
-        redirectToBuyerRegister: "Nouvel acheteur : redirection vers l'inscription acheteur...",
         fillRequiredFields: "Veuillez remplir tous les champs obligatoires de livraison.",
         fedapayUnavailable: "Le module de paiement FedaPay n'est pas disponible."
       },
@@ -661,8 +651,6 @@
         ambassadorProgram: "Ambassador",
         becomeSeller: "🛍️ Seller",
         copyrightText: "© 2026 DAKPROÉLITE. All rights reserved.",
-        redirectToBuyerLogin: "Buyer account found: redirecting to buyer sign-in...",
-        redirectToBuyerRegister: "New buyer: redirecting to buyer registration...",
         fillRequiredFields: "Please fill in all required delivery fields.",
         fedapayUnavailable: "FedaPay payment module is unavailable."
       },
@@ -735,8 +723,6 @@
         ambassadorProgram: "Embajador",
         becomeSeller: "🛍️ Vendedor",
         copyrightText: "© 2026 DAKPROÉLITE. Todos los derechos reservados.",
-        redirectToBuyerLogin: "Cuenta de comprador detectada: redirigiendo a inicio de sesión...",
-        redirectToBuyerRegister: "Nuevo comprador: redirigiendo a registro de comprador...",
         fillRequiredFields: "Por favor completa todos los campos obligatorios de entrega.",
         fedapayUnavailable: "El módulo de pago FedaPay no está disponible."
       },
@@ -809,8 +795,6 @@
         ambassadorProgram: "大使计划",
         becomeSeller: "🛍️ 成为卖家",
         copyrightText: "© 2026 DAKPROÉLITE. 保留所有权利。",
-        redirectToBuyerLogin: "检测到买家账号：正在跳转至买家登录...",
-        redirectToBuyerRegister: "新买家：正在跳转至买家注册...",
         fillRequiredFields: "请填写所有必填的收货信息。",
         fedapayUnavailable: "FedaPay 支付组件不可用。"
       },
@@ -883,8 +867,6 @@
         ambassadorProgram: "অ্যাম্বাসেডর",
         becomeSeller: "🛍️ বিক্রেতা",
         copyrightText: "© 2026 DAKPROÉLITE. সর্বস্বত্ব সংরক্ষিত।",
-        redirectToBuyerLogin: "ক্রেতা অ্যাকাউন্ট পাওয়া গেছে: ক্রেতা লগইনে পাঠানো হচ্ছে...",
-        redirectToBuyerRegister: "নতুন ক্রেতা: ক্রেতা রেজিস্ট্রেশনে পাঠানো হচ্ছে...",
         fillRequiredFields: "অনুগ্রহ করে ডেলিভারির সকল প্রয়োজনীয় তথ্য পূরণ করুন।",
         fedapayUnavailable: "FedaPay পেমেন্ট মডিউল উপলব্ধ নয়।"
       },
@@ -957,8 +939,6 @@
         ambassadorProgram: "Aṣojú",
         becomeSeller: "🛍️ Olùtajà",
         copyrightText: "© 2026 DAKPROÉLITE. Gbogbo ẹ̀tọ́ wà ní ìpamọ́.",
-        redirectToBuyerLogin: "A rí àkọ́ǹtì olùrà: a ń darí yín sí ìwọlé olùrà...",
-        redirectToBuyerRegister: "Olùrà tuntun: a ń darí yín sí ìforúkọsílẹ̀ olùrà...",
         fillRequiredFields: "Jọ̀wọ́ fọwọ́ sí gbogbo ààyè ìfijiṣẹ́ tí a nílò.",
         fedapayUnavailable: "Ètò ìsanwó FedaPay kò sí níbẹ̀."
       },
@@ -1031,8 +1011,6 @@
         ambassadorProgram: "Ambassadeur",
         becomeSeller: "🛍️ Zɔ̌watɔ́",
         copyrightText: "© 2026 DAKPROÉLITE. Acɛ bǐ ɖò kpɔ́.",
-        redirectToBuyerLogin: "Akɔntá xɔ́tɔ́ ɖò fí: è ɖò yìyì wɛ ɖò xɔ́tɔ́ sín tɛnmɛ (byɔ́ mɛ)...",
-        redirectToBuyerRegister: "Xɔ́tɔ́ yɔyɔ́: è ɖò yìyì wɛ ɖò xɔ́tɔ́ sín tɛnmɛ (nyikɔ sísɔ́)...",
         fillRequiredFields: "Kɛ́nklɛ́n bo gɔ́ nǔ e è byɔ́ ɖò fí e nǔ nɔ́ yì é bǐ.",
         fedapayUnavailable: "FedaPay sín nǔzɔ́wa akuɛ sɔ́ tɔn ɖò fí ǎ."
       }
@@ -1117,142 +1095,12 @@
     window.parrainAffilie = "aucun";
     window.paiementDejaEffectue = false;
     let paymentModalOpening = false;
-    let autoResumeHandled = false;
-
-    function construireUrlAcheteur(pageFilename, redirectUrl) {
-      const base = (ACHETEUR_BASE_URL || "https://marketplace.acheteur.dakproelite.com").replace(/\/+$/, "");
-      const cleanPage = String(pageFilename || BUYER_LOGIN_PATH).replace(/^\/+/, "");
-      const target = encodeURIComponent(redirectUrl || window.location.href);
-      return `${base}/${cleanPage}?role=acheteur&type=acheteur&redirect=${target}`;
-    }
-
-    function sauvegarderEtatAvantRedirectionAcheteur(clientData) {
-      const state = {
-        produitId: window.produitIdCourant || "",
-        produit: window.produitCourant || null,
-        varianteSelectionnee: window.varianteSelectionnee || null,
-        panierVariantes: window.panierVariantes || [],
-        quantitePanierCount: window.quantitePanierCount || 1,
-        client: clientData || {
-          nom: document.getElementById('clientNom')?.value?.trim() || "",
-          tel: document.getElementById('clientTelephone')?.value?.trim() || "",
-          pays: document.getElementById('clientPays')?.value?.trim() || tr('defaultCountry'),
-          ville: document.getElementById('clientVille')?.value?.trim() || "",
-          adresse: document.getElementById('clientAdresse')?.value?.trim() || ""
-        },
-        returnUrl: window.location.href,
-        autoPayOnReturn: true,
-        ts: Date.now()
-      };
-      try { sessionStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
-      try { localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function lireEtatEnAttente() {
-      for (const store of [sessionStorage, localStorage]) {
-        try {
-          const raw = store.getItem(PENDING_CHECKOUT_KEY);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.ts && (Date.now() - parsed.ts) < 24 * 60 * 60 * 1000) {
-            return parsed;
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    function effacerEtatEnAttente() {
-      try { sessionStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
-      try { localStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) {}
-    }
-
-    function restaurerEtatSiDisponible() {
-      const pending = lireEtatEnAttente();
-      if (!pending) return false;
-
-      if (pending.produit && !window.produitCourant) {
-        window.produitCourant = pending.produit;
-        if (pending.produitId) window.produitIdCourant = pending.produitId;
-        afficherDonneesProduit(window.produitCourant);
-      }
-
-      if (Array.isArray(pending.panierVariantes) && pending.panierVariantes.length > 0) {
-        window.panierVariantes = pending.panierVariantes;
-        rendrePanierVariantes();
-        rafraichirStyleCartesVariantes();
-      }
-
-      if (pending.quantitePanierCount && pending.quantitePanierCount > 0) {
-        window.quantitePanierCount = pending.quantitePanierCount;
-        const qteEl = document.getElementById('quantitePanier');
-        if (qteEl) qteEl.innerText = String(window.quantitePanierCount);
-      }
-
-      if (pending.client) {
-        if (pending.client.nom && !document.getElementById('clientNom').value) document.getElementById('clientNom').value = pending.client.nom;
-        if (pending.client.tel && !document.getElementById('clientTelephone').value) document.getElementById('clientTelephone').value = pending.client.tel;
-        if (pending.client.pays) document.getElementById('clientPays').value = pending.client.pays;
-        if (pending.client.ville && !document.getElementById('clientVille').value) document.getElementById('clientVille').value = pending.client.ville;
-        if (pending.client.adresse && !document.getElementById('clientAdresse').value) document.getElementById('clientAdresse').value = pending.client.adresse;
-      }
-
-      calculerTotal();
-      return Boolean(pending.autoPayOnReturn);
-    }
-
-    async function verifierAcheteurDejaInscrit(clientData) {
-      try {
-        if (localStorage.getItem(BUYER_REGISTERED_FLAG_KEY) === "true" || localStorage.getItem(BUYER_PROFILE_KEY)) {
-          return true;
-        }
-      } catch (e) {}
-
-      const telClean = String(clientData?.tel || "").replace(/[^0-9]/g, "");
-      if (telClean.length >= 6) {
-        try {
-          const snap = await get(ref(db, `acheteurs/${telClean}`));
-          if (snap.exists()) return true;
-        } catch (e) {}
-      }
-
-      const emailCandidate = clientData?.email || (telClean ? `${telClean}@acheteur.dakproelite.com` : "");
-      if (emailCandidate) {
-        try {
-          const methods = await fetchSignInMethodsForEmail(auth, emailCandidate);
-          if (Array.isArray(methods) && methods.length > 0) {
-            return true;
-          }
-        } catch (e) {}
-      }
-
-      return false;
-    }
-
-    async function gererRedirectionAcheteurAuPaiement(clientData) {
-      sauvegarderEtatAvantRedirectionAcheteur(clientData);
-      const dejaInscrit = await verifierAcheteurDejaInscrit(clientData);
-
-      if (dejaInscrit) {
-        afficherToast(tr('redirectToBuyerLogin'));
-        const loginUrl = construireUrlAcheteur(BUYER_LOGIN_PATH, window.location.href);
-        window.location.assign(loginUrl);
-      } else {
-        afficherToast(tr('redirectToBuyerRegister'));
-        const registerUrl = construireUrlAcheteur(BUYER_REGISTER_PATH, window.location.href);
-        window.location.assign(registerUrl);
-      }
-    }
 
     function mettreAJourEtatConnexionUI(user) {
       const badge = document.getElementById('statutConnexionBadge');
       const connected = Boolean(user && user.uid);
       window.estConnecte = connected;
       window.currentUserUID = connected ? user.uid : null;
-
-      if (connected) {
-        try { localStorage.setItem(BUYER_REGISTERED_FLAG_KEY, "true"); } catch (e) {}
-      }
 
       if (badge) {
         if (connected) {
@@ -1267,16 +1115,6 @@
 
     onAuthStateChanged(auth, (user) => {
       mettreAJourEtatConnexionUI(user);
-      if (user && user.uid && !autoResumeHandled) {
-        autoResumeHandled = true;
-        const shouldAutoPay = restaurerEtatSiDisponible();
-        if (shouldAutoPay && !window.paiementDejaEffectue) {
-          effacerEtatEnAttente();
-          setTimeout(() => {
-            window.procederPaiementFedaPay();
-          }, 400);
-        }
-      }
     });
 
     if ("serviceWorker" in navigator) {
@@ -1697,7 +1535,7 @@
       const devise = p.devise || "FCFA";
       const prodId = window.produitIdCourant || "PROD-DEFAULT";
       const totalMontant = calculDetails.total;
-      const uid = auth.currentUser?.uid || window.currentUserUID;
+      const uid = auth.currentUser?.uid || window.currentUserUID || null;
 
       const couleursChoisies = calculDetails.articles.map(a => `${a.couleurExacte} (${a.nom} x${a.quantite})`).join(', ');
       const couleurPrincipaleExacte = calculDetails.articles[0]?.couleurExacte || window.varianteSelectionnee?.couleurExacte || tr('standardModel');
@@ -2221,14 +2059,6 @@
       const client = validerFormulaire();
       if (!client) return;
 
-      const isConnected = Boolean((auth.currentUser && auth.currentUser.uid) || (window.estConnecte && window.currentUserUID));
-      if (!isConnected) {
-        await gererRedirectionAcheteurAuPaiement(client);
-        return;
-      }
-
-      effacerEtatEnAttente();
-
       if (typeof FedaPay === 'undefined') {
         afficherToast(tr('fedapayUnavailable'));
         return;
@@ -2395,7 +2225,6 @@
       appliquerTraductionPage(currentLang);
       verifierLogoApp();
       await chargerProduitDynamique();
-      restaurerEtatSiDisponible();
       chargerAnnonceFooter();
     }
 
