@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DAKPRO ÉLITE — Dashboard Vendeur</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DAKPRO ÉLITE">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://pub-540cb77467cc4ec1b4a6326433f9bc00.r2.dev" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary-gold: #d4af37;
+      --secondary-gold: #b8860b;
+      --dark-bg: #0f172a;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --success-color: #10b981;
+      --danger-color: #ef4444;
+      --bg-light: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg-light);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .dashboard-wrap {
+      width: 100%;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    .dashboard-header {
+      background: var(--dark-bg);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      border-bottom: 3px solid var(--primary-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .dashboard-header h1 {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .dashboard-header p {
+      color: #cbd5e1;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .refresh-btn {
+      background: var(--primary-gold);
+      color: #000;
+      border: 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-btn:hover {
+      background: var(--secondary-gold);
+      color: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-card.highlight {
+      border-left: 4px solid var(--primary-gold);
+    }
+
+    .stat-card .title {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .stat-card .amount {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .content-card {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 24px;
+    }
+
+    .content-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      min-width: 700px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .prod-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1px solid var(--border-color);
+      display: block;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .status-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .action-buttons-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      border: none;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-copy {
+      background: var(--primary-gold);
+      color: #000;
+    }
+    .btn-copy:hover {
+      background: var(--secondary-gold);
+      color: #fff;
+    }
+
+    .btn-delete {
+      background: var(--danger-color);
+      color: #fff;
+    }
+    .btn-delete:hover {
+      background: #dc2626;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px !important;
+      color: var(--text-muted);
+    }
+
+    .loading {
+      opacity: .65;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .content-card { padding: 15px; }
+      .dashboard-header { padding: 16px; }
+      .dashboard-header h1 { font-size: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="dashboard-wrap">
+
+    <header class="dashboard-header">
+      <div>
+        <h1>
+          <i class="fa-solid fa-chart-line" style="color:var(--primary-gold);"></i>
+          Dashboard Vendeur <span id="vendeurNameLabel" style="font-size: 14px; opacity: 0.8; font-weight: 400;"></span>
+        </h1>
+        <p id="vendeurSubText">
+          DAKPRO ÉLITE — Suivi automatique de vos ventes, publications R2 et performances
+        </p>
+      </div>
+
+      <button class="refresh-btn" id="refreshDashboard">
+        <i class="fa-solid fa-rotate"></i> Actualiser
+      </button>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="title">Ventes du Jour</div>
+        <div class="amount" id="statVentesJour">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes de la Semaine</div>
+        <div class="amount" id="statVentesSemaine">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes du Mois</div>
+        <div class="amount" id="statVentesMois">0 FCFA</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="title">Ventes de l'Année</div>
+        <div class="amount" id="statVentesAnnee">0 FCFA</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Ventes Totales</div>
+        <div class="amount" id="statVentes">0 FCFA</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Solde Disponible</div>
+        <div class="amount" id="statSolde">0 FCFA</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Gains d'Affiliation</div>
+        <div class="amount" id="statGainsAffiliation">0 FCFA</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Mes Produits Publiés</div>
+        <div class="amount" id="statProduits">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Visiteurs / Clics</div>
+        <div class="amount" id="statVisiteurs">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="title">Commentaires</div>
+        <div class="amount" id="statCommentaires">0</div>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <h3>Aperçu des ventes (Jour, Semaine, Mois, Année, Total)</h3>
+      <div style="position:relative; height:250px; margin-top:15px;">
+        <canvas id="performanceChart"></canvas>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+        <h3>
+          <i class="fa-solid fa-list-check" style="color:var(--primary-gold);"></i>
+          Mes Publications Actives
+        </h3>
+
+        <button class="btn-action btn-copy" id="newProductBtn" style="font-size:12px; padding:8px 14px;">
+          <i class="fa-solid fa-plus"></i> Nouveau Produit
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Aperçu</th>
+              <th>Nom du Produit</th>
+              <th>Catégorie</th>
+              <th>Prix Calculé / Normal</th>
+              <th>Stock</th>
+              <th>Actions (Lien / Supprimer)</th>
+            </tr>
+          </thead>
+          <tbody id="dashboardProductsList">
+            <tr>
+              <td colspan="6" class="empty loading">
+                Chargement de vos publications...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
+      authDomain: "dakproelite.firebaseapp.com",
+      databaseURL: "https://dakproelite-default-rtdb.firebaseio.com",
+      projectId: "dakproelite",
+      storageBucket: "dakproelite.firebasestorage.app",
+      messagingSenderId: "580591769206",
+      appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
+    };
+
+    const CALCULATE_PRICE_API_URL = "https://dakpro-cj-backend-yei5.vercel.app/api/calculate-price";
+    const R2_PUBLIC_BASE_URL = "https://pub-540cb77467cc4ec1b4a6326433f9bc00.r2.dev";
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const FALLBACK_IMAGE = "https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png";
+    const DASHBOARD_CACHE_TTL_MS = 15 * 60 * 1000;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
+    let currentVendeurUid = null;
+    let performanceChartInstance = null;
+    const priceCacheMap = new Map();
+
+    function money(value) {
+      return Number(value || 0).toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    function safeText(value, fallback = '') {
+      return String(value ?? fallback)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function resolveProductMediaUrl(prod) {
+      const raw = prod?.image || prod?.imageUrl || prod?.photo || prod?.u || "";
+      const r2Key = String(prod?.r2Key || "").trim();
+
+      if (r2Key) {
+        const cleanKey = r2Key.replace(/^\/+/, "");
+        return `${R2_PUBLIC_BASE_URL}/${cleanKey}`;
+      }
+
+      if (raw) {
+        const val = String(raw).trim();
+        if (val.startsWith("data:image")) return val;
+        if (val.startsWith("http://") || val.startsWith("https://")) {
+          const idx = val.indexOf("publications/");
+          if (idx !== -1) return `${R2_PUBLIC_BASE_URL}/${val.slice(idx).replace(/^\/+/, "")}`;
+          return val.replaceAll('"', '%22').replaceAll("'", '%27');
+        }
+        return `${R2_PUBLIC_BASE_URL}/${val.replace(/^\/+/, "")}`;
+      }
+
+      return FALLBACK_IMAGE;
+    }
+
+    function calculerPrixLocalSecours(prod) {
+      const base = Number(prod?.prixPromo ?? prod?.prix ?? prod?.prixNormal ?? prod?.p ?? 0) || 0;
+      const isAff = prod?.t === "af" || prod?.tag === "aff" || prod?.isAff === true;
+      if (isAff && !prod?.prixPromo && !prod?.prix) {
+        return Math.round(base * 1.15);
+      }
+      return base;
+    }
+
+    async function calculerPrixViaBackend(prodKey, prod) {
+      const baseAmount = Number(prod?.prixPromo ?? prod?.prix ?? prod?.prixNormal ?? prod?.p ?? 0) || 0;
+      const cacheKey = `${prodKey}_${baseAmount}_${prod?.t || ""}`;
+      if (priceCacheMap.has(cacheKey)) return priceCacheMap.get(cacheKey);
+
+      const fallbackPrice = calculerPrixLocalSecours(prod);
+      if (baseAmount <= 0) {
+        priceCacheMap.set(cacheKey, fallbackPrice);
+        return fallbackPrice;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const resp = await fetch(CALCULATE_PRICE_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: prodKey,
+            vendeurUid: currentVendeurUid,
+            prixBase: baseAmount,
+            prixNormal: Number(prod?.prixNormal ?? baseAmount) || baseAmount,
+            isAffiliation: prod?.t === "af" || prod?.tag === "aff" || prod?.isAff === true,
+            categorie: prod?.categorie || "GÉNÉRAL"
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (resp.ok) {
+          const data = await resp.json().catch(() => null);
+          const computed = Number(data?.prixFinal ?? data?.finalPrice ?? data?.prix ?? data?.total ?? data?.price);
+          if (!Number.isNaN(computed) && computed > 0) {
+            priceCacheMap.set(cacheKey, computed);
+            return computed;
+          }
+        }
+      } catch (_) {}
+
+      priceCacheMap.set(cacheKey, fallbackPrice);
+      return fallbackPrice;
+    }
+
+    function appartientAuCompte(item, key, uid) {
+      if (!item || !uid) return false;
+      return (
+        item.vendeurUid === uid ||
+        item.createdBy === uid ||
+        item.aff === uid ||
+        item.affUid === uid ||
+        item.ownerUid === uid ||
+        String(key || '').startsWith(`${uid}_`) ||
+        String(key || '').startsWith(`aff_${uid}_`)
+      );
+    }
+
+    async function chargerDashboardDepuisR2(uid) {
+      const urls = [
+        `${R2_PUBLIC_BASE_URL}/boutiques/${encodeURIComponent(uid)}.json`,
+        `${R2_PUBLIC_BASE_URL}/dashboards/${encodeURIComponent(uid)}.json`
+      ];
+
+      for (const url of urls) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 4000);
+          const resp = await fetch(url, { signal: ctrl.signal, cache: "force-cache" });
+          clearTimeout(t);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          if (!data || typeof data !== "object") continue;
+
+          const rawProducts = Array.isArray(data.produits)
+            ? data.produits
+            : Array.isArray(data.items)
+              ? data.items
+              : [];
+
+          const entries = rawProducts
+            .map((p, i) => [String(p.id || p.i || p.prodKey || `r2_${i}`), p])
+            .filter(([k, p]) => p && p.actif !== false && (Object.keys(p).length > 0));
+
+          return {
+            nomBoutique: data.nomBoutique || data.nomComplet || data.nom || "",
+            stats: data.stats || {},
+            ventes: data.ventes || null,
+            entries
+          };
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function extraireTimestampCommande(order) {
+      const rawDate = order?.createdAt || order?.date || order?.timestamp || order?.updatedAt || 0;
+      if (typeof rawDate === "number") return rawDate < 1e12 ? rawDate * 1000 : rawDate;
+      const parsed = Date.parse(String(rawDate));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function extraireMontantCommande(order) {
+      const val = Number(order?.total ?? order?.montantTotal ?? order?.montant ?? order?.prixTotal ?? order?.prix ?? 0);
+      return Number.isNaN(val) ? 0 : val;
+    }
+
+    function appliquerVentesEtGraphique(ventesObj, statsFallback) {
+      const totalGlobal = Number(ventesObj?.total ?? statsFallback?.ventesTotales ?? 0);
+      const totalMois = Number(ventesObj?.mois ?? statsFallback?.ventesMois ?? totalGlobal);
+      const totalAnnee = Number(ventesObj?.annee ?? statsFallback?.ventesAnnee ?? totalGlobal);
+      const totalSemaine = Number(ventesObj?.semaine ?? statsFallback?.ventesSemaine ?? 0);
+      const totalJour = Number(ventesObj?.jour ?? statsFallback?.ventesJour ?? 0);
+
+      document.getElementById('statVentesJour').innerText = money(totalJour);
+      document.getElementById('statVentesSemaine').innerText = money(totalSemaine);
+      document.getElementById('statVentesMois').innerText = money(totalMois);
+      document.getElementById('statVentesAnnee').innerText = money(totalAnnee);
+      document.getElementById('statVentes').innerText = money(totalGlobal);
+
+      mettreAJourGraphique({ jour: totalJour, semaine: totalSemaine, mois: totalMois, annee: totalAnnee, total: totalGlobal });
+    }
+
+    function mettreAJourGraphique(ventes) {
+      const canvas = document.getElementById('performanceChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const labels = ['Jour', 'Semaine', 'Mois', 'Année', 'Total'];
+      const values = [ventes.jour, ventes.semaine, ventes.mois, ventes.annee, ventes.total];
+
+      if (performanceChartInstance) {
+        performanceChartInstance.data.datasets[0].data = values;
+        performanceChartInstance.update();
+        return;
+      }
+
+      performanceChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Ventes (FCFA)',
+            data: values,
+            backgroundColor: [
+              'rgba(212, 175, 55, 0.85)',
+              'rgba(15, 23, 42, 0.85)',
+              'rgba(16, 185, 129, 0.85)',
+              'rgba(59, 130, 246, 0.85)',
+              'rgba(184, 134, 11, 0.9)'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: true } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    async function chargerProfilVendeur(uid, nomR2 = "") {
+      if (nomR2) {
+        document.getElementById('vendeurNameLabel').innerText = `(${nomR2})`;
+        return;
+      }
+      const cacheKey = `dakpro_vendor_profile_${uid}`;
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (Date.now() - parsed.ts) < DASHBOARD_CACHE_TTL_MS && parsed.nom) {
+            document.getElementById('vendeurNameLabel').innerText = `(${parsed.nom})`;
+            return;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const snapshot = await get(ref(database, `users/${uid}`));
+        if (snapshot.exists()) {
+          const u = snapshot.val() || {};
+          const nom = u.nomComplet || u.nomBoutique || "";
+          if (nom) {
+            document.getElementById('vendeurNameLabel').innerText = `(${nom})`;
+            try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), nom })); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function chargerStatsEtVentes(uid, forceRefresh = false, r2Bundle = null) {
+      const cacheKey = `dakpro_vendor_stats_${uid}`;
+      let statsData = (r2Bundle && r2Bundle.stats) ? r2Bundle.stats : {};
+      let ventesObj = (r2Bundle && r2Bundle.ventes) ? r2Bundle.ventes : null;
+
+      if (!forceRefresh && Object.keys(statsData).length === 0) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (Date.now() - parsed.ts) < DASHBOARD_CACHE_TTL_MS && parsed.data) {
+              statsData = parsed.data.stats || {};
+              ventesObj = parsed.data.ventes || null;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!ventesObj && forceRefresh) {
+        try {
+          const snap = await get(ref(database, `vendeurs_stats/${uid}`));
+          statsData = snap.exists() ? (snap.val() || {}) : {};
+          const now = new Date();
+          const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          const startOfWeek = now.getTime() - (7 * 24 * 60 * 60 * 1000);
+          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+          const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+          let jour = 0, semaine = 0, mois = 0, annee = 0, total = 0;
+          const snapCmd = await get(ref(database, 'commandes'));
+          if (snapCmd.exists()) {
+            snapCmd.forEach((c) => {
+              const ord = c.val() || {};
+              if (!appartientAuCompte(ord, c.key, uid)) return;
+              const st = String(ord.statut || ord.status || '').toLowerCase();
+              if (st.includes('annul') || st.includes('cancel') || st.includes('echou')) return;
+              const mt = extraireMontantCommande(ord);
+              const ts = extraireTimestampCommande(ord);
+              total += mt;
+              if (ts >= startOfYear) annee += mt;
+              if (ts >= startOfMonth) mois += mt;
+              if (ts >= startOfWeek) semaine += mt;
+              if (ts >= startOfDay) jour += mt;
+            });
+          }
+          ventesObj = { jour, semaine, mois, annee, total };
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: { stats: statsData, ventes: ventesObj } }));
+          } catch (_) {}
+        } catch (_) {}
+      }
+
+      document.getElementById('statSolde').innerText = money(statsData.solde || 0);
+      document.getElementById('statGainsAffiliation').innerText = money(statsData.gainsAffiliation || 0);
+      appliquerVentesEtGraphique(ventesObj, statsData);
+    }
+
+    async function supprimerProduit(prodKey) {
+      if (!confirm("⚠️ Voulez-vous vraiment supprimer définitivement ce produit ?")) return;
+
+      try {
+        const targets = [`vendeur_publications/${prodKey}`, `publications/${prodKey}`];
+        if (currentVendeurUid) {
+          targets.push(
+            `vendeur_publications/${currentVendeurUid}_${prodKey}`,
+            `vendeur_publications/aff_${currentVendeurUid}_${prodKey}`
+          );
+        }
+        await Promise.all(targets.map((p) => remove(ref(database, p)).catch(() => {})));
+
+        if (R2_WORKER_BASE_URL && currentVendeurUid) {
+          fetch(`${R2_WORKER_BASE_URL}/delete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vendeurUid: currentVendeurUid, prodKey })
+          }).catch(() => {});
+        }
+
+        try {
+          localStorage.removeItem(`dakpro_vendor_pubs_${currentVendeurUid}`);
+          localStorage.removeItem(`dakpro_boutique_${currentVendeurUid}`);
+        } catch (_) {}
+
+        await actualiserTout(true);
+        alert("✅ Produit supprimé avec succès !");
+      } catch (error) {
+        console.error("Erreur suppression :", error);
+        alert("❌ Erreur lors de la suppression.");
+      }
+    }
+
+    window.supprimerProduit = supprimerProduit;
+
+    async function chargerMesProduits(uid, forceRefresh = false, r2Bundle = null) {
+      const tbody = document.getElementById('dashboardProductsList');
+      const cacheKey = `dakpro_vendor_pubs_${uid}`;
+      let entries = (r2Bundle && Array.isArray(r2Bundle.entries) && r2Bundle.entries.length > 0)
+        ? r2Bundle.entries
+        : null;
+
+      if (!entries && !forceRefresh) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (Date.now() - parsed.ts) < DASHBOARD_CACHE_TTL_MS && Array.isArray(parsed.entries)) {
+              entries = parsed.entries;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!entries) {
+        entries = [];
+        try {
+          const snap = await get(ref(database, 'vendeur_publications'));
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const val = child.val() || {};
+              if (appartientAuCompte(val, child.key, uid)) {
+                entries.push([child.key, val]);
+              }
+            });
+          }
+          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), entries })); } catch (_) {}
+        } catch (error) {
+          console.error('Erreur publications:', error);
+          tbody.innerHTML = `<tr><td colspan="6" class="empty">Impossible de charger vos publications.</td></tr>`;
+          return;
+        }
+      }
+
+      tbody.innerHTML = '';
+
+      const actifs = entries.filter(([k, p]) => p && p.actif !== false);
+      if (actifs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Vous n'avez encore aucune publication active.</td></tr>`;
+        mettreAJourCompteurs(0, 0, 0);
+        return;
+      }
+
+      let totalMesProduits = 0;
+      let totalVisiteurs = 0;
+      let totalCommentaires = 0;
+
+      for (const [prodKey, rawProd] of actifs) {
+        const prod = rawProd || {};
+        totalMesProduits++;
+        totalVisiteurs += Number(prod.visiteurs ?? prod.views ?? 0);
+        if (prod.commentaires) totalCommentaires += Object.keys(prod.commentaires).length;
+        else if (prod.commentairesCount) totalCommentaires += Number(prod.commentairesCount);
+
+        const mediaSrc = resolveProductMediaUrl(prod);
+        const mType = prod.mediaType || 'image';
+
+        let thumbHtml = `
+          <img
+            src="${mediaSrc}"
+            class="prod-thumb"
+            alt="${safeText(prod.nom || prod.title || 'Produit')}"
+            loading="lazy"
+            decoding="async"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          >
+        `;
+        if (mType === 'video') {
+          thumbHtml = `<video src="${mediaSrc}" class="prod-thumb" muted playsinline></video>`;
+        } else if (mType === 'document') {
+          thumbHtml = `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;background:#0f172a;color:#d4af37;"><i class="fa-solid fa-file-pdf"></i></div>`;
+        }
+
+        const prixNormalAffiche = Number(prod.prixNormal ?? prod.prix ?? prod.p ?? 0) || 0;
+        const prixCalcule = await calculerPrixViaBackend(prodKey, prod);
+        const stock = prod.stock !== undefined ? prod.stock : 100;
+        const pageProduitUrl = `${window.location.origin}/produit.html?id=${encodeURIComponent(prodKey)}&aff=${encodeURIComponent(uid)}`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${thumbHtml}</td>
+          <td>
+            <strong>${safeText(prod.nom || prod.title || 'Produit sans nom')}</strong>
+            <br>
+            <small style="color:var(--text-muted);">Auteur: ${safeText(prod.auteur || prod.vendeurNom || 'N/A')}</small>
+          </td>
+          <td><span class="status-badge" style="background:#e2e8f0; color:#334155;">${safeText(prod.categorie || 'GÉNÉRAL')}</span></td>
+          <td>
+            <strong>${money(prixCalcule)}</strong>
+            <br>
+            <small style="text-decoration: line-through; color: var(--text-muted);">${money(prixNormalAffiche)}</small>
+          </td>
+          <td><span class="status-badge status-success">${safeText(stock)} en stock</span></td>
+          <td>
+            <div class="action-buttons-group">
+              <button type="button" class="btn-action btn-copy copy-product-link"><i class="fa-solid fa-link"></i> Lien</button>
+              <button type="button" class="btn-action btn-delete" onclick="supprimerProduit('${safeText(prodKey)}')"><i class="fa-solid fa-trash"></i> Supprimer</button>
+            </div>
+          </td>
+        `;
+
+        const copyButton = tr.querySelector('.copy-product-link');
+        copyButton.addEventListener('click', () => copierLien(pageProduitUrl, copyButton));
+        tbody.appendChild(tr);
+      }
+
+      mettreAJourCompteurs(totalMesProduits, totalVisiteurs, totalCommentaires);
+    }
+
+    function mettreAJourCompteurs(produits, visiteurs, commentaires) {
+      document.getElementById('statProduits').innerText = produits;
+      document.getElementById('statVisiteurs').innerText = visiteurs;
+      document.getElementById('statCommentaires').innerText = commentaires;
+    }
+
+    async function copierLien(url, button) {
+      try {
+        await navigator.clipboard.writeText(url);
+        const original = button.innerHTML;
+        button.innerHTML = `<i class="fa-solid fa-check"></i> Copié`;
+        setTimeout(() => { button.innerHTML = original; }, 1500);
+      } catch (_) {
+        prompt('Copiez manuellement le lien du produit :', url);
+      }
+    }
+
+    async function actualiserTout(forceRefresh) {
+      if (!currentVendeurUid) return;
+      const r2Bundle = await chargerDashboardDepuisR2(currentVendeurUid);
+      await chargerProfilVendeur(currentVendeurUid, r2Bundle?.nomBoutique || "");
+      await chargerStatsEtVentes(currentVendeurUid, forceRefresh, r2Bundle);
+      await chargerMesProduits(currentVendeurUid, forceRefresh, r2Bundle);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById('dashboardProductsList').innerHTML = `<tr><td colspan="6" class="empty">Vous devez être connecté pour voir votre dashboard vendeur.</td></tr>`;
+        mettreAJourGraphique({ jour: 0, semaine: 0, mois: 0, annee: 0, total: 0 });
+        return;
+      }
+      currentVendeurUid = user.uid;
+      await actualiserTout(false);
+    });
+
+    document.getElementById('refreshDashboard').addEventListener('click', async () => {
+      if (!currentVendeurUid) {
+        alert('Veuillez vous connecter.');
+        return;
+      }
+      await actualiserTout(true);
+    });
+
+    document.getElementById('newProductBtn').addEventListener('click', () => {
+      window.location.href = 'publier.html';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      mettreAJourGraphique({ jour: 0, semaine: 0, mois: 0, annee: 0, total: 0 });
+    });
+  </script>
+
+</body>
+</html>

@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio de Publication - DAKPRO ÉLITE</title>
-  
-  <!-- FontAwesome Icons -->
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Firebase SDKs (v9 compat) -->
+
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -47,6 +45,8 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 2px solid var(--primary-gold);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .studio-header h2 {
@@ -55,6 +55,16 @@
       align-items: center;
       gap: 10px;
       color: var(--primary-gold);
+    }
+
+    .quota-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--primary-gold);
+      border: 1px solid rgba(212, 175, 55, 0.45);
     }
 
     .stepper-nav {
@@ -174,6 +184,7 @@
       font-size: 13px;
       font-weight: 700;
       color: #000;
+      white-space: nowrap;
     }
 
     .actions-footer {
@@ -222,15 +233,14 @@
     .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   </style>
 </head>
-<body>
+<body data-module="vendeur-publication.html">
 
   <div class="studio-container">
     <div class="studio-header">
       <h2><i class="fa-brands fa-youtube"></i> Studio de Publication DAKPRO ÉLITE</h2>
-      <span style="font-size: 12px; opacity: 0.8;">Support Fichiers Volumineux</span>
+      <span class="quota-badge" id="quotaBadge">Quota : vérification...</span>
     </div>
 
-    <!-- Stepper Navigation -->
     <div class="stepper-nav">
       <button class="step-btn active" id="tabStep1" type="button" onclick="switchStep(1)">
         <i class="fa-solid fa-file-video"></i> 1. Média
@@ -247,14 +257,14 @@
       <div id="statusAlert" class="alert"></div>
 
       <form id="formStudio" onsubmit="publierRessource(event)">
-        
-        <!-- ÉTAPE 1 : SÉLECTION MÉDIA -->
+
+        <!-- ÉTAPE 1 -->
         <div class="step-panel active" id="panelStep1">
           <div class="upload-dropzone" onclick="document.getElementById('pInputMedia').click()">
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <h3>Sélectionnez votre vidéo, image ou document</h3>
             <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
-              Cliquez pour parcourir vos fichiers
+              Envoi direct vers Cloudflare R2 (économie Realtime Database)
             </p>
             <input type="file" id="pInputMedia" accept="image/*,video/*,.pdf,.doc,.docx" style="display:none" onchange="handleFileSelection(event)">
           </div>
@@ -264,7 +274,6 @@
             <input type="url" id="pUrlMediaDirect" placeholder="https://exemple.com/fichier.mp4" style="margin-top: 8px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);" oninput="handleUrlInput(this.value)">
           </div>
 
-          <!-- Zone Aperçu -->
           <div id="previewContainer" style="display:none;">
             <div class="media-preview-box">
               <img id="previewImage" style="display:none;" alt="Aperçu">
@@ -283,7 +292,7 @@
           </div>
         </div>
 
-        <!-- ÉTAPE 2 : DÉTAILS -->
+        <!-- ÉTAPE 2 -->
         <div class="step-panel" id="panelStep2">
           <div class="form-grid">
             <div class="form-group">
@@ -300,53 +309,39 @@
               <label for="pCategorie">Catégorie</label>
               <select id="pCategorie" required>
                 <option value="" disabled selected>-- Choisir une catégorie --</option>
-                
-                <!-- Produits Numériques & Formations -->
                 <optgroup label="Produits Numériques & Savoir">
                   <option value="FORMATIONS">Formations Vidéo & Cours en Ligne</option>
                   <option value="EBOOKS_DOCUMENTS">E-books, Épreuves & Documents</option>
                   <option value="LOGICIELS_APPLICATIONS">Logiciels, Scripts & Apps</option>
                 </optgroup>
-
-                <!-- Électronique & High-Tech -->
                 <optgroup label="Électronique & High-Tech">
                   <option value="TELEPHONIE_SMARTPHONES">Téléphones, Smartphones & Tablettes</option>
                   <option value="INFORMATIQUE_ORDINATEURS">Informatique, Laptops & Accessoires</option>
                   <option value="TV_AUDIO_SON">TV, Home Cinéma & Équipement Audio</option>
                   <option value="JEUX_CONSOLE">Jeux Vidéo & Consoles</option>
                 </optgroup>
-
-                <!-- Mode & Accessoires -->
-                <optgroup label="Mode & Habillements">
+                <optgroup label="Mode & Accessoires">
                   <option value="MODE_CHAUSSURES_CUIR">Chaussures & Maroquinerie de Luxe</option>
                   <option value="MODE_HOMME">Mode Homme (Vêtements & Accessoires)</option>
                   <option value="MODE_FEMME">Mode Femme (Robes, Sacs & Bijoux)</option>
                   <option value="MODE_BEAUTE_COSMETIQUE">Soins, Beauté & Parfumerie</option>
                   <option value="MONTRES_BIJOUX">Montres, Bijoux & Horlogerie</option>
                 </optgroup>
-
-                <!-- Maison, Cuisine & Électroménager -->
                 <optgroup label="Maison & Électroménager">
                   <option value="ELECTROMENAGER">Électroménager & Cuisine</option>
                   <option value="MAISON_DECORATION">Meubles, Déco & Literie</option>
                   <option value="BRICOLAGE_OUTILLAGE">Bricolage, Outillage & Jardin</option>
                 </optgroup>
-
-                <!-- Équipements & Fournitures Industrielles -->
                 <optgroup label="Fournitures & Industrie">
                   <option value="FOURNITURES_BUREAU">Fournitures de Bureau & Papeterie</option>
                   <option value="EQUIPEMENT_INDUSTRIEL">Équipements & Matériel Pro</option>
                   <option value="AUTO_MOTO_PIECES">Véhicules, Pièces Auto & Moto</option>
                 </optgroup>
-
-                <!-- Santé, Sport & Loisirs -->
                 <optgroup label="Santé, Sport & Loisirs">
                   <option value="SPORTS_FITNESS">Sports, Fitness & Plein air</option>
                   <option value="SANTE_PARAPHARMACIE">Santé, Bien-être & Compléments</option>
                   <option value="JOUETS_ENFANTS">Jouets, Bébés & Puériculture</option>
                 </optgroup>
-
-                <!-- Divers -->
                 <optgroup label="Autres Services">
                   <option value="SERVICES_PRESTATIONS">Services & Prestations</option>
                   <option value="DIVERS">Autres / Divers</option>
@@ -386,7 +381,7 @@
           </div>
         </div>
 
-        <!-- ÉTAPE 3 : VISIBILITÉ & ENVOI -->
+        <!-- ÉTAPE 3 -->
         <div class="step-panel" id="panelStep3">
           <div class="form-grid">
             <div class="form-group">
@@ -400,13 +395,13 @@
             </div>
           </div>
 
-          <!-- Progression Visible à l'Étape 3 -->
           <div class="progress-wrapper" id="progressWrapper">
             <div class="progress-bar-fill" id="progressBar"></div>
             <div class="progress-text" id="progressText">0% (0 Mo / 0 Mo)</div>
           </div>
 
           <input type="hidden" id="finalMediaUrlHolder">
+          <input type="hidden" id="finalR2KeyHolder">
           <input type="hidden" id="mediaTypeHolder" value="image">
 
           <div class="actions-footer">
@@ -422,6 +417,7 @@
   </div>
 
   <script>
+    const MODULE_NAME = "vendeur-publication.html";
     const firebaseConfig = {
       apiKey: "AIzaSyDR7INHKaazaqZt-xIcjk10JFiy58uXKO8",
       authDomain: "dakproelite.firebaseapp.com",
@@ -432,6 +428,13 @@
       appId: "1:580591769206:web:9dc5fc1ba7d6db46087157"
     };
 
+    const VIP_EMAIL = "ongdjob2023@gmail.com";
+    const FREE_ARTICLE_LIMIT = 4;
+    const R2_BUCKET_NAME = "dakproelite-stockage";
+    const R2_PUBLIC_BASE_URL = "https://pub-540cb77467cc4ec1b4a6326433f9bc00.r2.dev";
+    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
+    const ABONNEMENT_PAGE = "abonnement.html";
+
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
@@ -440,11 +443,11 @@
 
     let selectedFile = null;
     let currentObjectUrl = null;
+    let currentQuotaInfo = { isVip: false, count: 0, limit: FREE_ARTICLE_LIMIT, expired: false };
 
     function switchStep(stepNumber) {
       document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
-
       document.getElementById(`panelStep${stepNumber}`).classList.add('active');
       document.getElementById(`tabStep${stepNumber}`).classList.add('active');
     }
@@ -458,8 +461,7 @@
     }
 
     function resetAlert() {
-      const alertBox = document.getElementById('statusAlert');
-      alertBox.style.display = 'none';
+      document.getElementById('statusAlert').style.display = 'none';
     }
 
     function resetPreviews() {
@@ -481,11 +483,11 @@
       selectedFile = file;
       document.getElementById('pUrlMediaDirect').value = '';
       document.getElementById('finalMediaUrlHolder').value = '';
+      document.getElementById('finalR2KeyHolder').value = '';
       resetPreviews();
 
       document.getElementById('previewContainer').style.display = 'block';
       const holderType = document.getElementById('mediaTypeHolder');
-
       currentObjectUrl = URL.createObjectURL(file);
 
       if (file.type.startsWith('image/')) {
@@ -510,6 +512,7 @@
       resetAlert();
       url = url.trim();
       selectedFile = null;
+      document.getElementById('finalR2KeyHolder').value = '';
       resetPreviews();
       if (!url) return;
 
@@ -529,6 +532,130 @@
         img.src = url;
         img.style.display = 'block';
       }
+    }
+
+    function resolvePlanLimit(sub) {
+      if (!sub) return FREE_ARTICLE_LIMIT;
+      const explicitLimit = Number(sub.limiteArticles || sub.maxArticles || sub.quota || 0);
+      if (explicitLimit > 0) return Math.min(explicitLimit, 4000);
+      const plan = String(sub.plan || sub.palier || "").toLowerCase();
+      if (plan.includes("4000") || plan.includes("100000") || plan.includes("illimite")) return 4000;
+      if (plan.includes("300") || plan.includes("20000")) return 300;
+      if (plan.includes("20") || plan.includes("10000")) return 20;
+      if (plan.includes("10") || plan.includes("2000")) return 10;
+      return FREE_ARTICLE_LIMIT;
+    }
+
+    async function verifierQuotaAbonnement(user) {
+      const badge = document.getElementById('quotaBadge');
+      const email = String(user?.email || "").trim().toLowerCase();
+
+      if (email === VIP_EMAIL) {
+        currentQuotaInfo = { isVip: true, count: 0, limit: Infinity, expired: false };
+        badge.innerText = "Quota : Illimité (VIP)";
+        return currentQuotaInfo;
+      }
+
+      const uid = user?.uid || "";
+      let count = 0;
+      try {
+        const snap = await db.ref('vendeur_publications').orderByChild('vendeurUid').equalTo(uid).once('value');
+        if (snap.exists()) {
+          snap.forEach(c => {
+            const v = c.val() || {};
+            if (v.actif !== false) count++;
+          });
+        }
+      } catch (_) {}
+
+      let sub = null;
+      try {
+        const subSnap = await db.ref(`abonnements/${uid}`).once('value');
+        if (subSnap.exists()) sub = subSnap.val() || null;
+      } catch (_) {}
+
+      const now = Date.now();
+      const expiresAt = Number(sub?.expiresAt || sub?.expireAt || 0);
+      const hasPaidSub = Boolean(sub && (sub.actif !== false));
+      const expired = Boolean(sub && expiresAt > 0 && expiresAt <= now);
+      const limit = hasPaidSub && !expired ? resolvePlanLimit(sub) : FREE_ARTICLE_LIMIT;
+
+      currentQuotaInfo = { isVip: false, count, limit, expired };
+      badge.innerText = expired
+        ? "Abonnement expiré"
+        : `Quota : ${count} / ${limit} articles`;
+
+      return currentQuotaInfo;
+    }
+
+    async function uploadToR2(file, key, onProgress) {
+      const totalMb = (file.size / (1024 * 1024)).toFixed(2);
+      onProgress(10, `Signature R2 (0 / ${totalMb} Mo)...`);
+
+      const signResp = await fetch(`${R2_WORKER_BASE_URL}/sign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bucket: R2_BUCKET_NAME,
+          key,
+          contentType: file.type || "application/octet-stream"
+        })
+      });
+
+      if (!signResp.ok) {
+        throw new Error("Signature R2 indisponible.");
+      }
+
+      const signData = await signResp.json();
+      const uploadUrl = signData.uploadUrl || signData.url;
+      if (!uploadUrl) {
+        throw new Error("URL signée R2 manquante.");
+      }
+
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", uploadUrl, true);
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+            const curMb = (ev.loaded / (1024 * 1024)).toFixed(2);
+            onProgress(pct, `${pct}% (${curMb} Mo / ${totalMb} Mo)`);
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error(`Échec upload R2 (${xhr.status})`));
+        };
+        xhr.onerror = () => reject(new Error("Erreur réseau R2."));
+        xhr.send(file);
+      });
+
+      onProgress(100, `100% (${totalMb} Mo / ${totalMb} Mo)`);
+      return signData.publicUrl || `${R2_PUBLIC_BASE_URL}/${key}`;
+    }
+
+    async function uploadToFirebaseStorageFallback(file, key, onProgress) {
+      const totalMb = (file.size / (1024 * 1024)).toFixed(2);
+      const storageRef = storage.ref().child(key);
+      const uploadTask = storageRef.put(file, { contentType: file.type || 'application/octet-stream' });
+
+      return await new Promise((resolve, reject) => {
+        uploadTask.on(
+          firebase.storage.TaskEvent.STATE_CHANGED,
+          (snapshot) => {
+            if (snapshot.totalBytes > 0) {
+              const pct = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              const curMb = (snapshot.bytesTransferred / (1024 * 1024)).toFixed(2);
+              onProgress(pct, `${pct.toFixed(0)}% (${curMb} Mo / ${totalMb} Mo)`);
+            }
+          },
+          (err) => reject(err),
+          async () => resolve(await uploadTask.snapshot.ref.getDownloadURL())
+        );
+      });
     }
 
     async function publierRessource(event) {
@@ -553,118 +680,120 @@
         if (!firebase.auth().currentUser) {
           await firebase.auth().signInAnonymously().catch(() => {});
         }
+        const currentUser = firebase.auth().currentUser;
+        const quota = await verifierQuotaAbonnement(currentUser);
+
+        if (!quota.isVip) {
+          if (quota.expired) {
+            showAlert("Votre abonnement a expiré. Redirection vers la page d'abonnement...", "error");
+            setTimeout(() => { window.location.href = ABONNEMENT_PAGE; }, 1200);
+            return;
+          }
+          if (quota.count >= quota.limit) {
+            showAlert(`Limite atteinte (${quota.count}/${quota.limit} articles). Redirection vers l'abonnement...`, "error");
+            setTimeout(() => { window.location.href = ABONNEMENT_PAGE; }, 1200);
+            return;
+          }
+        }
 
         let finalUrl = document.getElementById('finalMediaUrlHolder').value;
+        let r2Key = document.getElementById('finalR2KeyHolder').value || "";
         const mediaType = document.getElementById('mediaTypeHolder').value;
 
         if (selectedFile) {
           progressWrapper.style.display = 'block';
           progressBar.style.width = '0%';
-          
-          const totalMb = (selectedFile.size / (1024 * 1024)).toFixed(2);
-          progressText.innerText = `Préparation de l'envoi (0 / ${totalMb} Mo)...`;
 
-          let folderName = mediaType === 'video' ? 'videos' : (mediaType === 'document' ? 'documents' : 'images');
-          const ext = selectedFile.name.substring(selectedFile.name.lastIndexOf('.'));
-          const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}${ext}`;
-          
-          const storageRef = storage.ref().child(`${folderName}/${fileName}`);
-          
-          const metadata = {
-            contentType: selectedFile.type || 'application/octet-stream'
+          const folderName = mediaType === 'video' ? 'videos' : (mediaType === 'document' ? 'documents' : 'images');
+          const ext = selectedFile.name.includes('.')
+            ? selectedFile.name.substring(selectedFile.name.lastIndexOf('.'))
+            : '';
+          r2Key = `publications/${folderName}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}${ext}`;
+
+          const onProg = (pct, label) => {
+            progressBar.style.width = `${Number(pct).toFixed(1)}%`;
+            progressText.innerText = label;
           };
 
-          const uploadTask = storageRef.put(selectedFile, metadata);
-
-          finalUrl = await new Promise((resolve, reject) => {
-            uploadTask.on(
-              firebase.storage.TaskEvent.STATE_CHANGED,
-              (snapshot) => {
-                const bytesTransferred = snapshot.bytesTransferred;
-                const totalBytes = snapshot.totalBytes;
-
-                if (totalBytes > 0) {
-                  const progress = (bytesTransferred / totalBytes) * 100;
-                  const currentMb = (bytesTransferred / (1024 * 1024)).toFixed(2);
-                  
-                  progressBar.style.width = `${progress.toFixed(1)}%`;
-                  progressText.innerText = `${progress.toFixed(0)}% (${currentMb} Mo / ${totalMb} Mo)`;
-
-                  switch (snapshot.state) {
-                    case firebase.storage.TaskState.PAUSED:
-                      progressText.innerText += ' - Suspendu';
-                      break;
-                    case firebase.storage.TaskState.RUNNING:
-                      break;
-                  }
-                }
-              },
-              (error) => {
-                let msg = "Erreur de téléversement : ";
-                switch (error.code) {
-                  case 'storage/unauthorized':
-                    msg += "Accès refusé. Vérifiez vos règles Firebase Storage.";
-                    break;
-                  case 'storage/canceled':
-                    msg += "Envoi annulé par l'utilisateur.";
-                    break;
-                  case 'storage/retry-limit-exceeded':
-                    msg += "Délai dépassé. Connexion réseau trop lente.";
-                    break;
-                  default:
-                    msg += error.message || "Erreur réseau lors de l'envoi.";
-                    break;
-                }
-                reject(new Error(msg));
-              },
-              async () => {
-                try {
-                  const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
-                  resolve(downloadURL);
-                } catch (err) {
-                  reject(err);
-                }
-              }
-            );
-          });
+          try {
+            finalUrl = await uploadToR2(selectedFile, r2Key, onProg);
+          } catch (_) {
+            finalUrl = await uploadToFirebaseStorageFallback(selectedFile, r2Key, onProg);
+          }
         }
 
         if (!finalUrl) {
           throw new Error("Veuillez sélectionner un fichier ou renseigner une URL valide.");
         }
 
-        const currentUser = firebase.auth().currentUser;
         const vendorUid = currentUser ? currentUser.uid : "bi7zhxqoYfY3TyZ7dMJuj2yhsx82";
-
         const maintenant = new Date();
-        const dateLisible = maintenant.toLocaleDateString('fr-FR');
-        const heureLisible = maintenant.toLocaleTimeString('fr-FR');
+        const prixNormal = Number(document.getElementById('pPrixNormal').value) || 0;
+        const prixPromo = Number(document.getElementById('pPrixPromo').value) || prixNormal;
+        const nom = document.getElementById('pNom').value.trim();
+        const auteur = document.getElementById('pAuteur').value.trim();
+        const categorie = document.getElementById('pCategorie').value;
+        const type = document.getElementById('pType').value;
+        const stock = Number(document.getElementById('pStock').value) || 0;
+        const description = document.getElementById('pDescription').value.trim();
+        const phone = document.getElementById('pVendeurPhone').value.trim();
 
         const newRef = db.ref('publications').push();
-        await newRef.set({
-          id: newRef.key,
-          nom: document.getElementById('pNom').value.trim(),
-          auteur: document.getElementById('pAuteur').value.trim(),
-          vendeurNom: document.getElementById('pAuteur').value.trim(),
-          vendeurPhone: document.getElementById('pVendeurPhone').value.trim(),
-          vendeurUid: vendorUid,
-          categorie: document.getElementById('pCategorie').value,
-          type: document.getElementById('pType').value,
-          prix: Number(document.getElementById('pPrixPromo').value) || Number(document.getElementById('pPrixNormal').value),
-          prixNormal: Number(document.getElementById('pPrixNormal').value),
-          prixPromo: Number(document.getElementById('pPrixPromo').value) || Number(document.getElementById('pPrixNormal').value),
-          stock: Number(document.getElementById('pStock').value) || 0,
-          description: document.getElementById('pDescription').value.trim(),
-          image: finalUrl,
-          imageUrl: finalUrl,
-          mediaUrl: finalUrl,
-          mediaType: mediaType,
-          createdAt: maintenant.getTime(),
-          datePublication: dateLisible,
-          heurePublication: heureLisible
-        });
+        const pubId = newRef.key;
 
-        showAlert(`Publication réussie avec succès !`, 'success');
+        const pubData = {
+          id: pubId,
+          nom,
+          auteur,
+          vendeurNom: auteur,
+          vendeurPhone: phone,
+          vendeurUid: vendorUid,
+          categorie,
+          type,
+          prix: prixPromo,
+          prixNormal,
+          prixPromo,
+          stock,
+          description: description.slice(0, 280),
+          image: finalUrl,
+          r2Key,
+          mediaType,
+          actif: true,
+          module: MODULE_NAME,
+          createdAt: maintenant.getTime(),
+          datePublication: maintenant.toLocaleDateString('fr-FR')
+        };
+
+        const lightVendorEntry = {
+          i: pubId,
+          id: pubId,
+          nom,
+          vendeurUid: vendorUid,
+          aff: vendorUid,
+          categorie,
+          prix: prixPromo,
+          prixNormal,
+          u: finalUrl,
+          r2Key,
+          mediaType,
+          actif: true,
+          createdAt: maintenant.getTime()
+        };
+
+        await Promise.all([
+          newRef.set(pubData),
+          db.ref(`vendeur_publications/${vendorUid}_${pubId}`).set(lightVendorEntry)
+        ]);
+
+        fetch(`${R2_WORKER_BASE_URL}/boutique-sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ vendeurUid: vendorUid, produit: lightVendorEntry })
+        }).catch(() => {});
+
+        await verifierQuotaAbonnement(currentUser);
+        showAlert("Publication réussie sur R2 et indexée dans vendeur_publications !", "success");
+
         form.reset();
         resetPreviews();
         selectedFile = null;
@@ -672,12 +801,23 @@
         switchStep(1);
 
       } catch (err) {
-        showAlert(err.message, 'error');
+        showAlert(err.message || "Erreur lors de la publication.", "error");
       } finally {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Publier maintenant`;
       }
     }
+
+    firebase.auth().onAuthStateChanged(async (user) => {
+      if (user) {
+        if (user.email) {
+          document.getElementById('pAuteur').value ||= user.displayName || "";
+        }
+        await verifierQuotaAbonnement(user);
+      } else {
+        document.getElementById('quotaBadge').innerText = `Quota : max ${FREE_ARTICLE_LIMIT} (gratuit)`;
+      }
+    });
   </script>
 </body>
 </html>
