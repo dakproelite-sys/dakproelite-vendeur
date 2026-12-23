@@ -174,8 +174,27 @@
     .btn-publish-bulk:hover { background: #059669; }
     .btn-publish-bulk:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .category-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .cat-pill { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-main); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .cat-pill:hover { border-color: var(--primary-gold); }
     .cat-pill.active { background: var(--dark-bg); color: var(--primary-gold); border-color: var(--dark-bg); }
 
@@ -289,7 +308,7 @@
       <div class="category-pills" id="categoryPillsContainer"></div>
 
       <div id="affiliationProductsList">
-        <div style="text-align:center; padding: 24px;">Chargement des catégories depuis R2...</div>
+        <div style="text-align:center; padding: 24px;">Chargement de la catégorie...</div>
       </div>
     </section>
   </main>
@@ -311,40 +330,19 @@
 
     const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_PUBLIC_BASE_URL = "https://pub-540cb77467cc4ec1b4a6326433f9bc00.r2.dev";
-    const R2_CATALOG_JSON_PATH = "catalog/index.json";
-    const R2_CATEGORY_PREFIX = "catalog/categories";
     const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
     const FALLBACK_THUMB = "https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png";
 
-    // Toutes les catégories connues de l'application (pour afficher les pilules même avant chargement partiel)
     const KNOWN_CATEGORIES = [
-      "FORMATIONS",
-      "EBOOKS_DOCUMENTS",
-      "LOGICIELS_APPLICATIONS",
-      "TELEPHONIE_SMARTPHONES",
-      "INFORMATIQUE_ORDINATEURS",
-      "TV_AUDIO_SON",
-      "JEUX_CONSOLE",
-      "MODE_CHAUSSURES_CUIR",
-      "MODE_HOMME",
-      "MODE_FEMME",
-      "MODE_BEAUTE_COSMETIQUE",
-      "MONTRES_BIJOUX",
-      "ELECTROMENAGER",
-      "MAISON_DECORATION",
-      "BRICOLAGE_OUTILLAGE",
-      "FOURNITURES_BUREAU",
-      "EQUIPEMENT_INDUSTRIEL",
-      "AUTO_MOTO_PIECES",
-      "SPORTS_FITNESS",
-      "SANTE_PARAPHARMACIE",
-      "JOUETS_ENFANTS",
-      "SERVICES_PRESTATIONS",
-      "DIVERS"
+      "FORMATIONS", "EBOOKS_DOCUMENTS", "LOGICIELS_APPLICATIONS", "TELEPHONIE_SMARTPHONES",
+      "INFORMATIQUE_ORDINATEURS", "TV_AUDIO_SON", "JEUX_CONSOLE", "MODE_CHAUSSURES_CUIR",
+      "MODE_HOMME", "MODE_FEMME", "MODE_BEAUTE_COSMETIQUE", "MONTRES_BIJOUX",
+      "ELECTROMENAGER", "MAISON_DECORATION", "BRICOLAGE_OUTILLAGE", "FOURNITURES_BUREAU",
+      "EQUIPEMENT_INDUSTRIEL", "AUTO_MOTO_PIECES", "SPORTS_FITNESS", "SANTE_PARAPHARMACIE",
+      "JOUETS_ENFANTS", "SERVICES_PRESTATIONS", "DIVERS"
     ];
 
-    const CATALOG_CACHE_KEY = "dakpro_aff_catalog_r2_v9";
-    const CATALOG_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+    const CAT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
     const MAX_R2_PAYLOAD_BYTES = 512 * 1024;
     const INITIAL_CATEGORIES_VISIBLE = 1;
 
@@ -368,12 +366,11 @@
     let allCatalogList = [];
     let categoryCountsMap = {};
     const loadedCategoriesSet = new Set();
-    let categoryViewMode = "SINGLE"; // SINGLE (une seule catégorie chargée/affichée) | PROGRESSIVE | ALL
+    let categoryViewMode = "SINGLE";
     let selectedCategoryFilter = KNOWN_CATEGORIES[0];
     let visibleCategoriesCount = INITIAL_CATEGORIES_VISIBLE;
     const busyKeys = new Set();
     let isBatchPublishing = false;
-    let inFlightCatalogPromise = null;
     let isLoadingCategory = false;
 
     document.getElementById('currentDate').innerText = new Date().toLocaleDateString('fr-FR', {
@@ -394,6 +391,32 @@
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "") || "divers";
+    }
+
+    function lireCacheCategorie(catName) {
+      try {
+        const raw = localStorage.getItem(`dakpro_aff_cat_${slugifyCategory(catName)}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items)) return null;
+        if (parsed.timestamp && (Date.now() - parsed.timestamp) > CAT_CACHE_TTL_MS) return null;
+        return parsed.items;
+      } catch (_) { return null; }
+    }
+
+    function ecrireCacheCategorie(catName, items) {
+      try {
+        const compact = (items || []).map((it) => {
+          const copy = Object.assign({}, it);
+          if (typeof copy.image === "string" && copy.image.startsWith("data:")) copy.image = "";
+          if (typeof copy.imageUrl === "string" && copy.imageUrl.startsWith("data:")) copy.imageUrl = "";
+          return copy;
+        });
+        localStorage.setItem(`dakpro_aff_cat_${slugifyCategory(catName)}`, JSON.stringify({
+          timestamp: Date.now(),
+          items: compact
+        }));
+      } catch (_) {}
     }
 
     function isWorkerSignerUrl(u) {
@@ -466,33 +489,6 @@
 
     function getVpKey(uid, prodKey) { return `${uid}_${prodKey}`; }
     function getPublishedCacheKey(uid) { return `dakpro_aff_published_${uid}`; }
-
-    function lireCacheCatalogue() {
-      try {
-        const raw = localStorage.getItem(CATALOG_CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.items)) return null;
-        if (parsed.timestamp && (Date.now() - parsed.timestamp) > CATALOG_CACHE_TTL_MS) return null;
-        return parsed;
-      } catch (_) { return null; }
-    }
-
-    function ecrireCacheCatalogue(items, counts = null) {
-      try {
-        const sanitized = (items || []).map((it) => {
-          const copy = Object.assign({}, it);
-          if (typeof copy.image === "string" && copy.image.startsWith("data:")) copy.image = "";
-          if (typeof copy.imageUrl === "string" && copy.imageUrl.startsWith("data:")) copy.imageUrl = "";
-          return copy;
-        });
-        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
-          timestamp: Date.now(),
-          items: sanitized,
-          counts: counts || categoryCountsMap
-        }));
-      } catch (_) {}
-    }
 
     function lirePublicationsLocales(uid) {
       try {
@@ -582,7 +578,8 @@
 
       await chargerProfilVendeur(user.uid);
       await chargerPublicationsVendeur(user.uid);
-      await initialiserCatalogueR2(false);
+      rendreCatalogueParCategorie();
+      await chargerCategorie(selectedCategoryFilter, false);
       mettreAJourCompteurBoutique();
       mettreAJourResumeSelection();
     });
@@ -811,7 +808,7 @@
     };
 
     window.publierCategorie = async function(catName) {
-      await chargerCategorieDepuisR2(catName, false);
+      await chargerCategorie(catName, false);
       const itemsInCat = allCatalogList.filter((item) => item.categorieProd === catName);
       const checkedInCat = itemsInCat.filter((item) => selectedForPublishSet.has(item.prodKey));
       await executerPublicationLot((checkedInCat.length > 0 ? checkedInCat : itemsInCat).map((i) => i.prodKey));
@@ -849,11 +846,22 @@
     }
 
     function extraireCategorie(prod) {
-      return String(prod.categorie || prod.sousCategorie || prod.category || prod.cat || "DIVERS").trim() || "DIVERS";
+      const raw = String(
+        prod.categorie || prod.sousCategorie || prod.category || prod.cat || prod.categorieSlug || "DIVERS"
+      ).trim();
+      const upper = raw.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      return KNOWN_CATEGORIES.includes(upper) ? upper : (raw || "DIVERS");
+    }
+
+    function estActif(val) {
+      if (!val || typeof val !== "object") return false;
+      if (val.actif === false || val.publie === false || val.archive === true || val.supprime === true) return false;
+      if (val.tag === "aff" || val.t === "af") return false;
+      return true;
     }
 
     function normaliserProduitCatalogue(rawKey, prod) {
-      if (!prod || prod.tag === "aff" || prod.t === "af") return null;
+      if (!estActif(prod)) return null;
       const prodKey = String(prod.id || prod.pubId || rawKey || "");
       if (!prodKey) return null;
 
@@ -887,11 +895,8 @@
       };
     }
 
-    function fusionnerProduitsCatalogue(rawItems, countsFromIndex = null) {
-      if (countsFromIndex && typeof countsFromIndex === "object") {
-        categoryCountsMap = Object.assign({}, categoryCountsMap, countsFromIndex);
-      }
-
+    function fusionnerProduitsCategorie(catName, rawItems) {
+      const normalized = [];
       (rawItems || []).forEach((raw) => {
         const itemObj = normaliserProduitCatalogue(raw.id || raw.prodKey, raw);
         if (!itemObj) return;
@@ -899,7 +904,10 @@
         const idx = allCatalogList.findIndex((p) => p.prodKey === itemObj.prodKey);
         if (idx >= 0) allCatalogList[idx] = itemObj;
         else allCatalogList.push(itemObj);
+        normalized.push(itemObj);
       });
+      categoryCountsMap[catName] = normalized.length;
+      return normalized;
     }
 
     function construireLigneProduit(prodData) {
@@ -943,8 +951,7 @@
 
     function getOrderedCategories() {
       const fromProducts = allCatalogList.map((item) => item.categorieProd);
-      const fromCounts = Object.keys(categoryCountsMap || {});
-      const merged = Array.from(new Set([...KNOWN_CATEGORIES, ...fromCounts, ...fromProducts]));
+      const merged = Array.from(new Set([...KNOWN_CATEGORIES, ...fromProducts]));
       return merged.sort((a, b) => {
         const ia = KNOWN_CATEGORIES.indexOf(a);
         const ib = KNOWN_CATEGORIES.indexOf(b);
@@ -958,11 +965,6 @@
     function getActiveCategoryName(orderedCategories) {
       if (selectedCategoryFilter && orderedCategories.includes(selectedCategoryFilter)) return selectedCategoryFilter;
       return orderedCategories[0] || null;
-    }
-
-    function getCategoryCount(catName) {
-      if (typeof categoryCountsMap[catName] === "number") return categoryCountsMap[catName];
-      return allCatalogList.filter((item) => item.categorieProd === catName).length;
     }
 
     function getCurrentlyDisplayedProducts() {
@@ -981,7 +983,9 @@
       if (!pillsContainer) return;
       const activeCat = getActiveCategoryName(categories);
       pillsContainer.innerHTML = categories.map((catName) => {
-        const countInCat = getCategoryCount(catName);
+        const countInCat = typeof categoryCountsMap[catName] === "number"
+          ? categoryCountsMap[catName]
+          : allCatalogList.filter((item) => item.categorieProd === catName).length;
         const isActive = categoryViewMode === "SINGLE" && activeCat === catName;
         const encodedCat = encodeURIComponent(catName);
         return `<button type="button" class="${isActive ? "cat-pill active" : "cat-pill"}" onclick="window.selectionnerCategorie(decodeURIComponent('${encodedCat}'))">${catName} (${countInCat})</button>`;
@@ -1023,8 +1027,8 @@
         const activeCat = categoriesToRender[0] || "";
         container.innerHTML = `
           <div style="text-align:center; padding: 24px; color: var(--text-muted);">
-            Aucun produit chargé pour ${activeCat ? `<strong>${activeCat}</strong>` : "cette sélection"}.
-            ${activeCat ? `<div style="margin-top:10px;"><button type="button" class="btn-sync-r2" onclick="window.forcerActualisationCategorie()"><i class="fa-solid fa-rotate"></i> Recharger depuis R2</button></div>` : ""}
+            Aucun produit dans <strong>${activeCat || "cette catégorie"}</strong>.
+            ${activeCat ? `<div style="margin-top:10px;"><button type="button" class="btn-sync-r2" onclick="window.forcerActualisationCategorie()"><i class="fa-solid fa-rotate"></i> Actualiser cette catégorie</button></div>` : ""}
           </div>
         `;
         return;
@@ -1095,57 +1099,60 @@
       mettreAJourCompteurBoutique();
     }
 
-    async function chargerIndexR2(forceRefresh = false) {
-      const resp = await fetch(`${R2_PUBLIC_BASE_URL}/${R2_CATALOG_JSON_PATH}`, {
-        cache: forceRefresh ? "no-store" : "force-cache"
-      });
-      if (!resp.ok) return { counts: {}, items: [] };
-      const data = await resp.json();
-      const counts = (data && typeof data.counts === "object") ? data.counts : {};
-      const rawList = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.items) ? data.items
-        : Array.isArray(data?.produits) ? data.produits
-        : [];
-      return { counts, items: rawList };
-    }
-
-    async function chargerCategorieDepuisR2(catName, forceRefresh = false) {
+    async function chargerCategorie(catName, forceRefresh = false) {
       if (!catName) return [];
       const slug = slugifyCategory(catName);
-      if (!forceRefresh && loadedCategoriesSet.has(slug)) {
-        return allCatalogList.filter((i) => i.categorieProd === catName);
+
+      if (!forceRefresh) {
+        const cached = lireCacheCategorie(catName);
+        if (cached && cached.length > 0) {
+          fusionnerProduitsCategorie(catName, cached);
+          loadedCategoriesSet.add(slug);
+          rendreCatalogueParCategorie();
+          return cached;
+        }
+        if (loadedCategoriesSet.has(slug)) {
+          return allCatalogList.filter((i) => i.categorieProd === catName);
+        }
       }
 
       isLoadingCategory = true;
       rendreCatalogueParCategorie();
+
       try {
-        // 1) Fichier R2 dédié à la catégorie (faible bande passante)
-        const resp = await fetch(`${R2_PUBLIC_BASE_URL}/${R2_CATEGORY_PREFIX}/${slug}.json`, {
+        // 1) Essai R2 (fichier par catégorie)
+        const r2Resp = await fetch(`${R2_PUBLIC_BASE_URL}/catalog/categories/${slug}.json`, {
           cache: forceRefresh ? "no-store" : "force-cache"
         });
-        if (resp.ok) {
-          const data = await resp.json();
-          const list = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
-          fusionnerProduitsCatalogue(list);
-          loadedCategoriesSet.add(slug);
-          ecrireCacheCatalogue(allCatalogList);
-          return list;
+        if (r2Resp.ok) {
+          const r2Data = await r2Resp.json();
+          const list = Array.isArray(r2Data) ? r2Data : (Array.isArray(r2Data?.items) ? r2Data.items : []);
+          if (list.length > 0) {
+            fusionnerProduitsCategorie(catName, list);
+            ecrireCacheCategorie(catName, list);
+            loadedCategoriesSet.add(slug);
+            return list;
+          }
         }
 
-        // 2) Repli léger sur Firebase filtré par catégorie (une seule catégorie)
-        const qCat = query(ref(database, 'publications'), orderByChild('categorie'), equalTo(catName));
-        const snap = await get(qCat);
-        const list = [];
-        if (snap.exists()) {
-          snap.forEach((child) => {
-            const val = child.val() || {};
-            if (val.actif !== false) list.push(Object.assign({ id: val.id || child.key }, val));
-          });
+        // 2) Repli Firebase filtré par catégorie
+        const candidates = Array.from(new Set([catName, slug, catName.toLowerCase()]));
+        let list = [];
+        for (const cand of candidates) {
+          const qCat = query(ref(database, 'publications'), orderByChild('categorie'), equalTo(cand));
+          const snap = await get(qCat);
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const val = child.val() || {};
+              list.push(Object.assign({ id: val.id || child.key }, val));
+            });
+            if (list.length > 0) break;
+          }
         }
-        fusionnerProduitsCatalogue(list);
+
+        fusionnerProduitsCategorie(catName, list);
+        if (list.length > 0) ecrireCacheCategorie(catName, list);
         loadedCategoriesSet.add(slug);
-        ecrireCacheCatalogue(allCatalogList);
         return list;
       } catch (_) {
         return [];
@@ -1155,53 +1162,11 @@
       }
     }
 
-    async function initialiserCatalogueR2(forceRefresh = false) {
-      if (inFlightCatalogPromise) return inFlightCatalogPromise;
-
-      inFlightCatalogPromise = (async () => {
-        if (!forceRefresh) {
-          const cached = lireCacheCatalogue();
-          if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-            fusionnerProduitsCatalogue(cached.items, cached.counts);
-            cached.items.forEach((it) => loadedCategoriesSet.add(slugifyCategory(it.categorieProd)));
-          }
-        } else {
-          loadedCategoriesSet.clear();
-          allCatalogList = [];
-          catalogProductsMap = {};
-          try { localStorage.removeItem(CATALOG_CACHE_KEY); } catch (_) {}
-        }
-
-        try {
-          const indexData = await chargerIndexR2(forceRefresh);
-          if (indexData.counts && Object.keys(indexData.counts).length > 0) {
-            categoryCountsMap = Object.assign({}, categoryCountsMap, indexData.counts);
-          }
-          if (Array.isArray(indexData.items) && indexData.items.length > 0) {
-            fusionnerProduitsCatalogue(indexData.items, indexData.counts);
-          }
-        } catch (_) {}
-
-        const ordered = getOrderedCategories();
-        const activeCat = getActiveCategoryName(ordered);
-        selectedCategoryFilter = activeCat;
-        rendreCatalogueParCategorie();
-
-        if (activeCat) {
-          await chargerCategorieDepuisR2(activeCat, forceRefresh);
-        }
-      })().finally(() => { inFlightCatalogPromise = null; });
-
-      return inFlightCatalogPromise;
-    }
-
     window.selectionnerCategorie = async (catName) => {
       categoryViewMode = "SINGLE";
       selectedCategoryFilter = catName || null;
       rendreCatalogueParCategorie();
-      if (catName) {
-        await chargerCategorieDepuisR2(catName, false);
-      }
+      if (catName) await chargerCategorie(catName, false);
     };
 
     window.activerModeProgressif = async () => {
@@ -1209,7 +1174,7 @@
       visibleCategoriesCount = Math.min(getOrderedCategories().length, visibleCategoriesCount + 1);
       const cats = getOrderedCategories().slice(0, visibleCategoriesCount);
       rendreCatalogueParCategorie();
-      for (const c of cats) await chargerCategorieDepuisR2(c, false);
+      for (const c of cats) await chargerCategorie(c, false);
     };
 
     window.voirPlusCategories = () => window.activerModeProgressif();
@@ -1217,7 +1182,7 @@
     window.toutAfficherCategories = async () => {
       categoryViewMode = "ALL";
       rendreCatalogueParCategorie();
-      for (const c of getOrderedCategories()) await chargerCategorieDepuisR2(c, false);
+      for (const c of getOrderedCategories()) await chargerCategorie(c, false);
     };
 
     window.revenirUneCategorie = () => {
@@ -1237,10 +1202,15 @@
 
     window.forcerActualisationCategorie = async function() {
       const activeCat = getActiveCategoryName(getOrderedCategories());
-      if (activeCat) await chargerCategorieDepuisR2(activeCat, true);
+      if (activeCat) await chargerCategorie(activeCat, true);
     };
 
-    window.forcerActualisationR2 = async function() { await initialiserCatalogueR2(true); };
+    window.forcerActualisationR2 = async function() {
+      loadedCategoriesSet.clear();
+      const activeCat = getActiveCategoryName(getOrderedCategories());
+      if (activeCat) await chargerCategorie(activeCat, true);
+    };
+
     window.copierLien = function(lien) { navigator.clipboard.writeText(lien).then(() => alert("Lien d'affiliation copié !")); };
     window.deconnexionVendeur = function() { signOut(auth).then(() => { window.location.href = "index.html"; }); };
   </script>
