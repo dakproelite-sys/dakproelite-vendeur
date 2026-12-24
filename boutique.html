@@ -18,7 +18,8 @@
     :root {
       --primary-gold: #d4af37;
       --secondary-gold: #b8860b;
-      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-bright: #fde68a;
+      --gold-soft: rgba(212, 175, 55, 0.16);
       --dark-bg: #0b1120;
       --dark-surface: #111827;
       --card-bg: #ffffff;
@@ -29,633 +30,167 @@
       --success: #10b981;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-light); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
 
-    body {
-      background-color: var(--bg-light);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* HEADER LUXE */
     .header-nav {
-      position: sticky;
-      top: 0;
-      z-index: 200;
-      background: rgba(11, 17, 32, 0.96);
+      position: sticky; top: 0; z-index: 200;
+      background: linear-gradient(90deg, rgba(11,17,32,0.98) 0%, rgba(17,24,39,0.98) 50%, rgba(11,17,32,0.98) 100%);
       backdrop-filter: blur(12px);
-      padding: 15px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 15px 28px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 6px 24px rgba(11, 17, 32, 0.25);
     }
-
     .brand-logo {
-      color: var(--primary-gold);
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 1.6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+      background: linear-gradient(120deg, #b8860b 0%, #fde68a 45%, #d4af37 75%, #fffbeb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 20px; font-weight: 900; letter-spacing: 1.8px;
+      display: inline-flex; align-items: center;
     }
-
     .header-pill {
-      font-size: 12px;
-      font-weight: 700;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.14); border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 6px 13px; border-radius: 999px;
+      box-shadow: inset 0 0 12px rgba(253, 230, 138, 0.14);
     }
 
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 26px 24px;
-      flex: 1;
-      width: 100%;
-    }
+    .container { max-width: 1440px; margin: 0 auto; padding: 26px 24px; flex: 1; width: 100%; }
 
-    /* BANNIÈRE BOUTIQUE */
     .boutique-header-banner {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      padding: 30px;
-      background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.18), transparent 45%),
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; gap: 24px; padding: 30px;
+      background: radial-gradient(circle at top right, rgba(253,230,138,0.24), transparent 45%),
                   linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-surface) 100%);
-      color: #fff;
-      border-radius: 20px;
-      margin-bottom: 22px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
+      color: #fff; border-radius: 20px; margin-bottom: 22px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 20px 44px rgba(11, 17, 32, 0.22), 0 0 0 1px rgba(253, 230, 138, 0.15) inset;
     }
-
+    .boutique-header-banner::after {
+      content: ""; position: absolute; top: -60%; left: -40%; width: 55%; height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.14), transparent);
+      transform: rotate(22deg); pointer-events: none;
+    }
     .boutique-avatar-wrapper {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 3px solid var(--primary-gold);
-      overflow: hidden;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.18);
+      width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold-bright);
+      overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.24), 0 10px 24px rgba(0, 0, 0, 0.35);
+      position: relative; z-index: 1;
     }
-
-    .boutique-avatar-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .boutique-avatar-wrapper .avatar-fallback {
-      font-size: 36px;
-      font-weight: 800;
-      color: var(--dark-bg);
-    }
-
-    .boutique-info {
-      flex: 1;
-    }
-
-    .boutique-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
+    .boutique-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+    .boutique-avatar-wrapper .avatar-fallback { font-size: 36px; font-weight: 800; color: var(--dark-bg); }
+    .boutique-info { flex: 1; position: relative; z-index: 1; }
+    .boutique-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .badge-gold {
-      background: var(--gold-soft);
-      color: var(--primary-gold);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.24), rgba(253,230,138,0.12));
+      color: var(--gold-bright); border: 1px solid rgba(253, 230, 138, 0.55);
+      padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
     }
+    .boutique-info h1 { font-size: clamp(22px, 3vw, 32px); color: #ffffff; margin-bottom: 6px; font-weight: 800; text-shadow: 0 2px 14px rgba(212,175,55,0.22); }
+    .boutique-info p { font-size: 14px; color: #e2e8f0; display: flex; align-items: center; gap: 8px; font-weight: 500; }
 
-    .boutique-info h1 {
-      font-size: clamp(22px, 3vw, 32px);
-      color: #ffffff;
-      margin-bottom: 6px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .boutique-info p {
-      font-size: 14px;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-    }
-
-    /* BARRE D'ACTION & FILTRES */
     .action-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 16px;
-      background: var(--card-bg);
-      padding: 16px 22px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 16px; background: linear-gradient(180deg, #ffffff 0%, #fcfcfd 100%);
+      padding: 16px 22px; border-radius: 16px;
+      border: 1px solid rgba(212, 175, 55, 0.28); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
+    .action-title-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .action-bar h2 { font-size: 18px; color: var(--text-main); font-weight: 800; }
+    .count-chip { background: var(--dark-bg); color: var(--gold-bright); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.4); }
+    .btn-actions-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-    .action-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .action-bar h2 {
-      font-size: 18px;
-      color: var(--text-main);
-      font-weight: 800;
-    }
-
-    .count-chip {
-      background: #0f172a;
-      color: var(--primary-gold);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-
-    .btn-actions-group {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .btn-refresh {
-      background: #f8fafc;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12.5px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-refresh:hover {
-      border-color: var(--primary-gold);
-      background: #fffbeb;
-    }
-
+    .btn-refresh { background: #f8fafc; color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s ease; }
+    .btn-refresh:hover { border-color: var(--primary-gold); background: #fffbeb; }
     .btn-share {
-      background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-      color: #0b1120;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: linear-gradient(135deg, #fde68a 0%, var(--primary-gold) 48%, var(--secondary-gold) 100%);
+      color: #0b1120; border: 1px solid rgba(255,255,255,0.45); padding: 10px 18px; border-radius: 10px;
+      font-weight: 800; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35); transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .btn-share:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(212, 175, 55, 0.48); }
 
-    .btn-share:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
-    }
+    .filters-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .search-input-wrap { position: relative; flex: 1 1 260px; max-width: 420px; }
+    .search-input-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .search-input-wrap input { width: 100%; padding: 11px 14px 11px 40px; border-radius: 12px; border: 1px solid var(--border-color); background: #ffffff; font-size: 13.5px; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .search-input-wrap input:focus { border-color: var(--primary-gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.18); }
 
-    .filters-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-    }
+    .category-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-main); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .cat-pill:hover { border-color: var(--primary-gold); }
+    .cat-pill.active { background: linear-gradient(135deg, #0b1120, #1e293b); color: var(--gold-bright); border-color: var(--primary-gold); box-shadow: 0 4px 14px rgba(11,17,32,0.18); }
 
-    .search-input-wrap {
-      position: relative;
-      flex: 1 1 260px;
-      max-width: 420px;
-    }
-
-    .search-input-wrap i {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-    }
-
-    .search-input-wrap input {
-      width: 100%;
-      padding: 11px 14px 11px 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: #ffffff;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    .search-input-wrap input:focus {
-      border-color: var(--primary-gold);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
-    }
-
-    .category-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .cat-pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background: #ffffff;
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .cat-pill.active {
-      background: var(--dark-bg);
-      color: var(--primary-gold);
-      border-color: var(--primary-gold);
-    }
-
-    /* GRILLE PRODUITS */
-    .boutique-products-grid {
-      display: grid;
-      gap: 20px;
-      grid-template-columns: repeat(2, 1fr);
-    }
-
+    .boutique-products-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 640px) { .boutique-products-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 900px) { .boutique-products-grid { grid-template-columns: repeat(4, 1fr); } }
     @media (min-width: 1280px) { .boutique-products-grid { grid-template-columns: repeat(5, 1fr); } }
 
     .boutique-prod-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: linear-gradient(180deg, #ffffff 0%, #fdfdfd 100%);
+      border: 1px solid var(--border-color); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-
     .boutique-prod-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
-      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 18px 34px rgba(15,23,42,0.12), 0 0 0 1px rgba(212,175,55,0.35);
+      border-color: rgba(212,175,55,0.7);
     }
 
-    .boutique-prod-media {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #f1f5f9;
-      position: relative;
-      overflow: hidden;
-      cursor: zoom-in;
-    }
+    .boutique-prod-media { width: 100%; aspect-ratio: 4 / 3; background: #f1f5f9; position: relative; overflow: hidden; cursor: zoom-in; }
+    .boutique-prod-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .boutique-prod-card:hover .boutique-prod-media img { transform: scale(1.05); }
 
-    .boutique-prod-media img,
-    .boutique-prod-media video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
+    .boutique-prod-body { padding: 15px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .boutique-prod-category { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--secondary-gold); margin-bottom: 6px; }
+    .boutique-prod-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px; line-height: 1.35; }
+    .boutique-prod-desc { font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px; line-height: 1.4; }
+    .boutique-prod-price { font-size: 16px; font-weight: 900; color: var(--dark-bg); margin-bottom: 12px; }
 
-    .boutique-prod-card:hover .boutique-prod-media img {
-      transform: scale(1.04);
-    }
-
-    .boutique-prod-body {
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .boutique-prod-category {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--secondary-gold);
-      margin-bottom: 6px;
-    }
-
-    .boutique-prod-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 6px;
-      line-height: 1.35;
-    }
-
-    .boutique-prod-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .boutique-prod-price {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--dark-bg);
-      margin-bottom: 12px;
-    }
-
-    .boutique-prod-actions {
-      display: flex;
-      gap: 7px;
-    }
-
-    .btn-zoom-prod {
-      background: #f1f5f9;
-      color: var(--dark-bg);
-      border: 1px solid var(--border-color);
-      padding: 9px 11px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-zoom-prod:hover {
-      background: var(--primary-gold);
-      border-color: var(--primary-gold);
-    }
-
+    .boutique-prod-actions { display: flex; gap: 7px; }
+    .btn-zoom-prod { background: #f1f5f9; color: var(--dark-bg); border: 1px solid var(--border-color); padding: 9px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .btn-zoom-prod:hover { background: var(--primary-gold); border-color: var(--primary-gold); }
     .btn-buy-prod {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--dark-bg);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: background 0.2s ease;
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: #ffffff; text-decoration: none; padding: 10px 12px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700; border: 1px solid rgba(212,175,55,0.35);
+      transition: all 0.2s ease;
     }
+    .btn-buy-prod:hover { background: linear-gradient(135deg, #fde68a, var(--primary-gold)); color: #0b1120; }
 
-    .btn-buy-prod:hover {
-      background: #000000;
-      color: var(--primary-gold);
-    }
+    .load-more-wrapper { margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-load-more { background: var(--dark-bg); color: var(--gold-bright); border: 1px solid var(--primary-gold); padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-load-more:hover { background: var(--primary-gold); color: #000000; }
 
-    .load-more-wrapper {
-      margin-top: 28px;
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 64px 20px; background: #fff; border-radius: 16px; border: 1px solid var(--border-color); color: var(--text-muted); }
+    .empty-state i { font-size: 42px; margin-bottom: 12px; color: var(--primary-gold); }
 
-    .btn-load-more {
-      background: var(--dark-bg);
-      color: var(--primary-gold);
-      border: 1px solid var(--primary-gold);
-      padding: 11px 22px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .zoom-modal-overlay, .support-modal-overlay { position: fixed; inset: 0; background: rgba(11,17,32,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .zoom-modal-overlay.active, .support-modal-overlay.active { display: flex; }
+    .zoom-modal-overlay.active { flex-direction: column; }
+    .zoom-modal-toolbar { position: fixed; top: 18px; right: 20px; display: flex; gap: 10px; z-index: 10001; }
+    .zoom-tool-btn { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); padding: 9px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .zoom-tool-btn:hover { background: var(--primary-gold); color: #000; }
+    .zoom-stage img { max-width: 85vw; max-height: 75vh; object-fit: contain; border-radius: 12px; transition: transform 0.2s ease; cursor: zoom-in; }
+    .zoom-caption { margin-top: 14px; color: #fff; font-weight: 600; }
 
-    .btn-load-more:hover {
-      background: var(--primary-gold);
-      color: #000000;
-    }
+    .support-modal-card { background: #ffffff; width: 100%; max-width: 480px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,0.35); }
+    .support-modal-header { background: var(--dark-bg); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-gold); }
+    .support-modal-header h3 { color: var(--primary-gold); font-size: 16px; }
+    .support-close-btn { background: rgba(255,255,255,0.12); color: #fff; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+    .support-modal-body { padding: 20px; }
+    .support-field { margin-bottom: 14px; }
+    .support-field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .support-field input, .support-field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 9px; font-size: 13.5px; font-family: inherit; }
+    .support-field textarea { min-height: 100px; }
+    .support-submit-btn { width: 100%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
 
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 64px 20px;
-      background: #fff;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-    }
-
-    .empty-state i {
-      font-size: 42px;
-      margin-bottom: 12px;
-      color: var(--primary-gold);
-    }
-
-    /* MODALES */
-    .zoom-modal-overlay,
-    .support-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 17, 32, 0.9);
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .zoom-modal-overlay.active,
-    .support-modal-overlay.active {
-      display: flex;
-    }
-
-    .zoom-modal-overlay.active {
-      flex-direction: column;
-    }
-
-    .zoom-modal-toolbar {
-      position: fixed;
-      top: 18px;
-      right: 20px;
-      display: flex;
-      gap: 10px;
-      z-index: 10001;
-    }
-
-    .zoom-tool-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 9px 13px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .zoom-tool-btn:hover {
-      background: var(--primary-gold);
-      color: #000;
-    }
-
-    .zoom-stage img {
-      max-width: 85vw;
-      max-height: 75vh;
-      object-fit: contain;
-      border-radius: 12px;
-      transition: transform 0.2s ease;
-      cursor: zoom-in;
-    }
-
-    .zoom-caption {
-      margin-top: 14px;
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .support-modal-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 480px;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    .support-modal-header {
-      background: var(--dark-bg);
-      color: #fff;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--primary-gold);
-    }
-
-    .support-modal-header h3 {
-      color: var(--primary-gold);
-      font-size: 16px;
-    }
-
-    .support-close-btn {
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .support-modal-body {
-      padding: 20px;
-    }
-
-    .support-field {
-      margin-bottom: 14px;
-    }
-
-    .support-field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .support-field input,
-    .support-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      font-size: 13.5px;
-      font-family: inherit;
-    }
-
-    .support-field textarea {
-      min-height: 100px;
-    }
-
-    .support-submit-btn {
-      width: 100%;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    footer {
-      background: var(--dark-bg);
-      color: #94a3b8;
-      text-align: center;
-      padding: 24px 20px;
-      font-size: 13px;
-      margin-top: 44px;
-    }
-
-    .footer-support-btn {
-      background: transparent;
-      color: var(--primary-gold);
-      border: 1px solid var(--primary-gold);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .footer-support-btn:hover {
-      background: var(--primary-gold);
-      color: #000;
-    }
+    footer { background: var(--dark-bg); color: #94a3b8; text-align: center; padding: 24px 20px; font-size: 13px; margin-top: 44px; border-top: 1px solid rgba(212,175,55,0.28); }
+    .footer-support-btn { background: transparent; color: var(--gold-bright); border: 1px solid var(--primary-gold); padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+    .footer-support-btn:hover { background: var(--primary-gold); color: #000; }
 
     @media (max-width: 600px) {
       .boutique-header-banner { flex-direction: column; text-align: center; padding: 22px; }
@@ -667,7 +202,7 @@
 <body>
 
   <header class="header-nav">
-    <span class="brand-logo"><i class="fa-solid fa-crown"></i> DAKPRO ÉLITE</span>
+    <span class="brand-logo">DAKPRO ÉLITE</span>
     <span class="header-pill">Boutique Officielle</span>
   </header>
 
@@ -728,7 +263,7 @@
       <button type="button" class="zoom-tool-btn" onclick="window.fermerZoom()">Fermer</button>
     </div>
     <div class="zoom-stage">
-      <img id="zoomedImageEl" src="" alt="Aperçu zoomé" onclick="window.toggleZoomRapide()">
+      <img id="zoomedImageEl" src="" alt="Aperçu zoomé" referrerpolicy="no-referrer" onerror="this.src='https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png'" onclick="window.toggleZoomRapide()">
     </div>
     <div class="zoom-caption" id="zoomCaptionEl"></div>
   </div>
@@ -787,15 +322,13 @@
 
     const R2_BUCKET_NAME = "dakproelite-stockage";
     const R2_PUBLIC_BASE_URL = "https://pub-540cb77467cc4ec1b4a6326433f9bc00.r2.dev";
-    const R2_WORKER_BASE_URL = "https://dakpro-upload-signer.dakproelite-f21.workers.dev";
-    const R2_BOUTIQUES_FOLDER = "boutiques";
     const FALLBACK_MEDIA_URL = "https://i.postimg.cc/WpSc29mX/file-00000000ca8872438c17222eb828bc0c.png";
-    const MEDIA_CACHE_NAME = "dakpro-media-v1";
+    const LOGO_CACHE_NAME = "dakpro-logo-v1";
 
     const SUPPORT_WHATSAPP_NUMBER = "2290195593944";
     const AFFILIATION_RATE = 0.10;
     const PLATFORM_COMMISSION_RATE = 0.05;
-    const CACHE_TTL_MS = 15 * 24 * 60 * 60 * 1000;
+    const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
     const INITIAL_PRODUCTS_LIMIT = 20;
     const STEP_PRODUCTS_LIMIT = 20;
 
@@ -805,7 +338,6 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     let targetVendeurUid = urlParams.get('vendeur') || urlParams.get('aff') || "";
-    const paramR2Boutique = urlParams.get('r2Boutique') ? decodeURIComponent(urlParams.get('r2Boutique')) : "";
 
     let targetVendeurNom = "";
     let currentClientUid = "";
@@ -819,67 +351,82 @@
     let activeCategory = "ALL";
     let searchQuery = "";
     let visibleProductsCount = INITIAL_PRODUCTS_LIMIT;
-    const mediaBlobUrlMap = new Map();
+    const hydratedManifests = new Set();
 
-    function cleanBaseUrl(url) {
-      return String(url || "").replace(/\/+$/, "");
+    function extractKeyFromWorkerUrl(u) {
+      if (!u || typeof u !== "string") return "";
+      const m = u.match(/[?&]key=([^&]+)/);
+      return m && m[1] ? decodeURIComponent(m[1]).replace(/^\/+/, "") : "";
     }
 
-    function resolveMediaUrl(rawMedia, r2KeyFallback = "", allowDataUrl = false) {
-      const explicitKey = String(r2KeyFallback || "").trim();
-      if (explicitKey && !rawMedia) {
-        return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${explicitKey.replace(/^\/+/, "")}`;
-      }
-      if (!rawMedia) return FALLBACK_MEDIA_URL;
-      const val = String(rawMedia).trim();
-      if (!val || val.startsWith("data:image/svg+xml")) return FALLBACK_MEDIA_URL;
-      if (val.startsWith("data:")) return allowDataUrl ? val : FALLBACK_MEDIA_URL;
-      if (val.startsWith("http://") || val.startsWith("https://")) return val;
-      return `${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${val.replace(/^\/+/, "")}`;
+    function isSafeImageUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const u = url.trim();
+      if (!u || u.startsWith("data:") || u.startsWith("blob:")) return false;
+      if (u.includes("workers.dev")) return false;
+      if (u.endsWith(".json")) return false;
+      return u.startsWith("https://") || u.startsWith("http://");
     }
 
-    async function chargerImagePersistance(imgEl, url, cacheKey) {
-      if (!imgEl || !url) return;
-      if (url === FALLBACK_MEDIA_URL || url.startsWith("data:")) {
-        imgEl.src = url;
-        return;
+    function resolveMediaUrl(rawMedia, r2KeyFallback = "") {
+      const candidate = String(rawMedia || "").trim();
+      if (isSafeImageUrl(candidate)) return candidate;
+
+      if (candidate.includes("workers.dev")) {
+        const key = extractKeyFromWorkerUrl(candidate);
+        if (key && !key.endsWith(".json")) return `${R2_PUBLIC_BASE_URL}/${key}`;
       }
 
-      const persistedKey = `${url}::${cacheKey || "v1"}`;
-      if (mediaBlobUrlMap.has(persistedKey)) {
-        imgEl.src = mediaBlobUrlMap.get(persistedKey);
+      const key = String(r2KeyFallback || "").replace(/^\/+/, "").trim();
+      if (key && !key.endsWith(".json")) {
+        return `${R2_PUBLIC_BASE_URL}/${key}`;
+      }
+      return FALLBACK_MEDIA_URL;
+    }
+
+    window.handleBoutiqueImgError = function(imgEl, fallbackUrl) {
+      if (!imgEl) return;
+      if (fallbackUrl && imgEl.dataset.altTried !== "1" && imgEl.src !== fallbackUrl) {
+        imgEl.dataset.altTried = "1";
+        imgEl.src = fallbackUrl;
         return;
       }
+      if (imgEl.dataset.fallbackApplied === "1") return;
+      imgEl.dataset.fallbackApplied = "1";
+      imgEl.src = FALLBACK_MEDIA_URL;
+    };
 
-      imgEl.src = url;
-      if (!("caches" in window)) return;
-
+    function lireLogoStorage(uid) {
       try {
-        const cache = await caches.open(MEDIA_CACHE_NAME);
-        const cachedResp = await cache.match(persistedKey);
-        if (cachedResp) {
-          const blob = await cachedResp.blob();
-          const objUrl = URL.createObjectURL(blob);
-          mediaBlobUrlMap.set(persistedKey, objUrl);
-          imgEl.src = objUrl;
-          return;
-        }
-        const resp = await fetch(url, { mode: "cors", cache: "force-cache" });
-        if (resp.ok) {
-          await cache.put(persistedKey, resp.clone());
-          const blob = await resp.blob();
-          mediaBlobUrlMap.set(persistedKey, URL.createObjectURL(blob));
-        }
+        const raw = localStorage.getItem(`dakpro_logo_${uid}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.url) return null;
+        return parsed;
+      } catch (_) { return null; }
+    }
+
+    function ecrireLogoStorage(uid, url, version = "v1") {
+      try {
+        if (!url || url === FALLBACK_MEDIA_URL) return;
+        localStorage.setItem(`dakpro_logo_${uid}`, JSON.stringify({ url, version, ts: Date.now() }));
       } catch (_) {}
     }
 
-    function purgerAncienneVersionImage(url, oldKey) {
-      if (!("caches" in window) || !url || !oldKey) return;
-      caches.open(MEDIA_CACHE_NAME).then((cache) => cache.delete(`${url}::${oldKey}`)).catch(() => {});
+    async function persisterLogoCacheStorage(url, version = "v1") {
+      if (!("caches" in window) || !isSafeImageUrl(url)) return;
+      try {
+        const cache = await caches.open(LOGO_CACHE_NAME);
+        const key = `${url}::${version}`;
+        const existing = await cache.match(key);
+        if (existing) return;
+        const resp = await fetch(url, { mode: "cors", cache: "force-cache" });
+        if (resp.ok) await cache.put(key, resp.clone());
+      } catch (_) {}
     }
 
     function construireSignatureProduits(produits) {
-      return (produits || []).map((p) => `${p.id}|${p.prixReel}|${p.nom}|${p.r2Key}|${p.version || ""}`).join(";");
+      return (produits || []).map((p) => `${p.id}|${p.prixReel}|${p.nom}|${p.image}|${p.categorie}`).join(";");
     }
 
     function lireCacheBoutique(uid) {
@@ -890,9 +437,7 @@
         if (!parsed || !Array.isArray(parsed.produits) || !parsed.timestamp) return null;
         if ((Date.now() - parsed.timestamp) > CACHE_TTL_MS) return null;
         return parsed;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function ecrireCacheBoutique(uid, payload) {
@@ -903,22 +448,9 @@
           signature: construireSignatureProduits(produits),
           nomBoutique: payload.nomBoutique || "",
           avatar: payload.avatar || "",
-          avatarR2Key: payload.avatarR2Key || "",
           produits
         }));
       } catch (_) {}
-    }
-
-    function getBoutiqueUrls(uid) {
-      const urls = [];
-      if (paramR2Boutique && /^https?:\/\//i.test(paramR2Boutique)) urls.push(paramR2Boutique);
-      const folder = String(R2_BOUTIQUES_FOLDER || "").replace(/^\/+|\/+$/g, "");
-      const prefix = folder ? `${folder}/` : "";
-      urls.push(`${cleanBaseUrl(R2_PUBLIC_BASE_URL)}/${prefix}${encodeURIComponent(uid)}.json`);
-      if (R2_WORKER_BASE_URL) {
-        urls.push(`${cleanBaseUrl(R2_WORKER_BASE_URL)}/?bucket=${encodeURIComponent(R2_BUCKET_NAME)}&key=${encodeURIComponent(`${prefix}${uid}.json`)}`);
-      }
-      return Array.from(new Set(urls));
     }
 
     function extraireNombre(val) {
@@ -939,14 +471,7 @@
       return prixBase;
     }
 
-    function extraireVariantes(prod) {
-      const raw = prod?.variantes || prod?.variants || prod?.options || null;
-      if (!raw) return [];
-      const list = Array.isArray(raw) ? raw : Object.values(raw);
-      return list.map((v) => typeof v === 'object' ? (v.nom || v.label || v.valeur || '') : String(v)).map((s) => s.trim()).filter(Boolean);
-    }
-
-    function construireUrlProduitAvecVariantes(prod, uid) {
+    function construireUrlProduit(prod, uid) {
       const url = new URL('produit.html', window.location.origin);
       url.searchParams.set('id', String(prod.id));
       url.searchParams.set('src', 'r2');
@@ -954,12 +479,10 @@
       if (prod.r2Key) url.searchParams.set('r2Key', prod.r2Key);
       url.searchParams.set('aff', String(prod.aff || uid));
       url.searchParams.set('prix', String(prod.prixReel));
-      url.searchParams.set('prixNormal', String(prod.prixNormal));
-      if (prod.variantes?.length) url.searchParams.set('variantes', prod.variantes.join('|'));
       return `${url.pathname}${url.search}`;
     }
 
-    function appliquerEnTeteBoutique(nomBoutique, avatarUrl, avatarR2Key = "") {
+    function appliquerEnTeteBoutique(uid, nomBoutique, avatarUrl, avatarVersion = "v1") {
       const safeName = nomBoutique || "Boutique Vendeur";
       targetVendeurNom = safeName;
       document.getElementById('pageTitle').innerText = `${safeName} - Boutique en ligne`;
@@ -968,11 +491,16 @@
 
       const avatarContainer = document.getElementById('boutiqueAvatar');
       const initial = safeName[0] ? safeName[0].toUpperCase() : 'V';
-      const resolved = resolveMediaUrl(avatarUrl, avatarR2Key, true);
+      const storedLogo = lireLogoStorage(uid);
+      const resolved = resolveMediaUrl(avatarUrl || (storedLogo && storedLogo.url) || "", "");
+
       if (resolved && resolved !== FALLBACK_MEDIA_URL) {
         document.getElementById('ogImage').setAttribute('content', resolved);
-        avatarContainer.innerHTML = `<img alt="${safeName}" id="boutiqueAvatarImg">`;
-        chargerImagePersistance(document.getElementById('boutiqueAvatarImg'), resolved, avatarR2Key || "avatar");
+        avatarContainer.innerHTML = `<img alt="${safeName}" src="${resolved}" referrerpolicy="no-referrer" onerror="window.handleBoutiqueImgError(this)">`;
+        if (!storedLogo || storedLogo.url !== resolved || storedLogo.version !== avatarVersion) {
+          ecrireLogoStorage(uid, resolved, avatarVersion);
+          persisterLogoCacheStorage(resolved, avatarVersion);
+        }
       } else {
         avatarContainer.innerHTML = `<span class="avatar-fallback">${initial}</span>`;
       }
@@ -1017,14 +545,14 @@
 
       const slice = filteredProduits.slice(0, visibleProductsCount);
       grid.innerHTML = slice.map((prod, idx) => {
-        const mediaSrc = resolveMediaUrl(prod.image, prod.r2Key || "", true);
-        const pageProduitUrl = construireUrlProduitAvecVariantes(prod, uid);
-        const imgId = `prod-img-${prod.id}-${idx}`;
+        const mediaSrc = resolveMediaUrl(prod.image, prod.r2Key || "");
+        const fallbackAlt = prod.altImage && isSafeImageUrl(prod.altImage) ? prod.altImage : FALLBACK_MEDIA_URL;
+        const pageProduitUrl = construireUrlProduit(prod, uid);
         const priorityAttr = idx < 6 ? `loading="eager" fetchpriority="high"` : `loading="lazy"`;
         return `
           <article class="boutique-prod-card">
             <div class="boutique-prod-media" onclick="window.ouvrirZoom('${encodeURIComponent(mediaSrc)}', '${encodeURIComponent(prod.nom)}')">
-              <img id="${imgId}" alt="${prod.nom}" ${priorityAttr} decoding="async">
+              <img src="${mediaSrc}" alt="${prod.nom}" ${priorityAttr} decoding="async" referrerpolicy="no-referrer" onerror="window.handleBoutiqueImgError(this, '${fallbackAlt}')">
             </div>
             <div class="boutique-prod-body">
               <div>
@@ -1046,12 +574,6 @@
         `;
       }).join("");
 
-      slice.forEach((prod, idx) => {
-        const imgEl = document.getElementById(`prod-img-${prod.id}-${idx}`);
-        const mediaSrc = resolveMediaUrl(prod.image, prod.r2Key || "", true);
-        chargerImagePersistance(imgEl, mediaSrc, prod.version || prod.r2Key || "v1");
-      });
-
       const restants = filteredProduits.length - visibleProductsCount;
       const wrapper = document.getElementById('loadMoreWrapper');
       if (restants > 0) {
@@ -1060,129 +582,112 @@
       } else {
         wrapper.style.display = 'none';
       }
+
+      hydraterManifestesVisibles(uid, slice);
     }
 
-    function formaterProduits(rawList, uid) {
-      return (rawList || [])
-        .filter((p) => p && p.actif !== false)
-        .map((p) => {
-          const id = String(p.id || p.i || p.prodKey || "");
-          const r2Key = String(p.r2Key || p.key || "").trim();
-          const isAff = p.isAff === true || p.t === "af" || p.tag === "aff";
-          const prixReel = Number(p.prixReel ?? p.prix ?? p.p ?? calculerPrixReelDepuisPublication(p, isAff)) || 0;
-          return {
-            id,
-            nom: p.nom || p.titre || p.title || "Produit",
-            description: p.description || p.desc || "",
-            categorie: p.categorie || p.sousCategorie || p.category || "PRODUIT",
-            prixReel,
-            prixNormal: Number(p.prixNormal ?? prixReel) || 0,
-            r2Key,
-            version: String(p.updatedAt || p.version || r2Key || "v1"),
-            variantes: extraireVariantes(p),
-            image: resolveMediaUrl(p.image || p.imageUrl || p.photo || p.u || "", r2Key, true),
-            aff: p.aff || uid,
-            isAff
-          };
-        })
-        .filter((p) => Boolean(p.id));
-    }
+    async function hydraterManifestesVisibles(uid, slice) {
+      const targets = (slice || []).filter((p) => p.r2ManifestKey && !hydratedManifests.has(p.id)).slice(0, 10);
+      if (targets.length === 0) return;
 
-    async function chargerBoutiqueDepuisSource(uid) {
-      for (const url of getBoutiqueUrls(uid)) {
+      let changed = false;
+      await Promise.all(targets.map(async (prod) => {
+        hydratedManifests.add(prod.id);
+        const manifestUrl = `${R2_PUBLIC_BASE_URL}/${String(prod.r2ManifestKey).replace(/^\/+/, "")}`;
         try {
-          const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 3500);
-          const resp = await fetch(url, { signal: ctrl.signal, cache: "force-cache" });
-          clearTimeout(t);
-          if (!resp.ok) continue;
-          const data = await resp.json();
-          const rawProducts = Array.isArray(data.produits) ? data.produits
-            : Array.isArray(data.items) ? data.items : [];
-          return {
-            nomBoutique: data.nomBoutique || data.nomComplet || "",
-            avatar: data.avatar || data.imageUrl || "",
-            avatarR2Key: data.avatarR2Key || data.r2Key || "",
-            produits: formaterProduits(rawProducts, uid)
-          };
+          const resp = await fetch(manifestUrl, { cache: "force-cache" });
+          if (!resp.ok) return;
+          const m = await resp.json();
+          if (!m || typeof m !== "object") return;
+          if (m.nom) prod.nom = m.nom;
+          if (m.description) prod.description = m.description;
+          if (m.categorie) prod.categorie = m.categorie;
+          if (Number(m.prixGlobal) > 0) prod.prixReel = Number(m.prixGlobal);
+          const imgs = Array.isArray(m.images) ? m.images.filter(isSafeImageUrl) : [];
+          const bestImg = imgs[0] || (isSafeImageUrl(m.mediaUrl) ? m.mediaUrl : "");
+          if (bestImg) {
+            prod.altImage = prod.image;
+            prod.image = bestImg;
+            changed = true;
+          }
         } catch (_) {}
+      }));
+
+      if (changed) {
+        const storedLogo = lireLogoStorage(uid);
+        ecrireCacheBoutique(uid, {
+          nomBoutique: targetVendeurNom,
+          avatar: storedLogo ? storedLogo.url : "",
+          produits: allBoutiqueProduits
+        });
+        rendreGrilleBoutique(uid, allBoutiqueProduits);
       }
-      throw new Error("Source indisponible");
     }
 
-    async function chargerBoutiqueDepuisFirebaseSecours(uid) {
+    async function chargerBoutiqueDepuisFirebase(uid) {
       let nomBoutique = "Boutique Partenaire";
       let avatar = "";
-      let avatarR2Key = "";
+      let avatarVersion = "v1";
 
       try {
         const snapUser = await get(ref(database, `users/${uid}`));
         if (snapUser.exists()) {
           const u = snapUser.val() || {};
           nomBoutique = u.nomComplet || u.nomBoutique || nomBoutique;
-          avatar = u.imageUrl || u.photoURL || "";
-          avatarR2Key = u.r2Key || "";
+          avatar = u.imageUrl || u.photoURL || u.logo || "";
+          avatarVersion = String(u.updatedAt || u.logoVersion || "v1");
         }
       } catch (_) {}
 
-      const entriesMap = {};
+      const entries = [];
       try {
         const qAff = query(ref(database, 'vendeur_publications'), orderByChild('aff'), equalTo(uid));
         const sAff = await get(qAff);
-        if (sAff.exists()) sAff.forEach((c) => { entriesMap[c.key] = c.val(); });
+        if (sAff.exists()) {
+          sAff.forEach((child) => {
+            const val = child.val();
+            if (val && typeof val === "object" && (val.t === "af" || val.tag === "aff")) {
+              entries.push({ key: child.key, val });
+            }
+          });
+        }
       } catch (_) {}
 
       const produits = [];
-      await Promise.all(Object.entries(entriesMap).map(async ([key, entry]) => {
-        if (!entry || entry.actif === false) return;
-        const prodId = String(entry.i || entry.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
-        if (!prodId) return;
+      for (const { key, val } of entries) {
+        const prodId = String(val.i || val.id || key.replace(`aff_${uid}_`, '').replace(`${uid}_`, ''));
+        if (!prodId) continue;
+
+        let pub = null;
         try {
           const snapPub = await get(ref(database, `publications/${prodId}`));
-          if (!snapPub.exists()) return;
-          const pub = snapPub.val();
-          if (!pub || pub.actif === false) return;
-          const r2Key = String(pub.r2Key || entry.r2Key || "").trim();
-          const isAff = entry.t === "af" || entry.tag === "aff";
-          const prixReel = calculerPrixReelDepuisPublication(pub, isAff);
-          produits.push({
-            id: prodId,
-            nom: pub.nom || pub.titre || entry.nom || "Produit",
-            description: pub.description || pub.desc || "",
-            categorie: pub.categorie || "PRODUIT",
-            prixReel,
-            prixNormal: Number(pub.prixNormal || pub.prix || prixReel) || 0,
-            r2Key,
-            version: String(pub.updatedAt || r2Key || "v1"),
-            variantes: extraireVariantes(pub),
-            image: resolveMediaUrl(pub.image || pub.imageUrl || entry.u || "", r2Key, true),
-            aff: entry.aff || uid,
-            isAff
-          });
+          if (snapPub.exists()) pub = snapPub.val();
         } catch (_) {}
-      }));
 
-      return { nomBoutique, avatar, avatarR2Key, produits };
-    }
+        const r2Key = String((pub && pub.r2Key) || val.r2Key || "").trim();
+        const r2ManifestKey = String(val.r2ManifestKey || `affiliations/${uid}/${prodId}.json`).trim();
+        const prixReel = Number(val.p) > 0
+          ? Number(val.p)
+          : (pub ? calculerPrixReelDepuisPublication(pub, true) : 0);
 
-    async function recupererDonneesFraichesBoutique(uid, cached) {
-      try {
-        const srcData = await chargerBoutiqueDepuisSource(uid);
-        return {
-          nomBoutique: srcData.nomBoutique || cached?.nomBoutique || "Boutique Vendeur",
-          avatar: srcData.avatar || cached?.avatar || "",
-          avatarR2Key: srcData.avatarR2Key || cached?.avatarR2Key || "",
-          produits: srcData.produits
-        };
-      } catch (_) {
-        const fbData = await chargerBoutiqueDepuisFirebaseSecours(uid);
-        return {
-          nomBoutique: fbData.nomBoutique || cached?.nomBoutique || "Boutique Vendeur",
-          avatar: fbData.avatar || cached?.avatar || "",
-          avatarR2Key: fbData.avatarR2Key || cached?.avatarR2Key || "",
-          produits: fbData.produits
-        };
+        const rawImg = val.img || (pub && (pub.img || pub.image || pub.imageUrl)) || "";
+        const resolvedImg = resolveMediaUrl(rawImg, r2Key ? `${r2Key}/cover.jpg` : "");
+
+        produits.push({
+          id: prodId,
+          nom: (pub && (pub.nom || pub.titre)) || val.nom || "Produit",
+          description: (pub && (pub.description || pub.desc)) || "",
+          categorie: (pub && (pub.cat || pub.categorie)) || "PRODUIT",
+          prixReel,
+          r2Key,
+          r2ManifestKey,
+          image: resolvedImg,
+          altImage: isSafeImageUrl(rawImg) ? rawImg : FALLBACK_MEDIA_URL,
+          aff: val.aff || uid
+        });
       }
+
+      return { nomBoutique, avatar, avatarVersion, produits };
     }
 
     async function initialiserBoutique(uid) {
@@ -1196,28 +701,21 @@
 
       const cached = lireCacheBoutique(uid);
       if (cached) {
-        appliquerEnTeteBoutique(cached.nomBoutique, cached.avatar, cached.avatarR2Key);
+        appliquerEnTeteBoutique(uid, cached.nomBoutique, cached.avatar, "cached");
         rendreGrilleBoutique(uid, cached.produits);
 
-        recupererDonneesFraichesBoutique(uid, cached).then((fresh) => {
-          const oldMap = new Map((cached.produits || []).map((p) => [p.id, p]));
-          fresh.produits.forEach((p) => {
-            const prev = oldMap.get(p.id);
-            if (prev && prev.version && p.version && prev.version !== p.version) {
-              purgerAncienneVersionImage(resolveMediaUrl(prev.image, prev.r2Key, true), prev.version);
-            }
-          });
+        chargerBoutiqueDepuisFirebase(uid).then((fresh) => {
+          appliquerEnTeteBoutique(uid, fresh.nomBoutique, fresh.avatar, fresh.avatarVersion);
           if (construireSignatureProduits(fresh.produits) !== cached.signature) {
             ecrireCacheBoutique(uid, fresh);
-            appliquerEnTeteBoutique(fresh.nomBoutique, fresh.avatar, fresh.avatarR2Key);
             rendreGrilleBoutique(uid, fresh.produits);
           }
         }).catch(() => {});
         return;
       }
 
-      const fresh = await recupererDonneesFraichesBoutique(uid, null);
-      appliquerEnTeteBoutique(fresh.nomBoutique, fresh.avatar, fresh.avatarR2Key);
+      const fresh = await chargerBoutiqueDepuisFirebase(uid);
+      appliquerEnTeteBoutique(uid, fresh.nomBoutique, fresh.avatar, fresh.avatarVersion);
       rendreGrilleBoutique(uid, fresh.produits);
       ecrireCacheBoutique(uid, fresh);
     }
@@ -1243,11 +741,11 @@
       const icon = document.getElementById('iconActualiserBoutique');
       btn.disabled = true;
       icon.classList.add('fa-spin');
+      hydratedManifests.clear();
       try {
-        const cached = lireCacheBoutique(targetVendeurUid);
-        const fresh = await recupererDonneesFraichesBoutique(targetVendeurUid, cached);
+        const fresh = await chargerBoutiqueDepuisFirebase(targetVendeurUid);
         ecrireCacheBoutique(targetVendeurUid, fresh);
-        appliquerEnTeteBoutique(fresh.nomBoutique, fresh.avatar, fresh.avatarR2Key);
+        appliquerEnTeteBoutique(targetVendeurUid, fresh.nomBoutique, fresh.avatar, fresh.avatarVersion);
         rendreGrilleBoutique(targetVendeurUid, fresh.produits);
         alert("Boutique synchronisée.");
       } finally {
@@ -1259,6 +757,8 @@
     window.ouvrirZoom = (encSrc, encTitle) => {
       currentZoomScale = 1;
       const img = document.getElementById('zoomedImageEl');
+      img.dataset.fallbackApplied = "0";
+      img.dataset.altTried = "0";
       img.src = decodeURIComponent(encSrc);
       img.style.transform = "scale(1)";
       document.getElementById('zoomCaptionEl').innerText = decodeURIComponent(encTitle);
@@ -1301,9 +801,7 @@
       }
     });
 
-    if (targetVendeurUid) {
-      initialiserBoutique(targetVendeurUid);
-    }
+    if (targetVendeurUid) initialiserBoutique(targetVendeurUid);
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
